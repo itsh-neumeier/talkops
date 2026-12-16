@@ -130,6 +130,7 @@ fn native_key_functions_use_vendor_codes_and_reject_a_foreign_function() {
         contacts: &[],
         directory_url: "",
         cisco_locale: None,
+        dect: None,
     };
     let files = library::builtin_for_model(model).unwrap();
     keys::validate(model, &setup.provisioning).unwrap();

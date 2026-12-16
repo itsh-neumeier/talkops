@@ -1,0 +1,25 @@
+[
+  {
+    "id": "gigaset-n670",
+    "vendor": "gigaset",
+    "source_model": "n670-ip-pro",
+    "revision": "talkops-gigaset-v1",
+    "adaptation": "adapted",
+    "device_validation": "not_tested",
+    "reason": null,
+    "accounts": 20,
+    "account_capacity_source": "gigaset_datasheet",
+    "family": "dect",
+    "primary": "{$mac}.xml",
+    "artifacts": [
+      {
+        "name": "{$mac}.xml",
+        "template": "gigaset/provisioning.xml.jinja",
+        "format": "xml"
+      }
+    ],
+    "settings": [],
+    "key_groups": [],
+    "dect_cells": 3
+  }
+]

@@ -1,0 +1,231 @@
+//! Gigaset N670 IP PRO provisioning file (ADR 0054).
+use std::{collections::BTreeMap, path::Path};
+use talkops_provisioning::{
+    PhoneCatalog, PhoneModel,
+    gigaset::{Cell, DectSystem, Handset},
+    model::{Account, AccountCodecs, PhoneSetup, Provisioning},
+    parameters, vendors,
+};
+
+fn catalog() -> PhoneCatalog {
+    PhoneCatalog::load_dir(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../presets/phones"))
+        .unwrap()
+}
+fn setup(model: &PhoneModel) -> PhoneSetup<'_> {
+    PhoneSetup {
+        name: "Office".into(),
+        mac: "7c2f80000001".into(),
+        model,
+        accounts: vec![],
+        keys: vec![],
+        sip_host: "pbx.invalid".into(),
+        sip_port: 5060,
+        firmware_url: None,
+        voicemail_code: "*97".into(),
+        ringtone: None,
+        wallpaper: None,
+        phonebooks: vec![],
+        dial_now: vec![],
+        settings: vec![],
+        provisioning: Default::default(),
+        asset_base: "https://pbx.invalid/provisioning".into(),
+    }
+}
+fn account(index: u16) -> Account {
+    Account {
+        index,
+        label: format!("{index}"),
+        display_name: format!("User {index} & <name>"),
+        username: format!("user-{index}"),
+        password: format!("secret-{index}&<x>"),
+        codecs: AccountCodecs::Profiles,
+    }
+}
+fn cell(n: u8, manager: bool) -> Cell {
+    Cell {
+        mac: format!("7c2f8000000{n}"),
+        name: format!("Floor {n}"),
+        manager,
+        cluster: 1,
+        sync_level: if manager { 1 } else { 2 },
+        sync_lan_master: false,
+        active: true,
+    }
+}
+fn handset(index: u16, ipui: &str, register: bool) -> Handset {
+    Handset {
+        account_index: index,
+        ipui: ipui.into(),
+        access_code: "4711".into(),
+        register,
+    }
+}
+fn render(setup: &PhoneSetup<'_>, dect: Option<&DectSystem>) -> Result<String, String> {
+    let provisioning = Provisioning {
+        base_url: setup.asset_base.clone(),
+        username: "prov-user".into(),
+        password: "prov-secret".into(),
+    };
+    vendors::render(
+        setup,
+        &vendors::Common {
+            provisioning: &provisioning,
+            admin_password: "admin-secret",
+            timezone: "Europe/Berlin",
+            language: "de",
+            ntp_server: "time.invalid",
+            contacts: &[],
+            directory_url: "",
+            cisco_locale: None,
+            dect,
+        },
+        None,
+        &BTreeMap::new(),
+    )
+    .map(|r| r.0)
+}
+fn params(body: &str) -> BTreeMap<String, String> {
+    let doc = roxmltree::Document::parse(body).unwrap();
+    doc.descendants()
+        .filter(|n| n.has_tag_name("param") && n.parent().unwrap().has_tag_name("nvm"))
+        .map(|n| {
+            (
+                n.attribute("name").unwrap().to_owned(),
+                n.attribute("value").unwrap().to_owned(),
+            )
+        })
+        .collect()
+}
+
+#[test]
+fn single_cell_file_has_provider_and_registered_handsets() {
+    let catalog = catalog();
+    let model = catalog.get("gigaset-n670").unwrap();
+    assert_eq!(model.accounts, 20);
+    assert_eq!(model.vendor, "gigaset");
+    let mut s = setup(model);
+    s.accounts = vec![account(1), account(2)];
+    let dect = DectSystem {
+        cells: vec![cell(1, true)],
+        handsets: vec![
+            handset(1, "029e74a599", true),
+            // Removal request: no SIP account needed.
+            handset(5, "02b6ec8aa5", false),
+            // No enabled account in slot 3: the handset is left out.
+            handset(3, "0200000003", true),
+        ],
+    };
+    let body = render(&s, Some(&dect)).unwrap();
+    let doc = roxmltree::Document::parse(&body).unwrap();
+    let root = doc.root_element();
+    assert_eq!(root.tag_name().name(), "provisioning");
+    assert_eq!(root.attribute("version"), Some("1.1"));
+    assert_eq!(root.attribute("productID"), Some("e2"));
+    let p = params(&body);
+    assert_eq!(p["SipProvider.0.Domain"], "pbx.invalid");
+    assert_eq!(p["SipProvider.0.ProxyServerPort"], "5060");
+    assert_eq!(p["SipProvider.0.ActiveCodecs"], "9,8,0");
+    assert_eq!(p["DmGlobal.0.TimeZone"], "Europe/Berlin");
+    assert_eq!(p["DmGlobal.0.NtpServer"], "time.invalid");
+    assert_eq!(
+        p["Provisioning.global.ProvisioningServer"],
+        "https://pbx.invalid/provisioning"
+    );
+    assert_eq!(p["SipAccount.029e74a599.AuthName"], "user-1");
+    // XML escaping keeps special characters intact.
+    assert_eq!(p["SipAccount.029e74a599.AuthPassword"], "secret-1&<x>");
+    assert_eq!(p["SipAccount.029e74a599.DisplayName"], "User 1 & <name>");
+    assert_eq!(p["SipAccount.029e74a599.VoiceMailMailbox"], "*97");
+    assert_eq!(p["hs.029e74a599.DECT_AC"], "4711");
+    assert_eq!(p["hs.02b6ec8aa5.RegStatus"], "ToDeReg");
+    assert!(!p.contains_key("SipAccount.02b6ec8aa5.AuthName"));
+    assert!(!body.contains("0200000003"));
+    let opers: Vec<_> = doc
+        .descendants()
+        .filter(|n| n.has_tag_name("oper"))
+        .collect();
+    assert_eq!(opers.len(), 1);
+    assert_eq!(opers[0].attribute("name"), Some("add_hs"));
+    assert_eq!(opers[0].attribute("value"), Some("029e74a599"));
+    // One cell: no base station list.
+    assert!(!body.contains("ConfirmedBaseStations"));
+    assert!(!body.contains("<firmware>"));
+    // The web admin password is not set.
+    assert!(!body.contains("admin-secret"));
+}
+
+#[test]
+fn mini_multicell_lists_every_base_station() {
+    let catalog = catalog();
+    let model = catalog.get("gigaset-n670").unwrap();
+    let mut s = setup(model);
+    s.firmware_url = Some("https://u:p@pbx.invalid/provisioning/firmware/1/N670_2.71.1.bin".into());
+    let mut lan = cell(2, false);
+    lan.sync_lan_master = true;
+    lan.active = false;
+    let dect = DectSystem {
+        cells: vec![cell(1, true), lan, cell(3, false)],
+        handsets: vec![],
+    };
+    let body = render(&s, Some(&dect)).unwrap();
+    let p = params(&body);
+    assert_eq!(p["ConfirmedBaseStations.7C2F80000001.name"], "Floor 1");
+    assert_eq!(p["ConfirmedBaseStations.7C2F80000001.ucSyncLevel"], "1");
+    assert_eq!(p["ConfirmedBaseStations.7C2F80000002.bSyncLanMaster"], "1");
+    assert_eq!(p["ConfirmedBaseStations.7C2F80000002.bActivateCell"], "0");
+    assert_eq!(p["ConfirmedBaseStations.7C2F80000003.ucSyncLevel"], "2");
+    // Every account uses the phone default codecs: no codec list.
+    assert!(!p.contains_key("SipProvider.0.ActiveCodecs"));
+    let doc = roxmltree::Document::parse(&body).unwrap();
+    let file = doc.descendants().find(|n| n.has_tag_name("file")).unwrap();
+    assert_eq!(file.attribute("version"), Some("2.71.1"));
+}
+
+#[test]
+fn limits_are_enforced() {
+    let catalog = catalog();
+    let model = catalog.get("gigaset-n670").unwrap();
+    let s = setup(model);
+    let four = DectSystem {
+        cells: (1..=4).map(|n| cell(n, n == 1)).collect(),
+        handsets: vec![],
+    };
+    assert!(render(&s, Some(&four)).unwrap_err().contains("at most 3"));
+    let no_manager = DectSystem {
+        cells: vec![cell(1, false), cell(2, false)],
+        handsets: vec![],
+    };
+    assert!(render(&s, Some(&no_manager)).is_err());
+    let duplicate = DectSystem {
+        cells: vec![],
+        handsets: vec![
+            handset(1, "029e74a599", true),
+            handset(2, "029e74a599", true),
+        ],
+    };
+    assert!(render(&s, Some(&duplicate)).is_err());
+    let bad_ipui = DectSystem {
+        cells: vec![],
+        handsets: vec![handset(1, "not-an-ipui", true)],
+    };
+    assert!(render(&s, Some(&bad_ipui)).is_err());
+    // Without DECT data the file still renders (no handsets yet).
+    assert!(render(&s, None).is_ok());
+}
+
+#[test]
+fn delivery_name_and_managed_fields() {
+    let profile = vendors::profile("gigaset-n670").unwrap();
+    assert_eq!(profile.dect_cells, 3);
+    let artifact = &profile.artifacts[0];
+    assert_eq!(
+        vendors::delivery_filename(profile, artifact, "7c2f80000001"),
+        "7c2f80000001.xml"
+    );
+    // The base can ask in upper case.
+    assert!(vendors::artifact(profile, "7C2F80000001.xml", "7c2f80000001").is_some());
+    assert!(vendors::artifact(profile, "provisioning.xml", "7c2f80000001").is_none());
+    let catalog = catalog();
+    let fields = parameters::schema(catalog.get("gigaset-n670").unwrap()).unwrap();
+    assert!(fields.iter().all(|f| f.managed));
+}

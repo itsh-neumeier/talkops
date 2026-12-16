@@ -64,6 +64,7 @@ fn render_with(
             contacts: &[],
             directory_url,
             cisco_locale: None,
+            dect: None,
         },
         None,
         &BTreeMap::new(),

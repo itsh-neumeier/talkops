@@ -1,0 +1,56 @@
+{# TalkOps Gigaset PRO provisioning file, version 1.1 (ADR 0054).
+    One file for the DECT manager: system, SIP provider, handsets and the
+    base stations of a mini-multicell. Parameter names: Gigaset PRO wiki,
+    "FAQ - Auto provisioning: Parameters" and "MAC.xml example". -#}
+<?xml version="1.0" encoding="UTF-8"?>
+<provisioning version="1.1" productID="e2">
+{%- if gigaset.firmware %}
+  <firmware>
+    <file version="{{ gigaset.firmware.version }}" url="{{ gigaset.firmware.url }}"/>
+  </firmware>
+{%- endif %}
+  <nvm>
+    <param name="Provisioning.global.ProvisioningServer" value="{{ gigaset.provisioning_server }}"/>
+    <param name="DmGlobal.0.NtpServer" value="{{ ntp_server_primary }}"/>
+    <param name="DmGlobal.0.TimeZone" value="{{ gigaset.timezone }}"/>
+    <param name="SipProvider.0.Name" value="TalkOps"/>
+    <param name="SipProvider.0.Domain" value="{{ gigaset.sip_host }}"/>
+    <param name="SipProvider.0.ProxyServerAddress" value="{{ gigaset.sip_host }}"/>
+    <param name="SipProvider.0.ProxyServerPort" value="{{ gigaset.sip_port }}"/>
+    <param name="SipProvider.0.RegServerAddress" value="{{ gigaset.sip_host }}"/>
+    <param name="SipProvider.0.RegServerPort" value="{{ gigaset.sip_port }}"/>
+    <param name="SipProvider.0.RegServerRefreshTimer" value="120"/>
+    <param name="SipProvider.0.TransportProtocol" value="1"/>
+    <param name="SipProvider.0.UseSIPS" value="0"/>
+    <param name="SipProvider.0.SRTP_Enabled" value="0"/>
+    <param name="SipProvider.0.MWISubscription" value="1"/>
+    <param name="SipProvider.0.DTMFTransmission" value="2"/>
+{%- if gigaset.codecs %}
+    <param name="SipProvider.0.ActiveCodecs" value="{{ gigaset.codecs }}"/>
+{%- endif %}
+{%- for h in gigaset.handsets %}
+{%- if h.register %}
+    <oper value="{{ h.ipui }}" name="add_hs">
+      <param name="hs.RegStatus" value="ToReg"/>
+    </oper>
+    <param name="hs.{{ h.ipui }}.DECT_AC" value="{{ h.access_code }}"/>
+    <param name="SipAccount.{{ h.ipui }}.AuthName" value="{{ h.username }}"/>
+    <param name="SipAccount.{{ h.ipui }}.AuthPassword" value="{{ h.password }}"/>
+    <param name="SipAccount.{{ h.ipui }}.UserName" value="{{ h.username }}"/>
+    <param name="SipAccount.{{ h.ipui }}.DisplayName" value="{{ h.display_name }}"/>
+    <param name="SipAccount.{{ h.ipui }}.ProviderId" value="0"/>
+    <param name="SipAccount.{{ h.ipui }}.VoiceMailMailbox" value="{{ voicemail_number }}"/>
+    <param name="SipAccount.{{ h.ipui }}.VoiceMailActive" value="1"/>
+{%- else %}
+    <param name="hs.{{ h.ipui }}.RegStatus" value="ToDeReg"/>
+{%- endif %}
+{%- endfor %}
+{%- for c in gigaset.cells %}
+    <param name="ConfirmedBaseStations.{{ c.mac }}.name" value="{{ c.name }}"/>
+    <param name="ConfirmedBaseStations.{{ c.mac }}.bActivateCell" value="{{ c.active }}"/>
+    <param name="ConfirmedBaseStations.{{ c.mac }}.ucCluster" value="{{ c.cluster }}"/>
+    <param name="ConfirmedBaseStations.{{ c.mac }}.ucSyncLevel" value="{{ c.sync_level }}"/>
+    <param name="ConfirmedBaseStations.{{ c.mac }}.bSyncLanMaster" value="{{ c.sync_lan_master }}"/>
+{%- endfor %}
+  </nvm>
+</provisioning>

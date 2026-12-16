@@ -1,6 +1,7 @@
 <script lang="ts">
 	import PhoneVendorSettings from '#lib/components/PhoneVendorSettings.svelte';
 	import PhoneNativeKeys from '#lib/components/PhoneNativeKeys.svelte';
+	import PhoneDectSystem from '#lib/components/PhoneDectSystem.svelte';
 	import PhoneCloneDialog from '#lib/components/PhoneCloneDialog.svelte';
 	import PhoneProvisioningEditor from '#lib/components/PhoneProvisioningEditor.svelte';
 	import { configurationDiff } from '#lib/provisioning.ts';
@@ -518,6 +519,16 @@
 				{/if}
 			{/if}
 		</section>
+
+		{#if model?.provisioning_capabilities?.dect_cells && can('phones.manage')}
+			<PhoneDectSystem
+				phoneId={phone.id}
+				mac={phone.mac}
+				accounts={phone.accounts}
+				disabled={saving}
+				onchanged={load}
+			/>
+		{/if}
 
 		<section class="card space-y-3">
 			<h2>{t('phones.personalize')}</h2>

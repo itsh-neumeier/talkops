@@ -5,10 +5,10 @@
 - Task ID: 20261216-codex-release-1.8.24
 - Date: 2026-12-16, Europe/Berlin
 - Tool: Codex (release manager)
-- Status: In progress; candidate validation
+- Status: Blocked; CI registry access
 - Branch: codex/release-1.8.24
 - Base commit: 00b968c0cb8b8d40312e52933d8c0144d1e36e34
-- Related PR: Pending
+- Related PR: https://github.com/itsh-neumeier/talkops/pull/119
 
 ## Goal and scope
 
@@ -63,7 +63,8 @@ Source branches and commits, rather than other chats, are the handoffs.
 - Manual review: tenant/phone/device checks, phones.manage, encrypted handset
   access codes, audit payloads without access codes, transactional manager-MAC
   changes and root/directory provisioning routes. Voicemail keeps old fields.
-- Local clean npm/lint/type/test/build is running. Final combined CI/E2E pending.
+- Local clean npm ci, lint, type check (zero errors/warnings), 94 unit tests
+  and production build passed. Full CI is blocked by external registry access.
 - Full Linux/Postgres/LDAP, Compose, images and SIPp/browser evidence will use CI.
   Source118 did not run a physical N670 or browser test of the new card. Existing
   browser suites run in CI; hardware checks remain user-owned after release.
@@ -73,9 +74,10 @@ Source branches and commits, rather than other chats, are the handoffs.
 
 ## Next action
 
-Validate final candidate, merge according to repository rules, verify exact-main
-CI/E2E, then push v1.8.24 once. Verify Release, four amd64 images, versions and
-moving tags. Save final audit and remove only unchanged merged batch branches.
+Restore public Docker Hub access on the CI runners. Create a normal candidate
+commit without the documentation skip marker and run all candidate CI/E2E.
+Only after success: merge, verify exact-main CI/E2E, tag once and verify release.
+Do not publish this blocked candidate or treat the docs-only checkpoint as tested.
 
 ## References
 
@@ -87,3 +89,26 @@ moving tags. Save final audit and remove only unchanged merged batch branches.
 - docs/adr/0050-release-architectures.md
 - docs/adr/0054-gigaset-dect-systems.md
 - docs/release-workflow.md
+
+## Blocked verification checkpoint
+
+- Tested product candidate: 9785be28898eb2564d04be36337094ee5699d5df.
+- Local production UI smoke passed with bundled Playwright and Edge in EN/DE:
+  DECT card render, default manager cell, base-station save and handset/IPUI/PIN
+  save with mocked APIs. No real device touched. Owned preview process stopped.
+- Push CI49899348717 and PR CI49899474522: attempt2 failed. Rust cannot start
+  postgres:17-trixie; image jobs cannot pull moby/buildkit:buildx-stable-1.
+- Push E2E49899348672 and PR E2E49899474441: attempt3 failed before any TalkOps
+  build/test. Docker Hub returns unauthorized: incorrect username or password,
+  then too many failed login attempts for username or IP address.
+- Bounded retries included a cooldown longer than five minutes. No test assertion,
+  timeout, workflow or runner-routing change. No further automatic retries.
+- Web, Compose, docs, fax fixtures and Coral tooling jobs passed. Rust/runtime
+  and actual SIPp execution remain unverified on this combined candidate.
+- The final documentation-only commit uses [skip ci] to save this blocker in
+  Git/PR without repeating rejected registry pulls. It does not waive any gate.
+  Resume with a normal candidate and all required checks after registry recovery.
+- Main remains 00b968c0cb8b8d40312e52933d8c0144d1e36e34; v1.8.24 is unused.
+  No main merge, source merge closure, tag push, release, branch deletion or
+  production deployment. Both source PRs and all unrelated work are preserved.
+- Primary checkout keeps its four untracked summaries; foreign worktrees untouched.

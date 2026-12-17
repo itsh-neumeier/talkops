@@ -9,3 +9,4 @@ crates/talkops-provisioning/profiles/functions.json text eol=lf
 presets/phones/*-source.yaml text eol=lf
 docs/research/fusionpbx-conversion-report.json text eol=lf
 scripts/coral/*.sh text eol=lf
+migrations/20261205000001_door_direct_media.sql text eol=lf

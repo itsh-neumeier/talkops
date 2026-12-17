@@ -1295,6 +1295,7 @@ export interface DoorStation {
 	has_unlock_code_2: boolean;
 	/** External numbers (E.164) that may use the unlock codes; admins only. */
 	dtmf_allowed_numbers: string[];
+	direct_media: boolean;
 	online: boolean;
 	model: string;
 	last_seen: string | null;

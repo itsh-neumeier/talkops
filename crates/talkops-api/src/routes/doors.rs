@@ -70,7 +70,8 @@ pub async fn create_station(
         Some(station.id.to_string()),
         json!({"name": station.name, "vendor": station.vendor, "host": station.host,
                "unlock_codes": [station.has_unlock_code_1, station.has_unlock_code_2],
-               "dtmf_allowed_numbers": station.dtmf_allowed_numbers}),
+               "dtmf_allowed_numbers": station.dtmf_allowed_numbers,
+               "direct_media": station.direct_media}),
     )
     .await?;
     Ok(Json(station))
@@ -109,7 +110,8 @@ pub async fn update_station(
                "webhook_changed": input.webhook_url.is_some(),
                // Never the codes themselves.
                "unlock_codes_changed": [input.unlock_code_1.is_some(), input.unlock_code_2.is_some()],
-               "dtmf_allowed_numbers": station.dtmf_allowed_numbers}),
+               "dtmf_allowed_numbers": station.dtmf_allowed_numbers,
+               "direct_media": station.direct_media}),
     )
     .await?;
     Ok(Json(station))

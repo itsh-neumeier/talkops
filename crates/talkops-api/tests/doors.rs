@@ -208,6 +208,7 @@ async fn door_station(db: PgPool) {
     assert_eq!(status, StatusCode::OK, "{station}");
     // Clients without a vendor create Dahua stations (ADR 0026).
     assert_eq!(station["vendor"], "dahua");
+    assert_eq!(station["direct_media"], false);
     assert_eq!(station["has_password"], true);
     assert_eq!(station["has_webhook"], true);
     assert!(station.get("password").is_none() && station.get("password_enc").is_none());

@@ -1850,6 +1850,185 @@ async fn video_only_where_enabled(db: PgPool) {
     );
 }
 
+#[sqlx::test(migrator = "talkops_core::db::MIGRATOR")]
+async fn door_direct_media_preserves_the_deployed_mode(db: PgPool) {
+    let router = router(db);
+    let f = fixture(&router).await;
+    let id = |v: &Value| v["id"].as_str().unwrap().to_owned();
+    let (_, door) = f
+        .admin
+        .post(
+            "/api/v1/extensions",
+            json!({
+                "number": "8000", "display_name": "Door"
+            }),
+        )
+        .await;
+    let (status, station) = f
+        .admin
+        .post(
+            "/api/v1/door-stations",
+            json!({
+                "name": "Door", "extension_id": id(&door), "host": "127.0.0.1",
+                "events_enabled": false, "snapshots": false, "unlock_code_1": "*1",
+                "destination_type": "extension", "destination_id": id(&f.ext20),
+                "direct_media": true
+            }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{station}");
+    assert_eq!(station["direct_media"], true);
+    let path = format!("/api/v1/door-stations/{}", id(&station));
+
+    let (status, _) = f
+        .admin
+        .post(
+            "/api/v1/me/webrtc",
+            json!({
+                "extension_id": id(&f.ext20)
+            }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK);
+    let (status, _) = f
+        .admin
+        .put(
+            &format!("/api/v1/extensions/{}/voicemail", id(&f.ext20)),
+            json!({"enabled": true, "pin": "1234"}),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK);
+    let (_, mut settings) = f.admin.get("/api/v1/settings").await;
+    settings["record_internal"] = json!(true);
+    assert_eq!(
+        f.admin.put("/api/v1/settings", settings).await.0,
+        StatusCode::OK
+    );
+
+    let call = || internal_call_with(&router, &door, "9901", &VIDEO_OFFER);
+    let a = call().await;
+    assert!(has(&a, "set", "bypass_media=true"), "{a:?}");
+    assert!(
+        has(
+            &a,
+            "bridge",
+            "user/200-1@talkops.local,user/200-2@talkops.local"
+        ),
+        "{a:?}"
+    );
+    for (app, data) in &a {
+        assert_ne!(app, "socket", "no voicemail: {a:?}");
+        for forbidden in [
+            "absolute_codec_string=",
+            "record_session",
+            "talkops_door_dtmf",
+            "web-",
+            "pickup/",
+        ] {
+            assert!(!data.contains(forbidden), "{forbidden}: {a:?}");
+        }
+    }
+
+    // Older clients omit the setting: a PUT must retain the deployed value.
+    let mut legacy = station.clone();
+    legacy.as_object_mut().unwrap().remove("direct_media");
+    let (status, kept) = f.admin.put(&path, legacy).await;
+    assert_eq!(status, StatusCode::OK, "{kept}");
+    assert_eq!(kept["direct_media"], true);
+
+    let ordinary = internal_call(&router, &f.ext21, "200").await;
+    assert!(!has(&ordinary, "set", "bypass_media=true"));
+    assert!(ordinary.iter().any(|(_, data)| data.contains("web-")));
+    assert!(
+        ordinary
+            .iter()
+            .any(|(_, data)| data.contains("record_session"))
+    );
+
+    // A browser-only extension cannot produce an empty direct bridge.
+    assert_eq!(
+        f.admin
+            .post(
+                "/api/v1/me/webrtc",
+                json!({
+                    "extension_id": id(&f.ext21)
+                })
+            )
+            .await
+            .0,
+        StatusCode::OK
+    );
+    let mut browser_only = kept.clone();
+    browser_only["destination_id"] = f.ext21["id"].clone();
+    assert_eq!(f.admin.put(&path, browser_only).await.0, StatusCode::OK);
+    let a = call().await;
+    assert!(has(&a, "respond", "480 Temporarily Unavailable"), "{a:?}");
+    assert!(!a.iter().any(|(app, _)| app == "bridge"));
+
+    // A SIP phone cannot forward a direct door call to a trunk.
+    assert_eq!(f.admin.put(&path, kept.clone()).await.0, StatusCode::OK);
+    let mut forwarded = f.ext20.clone();
+    forwarded["forward_all"] = json!("030123456");
+    assert_eq!(
+        f.admin
+            .put(&format!("/api/v1/extensions/{}", id(&f.ext20)), forwarded)
+            .await
+            .0,
+        StatusCode::OK
+    );
+    let a = call().await;
+    assert!(has(&a, "respond", "480 Temporarily Unavailable"), "{a:?}");
+    assert!(!a.iter().any(|(app, _)| app == "bridge"));
+    assert_eq!(
+        f.admin
+            .put(
+                &format!("/api/v1/extensions/{}", id(&f.ext20)),
+                f.ext20.clone()
+            )
+            .await
+            .0,
+        StatusCode::OK
+    );
+
+    let (_, group) = f
+        .admin
+        .post(
+            "/api/v1/ring-groups",
+            json!({
+                "name": "Indoor", "members": [id(&f.ext20)],
+                "fallback_type": "voicemail", "fallback_id": id(&f.ext20)
+            }),
+        )
+        .await;
+    let mut input = kept;
+    input["destination_type"] = json!("ring_group");
+    input["destination_id"] = group["id"].clone();
+    assert_eq!(f.admin.put(&path, input.clone()).await.0, StatusCode::OK);
+    let a = call().await;
+    assert!(has(&a, "set", "bypass_media=true"));
+    assert!(a.iter().any(|(app, _)| app == "bridge"));
+    assert!(
+        !a.iter()
+            .any(|(app, data)| app == "socket" || data.contains("web-")),
+        "{a:?}"
+    );
+
+    // Media applications cannot answer a direct call, even as a ring fallback.
+    input["destination_type"] = json!("voicemail");
+    input["destination_id"] = f.ext20["id"].clone();
+    assert_eq!(f.admin.put(&path, input.clone()).await.0, StatusCode::OK);
+    let a = call().await;
+    assert!(has(&a, "respond", "480 Temporarily Unavailable"), "{a:?}");
+    assert!(!a.iter().any(|(app, _)| app == "socket"));
+
+    // Switching off restores voicemail and normal media behavior.
+    input["direct_media"] = json!(false);
+    assert_eq!(f.admin.put(&path, input).await.0, StatusCode::OK);
+    let a = call().await;
+    assert!(!has(&a, "set", "bypass_media=true"));
+    assert!(a.iter().any(|(app, _)| app == "socket"), "{a:?}");
+}
+
 /// The policy for calls from trunks and door stations (ADR 0025).
 #[sqlx::test(migrator = "talkops_core::db::MIGRATOR")]
 async fn video_from_trunks_and_door_stations(db: PgPool) {

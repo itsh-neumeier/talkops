@@ -104,6 +104,7 @@ pub async fn xml_curl(
                 spam: &state.spam,
                 geo: &state.geo,
                 video: dialplan::CallVideo::Off,
+                direct_media: false,
             };
             let actions = dialplan::plan(&routing, &req).await;
             if let (Some(station), Some(tenant)) = (

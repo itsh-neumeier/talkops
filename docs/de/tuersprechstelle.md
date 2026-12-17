@@ -104,6 +104,26 @@ Um mehrere Innenstationen oder Telefone klingeln zu lassen, öffne
 **Anrufsteuerung → Rufgruppen** und lege eine Rufgruppe an, z. B. mit `8001`
 und `8002`. Setze dann **Klingeln geht an** auf diese Rufgruppe.
 
+### Direkte Medien
+
+Aktiviere **Direkte Medien zwischen Türstation und Innenstationen** nur, wenn
+die SIP-Geräte Audio und Video direkt austauschen können. Das kann bei
+Türstationen helfen, deren Video über den Medienserver nicht funktioniert.
+Standardmäßig ist die Option ausgeschaltet.
+
+Bei eingeschalteter Option vermittelt TalkOps Anrufe der Türstation, verarbeitet
+aber kein Audio oder Video. Nebenstellen, Rufgruppen und Zeitsteuerungen können
+diese Anrufe verteilen. Browser-Softphones klingeln nicht. Gesprächsaufzeichnung,
+TalkOps-Türcodes per DTMF, Mailbox, Warteschlangen, Smart Attendant, Fax und externe
+Weiterleitung stehen dabei nicht zur Verfügung. Verwende den Türöffner im Web
+oder die eigene Öffnungsmethode der Station. Schalte die Option aus, um die
+Medienfunktionen des Servers zu nutzen. Anrufe zur Station bleiben unverändert.
+
+Updates vom lokalen Image `1.8.23-dm2` benötigen eine reguläre Version mit der
+Migration `20261205000001_door_direct_media`. Das ursprüngliche Image `1.8.24`
+enthält sie nicht. Lösche keine Migrationseinträge, um ein Update zu erzwingen.
+Die kompatible Version behält Einstellung und Migrationshistorie bei.
+
 ## Tür öffnen
 
 | Weg | Wie |

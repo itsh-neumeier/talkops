@@ -73,6 +73,8 @@ pub struct DoorStation {
     /// External numbers (E.164) that may open with the unlock codes, e.g. a
     /// forwarded mobile phone. Internal phones always may.
     pub dtmf_allowed_numbers: Vec<String>,
+    /// Calls from this station exchange RTP directly between SIP devices (ADR 0053).
+    pub direct_media: bool,
     pub online: bool,
     pub model: String,
     pub last_seen: Option<DateTime<Utc>>,
@@ -111,7 +113,7 @@ const COLUMNS: &str = "id, name, vendor, extension_id, host, port, username, pas
      doors, destination_type, destination_id, buttons, events_enabled, snapshots, \
      webhook_url_enc IS NOT NULL AS has_webhook, api_token_hash IS NOT NULL AS has_api_token, \
      unlock_code_1_enc IS NOT NULL AS has_unlock_code_1, \
-     unlock_code_2_enc IS NOT NULL AS has_unlock_code_2, dtmf_allowed_numbers, online, model, last_seen, enabled";
+     unlock_code_2_enc IS NOT NULL AS has_unlock_code_2, dtmf_allowed_numbers, direct_media, online, model, last_seen, enabled";
 
 #[derive(Debug, Clone, Deserialize, utoipa::ToSchema)]
 pub struct DoorStationInput {
@@ -157,6 +159,10 @@ pub struct DoorStationInput {
     /// stored as E.164). Empty: only internal phones.
     #[serde(default)]
     pub dtmf_allowed_numbers: Vec<String>,
+    /// Direct media for calls from this station. Omitted on create: off.
+    /// Omitted on update: keep the stored value.
+    #[serde(default)]
+    pub direct_media: Option<bool>,
     #[serde(default = "yes")]
     pub enabled: bool,
 }
@@ -372,8 +378,8 @@ pub async fn create(
         "INSERT INTO door_stations (tenant_id, name, extension_id, host, port, username, password_enc,
                                     doors, destination_type, destination_id, buttons, events_enabled,
                                     snapshots, webhook_url_enc, enabled, unlock_code_1_enc,
-                                    unlock_code_2_enc, dtmf_allowed_numbers, vendor)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19)
+                                    unlock_code_2_enc, dtmf_allowed_numbers, vendor, direct_media)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20)
          RETURNING {COLUMNS}"
     );
     sqlx::query_as(&sql)
@@ -396,6 +402,7 @@ pub async fn create(
         .bind(code_2)
         .bind(&allowed)
         .bind(input.vendor.unwrap_or_default())
+        .bind(input.direct_media.unwrap_or(false))
         .fetch_one(pool)
         .await
         .map_err(|e| match e {
@@ -433,7 +440,8 @@ pub async fn update(
              enabled = $18,
              unlock_code_1_enc = CASE WHEN $19 THEN $20 ELSE unlock_code_1_enc END,
              unlock_code_2_enc = CASE WHEN $21 THEN $22 ELSE unlock_code_2_enc END,
-             dtmf_allowed_numbers = $23, vendor = COALESCE($24, vendor), updated_at = now()
+             dtmf_allowed_numbers = $23, vendor = COALESCE($24, vendor),
+             direct_media = COALESCE($25, direct_media), updated_at = now()
          WHERE tenant_id = $1 AND id = $2 RETURNING {COLUMNS}"
     );
     sqlx::query_as(&sql)
@@ -461,6 +469,7 @@ pub async fn update(
         .bind(code_2.flatten())
         .bind(&allowed)
         .bind(input.vendor)
+        .bind(input.direct_media)
         .fetch_one(pool)
         .await
         .map_err(|e| match e {
@@ -795,6 +804,7 @@ mod tests {
             has_unlock_code_1: false,
             has_unlock_code_2: false,
             dtmf_allowed_numbers: vec![],
+            direct_media: false,
             online: false,
             model: String::new(),
             last_seen: None,

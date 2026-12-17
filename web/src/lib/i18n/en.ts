@@ -230,6 +230,45 @@ export default {
 	'vendor.ciscoEnterpriseState':
 		'Provisioning and registration passed on a CP-7861 with firmware 14.2(1). Calls are not tested yet. Resync and restart use SIP NOTIFY (service-control) while the phone is registered.',
 	'vendor.ciscoEnterpriseIP': 'TFTP client IPv4 address (fixed DHCP lease)',
+	'dect.title': 'DECT system',
+	'dect.hint':
+		'The base with the role DECT manager fetches one configuration file for the whole system: SIP accounts, handsets and base stations. Base stations without this role get their settings from the DECT manager.',
+	'dect.cells': 'Base stations',
+	'dect.cellsHint':
+		'Leave the list empty for a single base. A mini-multicell has up to {n} N670 bases: one DECT manager and further bases with the role "DECT base only". Firmware 2.38 or later, no license.',
+	'dect.singleCell': 'Single cell: this base is integrator, DECT manager and base station.',
+	'dect.manager': 'DECT manager',
+	'dect.cluster': 'Cluster',
+	'dect.syncLevel': 'Sync level',
+	'dect.lanMaster': 'LAN sync master',
+	'dect.active': 'Active',
+	'dect.addCell': 'Add base station',
+	'dect.saveCells': 'Save base stations',
+	'dect.cellsSaved': 'Base stations saved. Resync the DECT manager to apply them.',
+	'dect.managerMoveHint':
+		'The DECT manager changes. TalkOps gives the phone the MAC of the new DECT manager. Change the device roles as well: reset the new DECT manager to "Integrator + DECT manager + base" and set the old one to "DECT base only".',
+	'dect.managerMoveConfirm':
+		'Make {mac} the DECT manager? The phone takes this MAC. Change the roles on the devices as well.',
+	'dect.handsets': 'Handsets',
+	'dect.handsetsHint':
+		'Each account is one handset. Enter the IPUI (10 hex digits, on the handset label or in the base web interface). The base accepts the registration with the access code. Enter the access code on the handset to register it.',
+	'dect.handset': 'Handset',
+	'dect.ipui': 'IPUI',
+	'dect.accessCode': 'Access code',
+	'dect.accessCodeAuto': 'Automatic (4 digits)',
+	'dect.registration': 'Registration',
+	'dect.register': 'Register',
+	'dect.deregister': 'Deregister',
+	'dect.stateRegister': 'Registration is in the configuration.',
+	'dect.stateDeregister': 'Deregistration is in the configuration.',
+	'dect.stateMissing': 'No IPUI: the base gets no account for this handset.',
+	'dect.handsetSaved': 'Handset saved. Resync the DECT manager to apply it.',
+	'dect.handsetRemoveConfirm':
+		'Remove the handset data of {number}? A registered handset stays on the base. Set "Deregister" and resync first to remove it from the base.',
+	'dect.applyHint':
+		'Gigaset bases fetch the configuration at the next provisioning interval or after a manual start in the base web interface.',
+	'vendor.gigaset':
+		'Untested on hardware. Set the provisioning URL of the DECT manager to the TalkOps provisioning address and enter the provisioning credentials. The base fetches <MAC>.xml. The web interface password and the device roles stay manual.',
 	'vendor.cisco7800':
 		'MPP / 3PCC firmware only (11.3(1) documentation baseline). Untested on hardware. Enterprise / CUCM firmware requires the separate experimental Enterprise profile and TFTP setup. Enter the full configuration file URL in Voice > Provisioning > Profile Rule with the TalkOps provisioning credentials. German display needs a firmware-matched dictionary. Only account line assignments are configured; BLF and contacts are unavailable.',
 	'vendor.coverage':

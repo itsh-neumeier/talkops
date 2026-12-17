@@ -4,6 +4,7 @@
 pub mod adapter;
 pub mod catalog;
 pub mod dial_now;
+pub mod gigaset;
 pub mod keys;
 pub mod library;
 pub mod locale;

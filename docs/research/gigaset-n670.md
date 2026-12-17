@@ -1,0 +1,46 @@
+# Gigaset N670 IP PRO evidence
+
+This document records the sources of the `gigaset-n670` profile
+([ADR 0054](../adr/0054-gigaset-dect-systems.md)). Research date: 2026-12-16.
+The old Gigaset teamwork wiki needs a sign-in. The public pro wiki has the
+same FAQ pages.
+
+## Verified facts
+
+These facts come from the text of the Gigaset PRO wiki pages:
+
+| Fact | Source |
+| --- | --- |
+| Up to 20 handsets / SIP accounts; 8 parallel G.711/G.729 calls per base (5 with G.722) | [N670 product page](https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N670/) |
+| Roles: "Integrator + DECT Manager + DECT Base", "DECT Manager + DECT Base", "DECT Base" | N670 product page |
+| Mini-multicell: up to 3 N670 (one all-in-one, up to 2 "base only"), 20 handsets, 8 calls, synchronization over DECT or LAN, no license | [FAQ - Mini-multicell](https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Mini-multicell/) |
+| Minimum firmware for mini-multicell: 2.38.0 (FAQ); the release notes list it under 2.39 | FAQ - Mini-multicell; [release notes](https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/Release%20notes%20N530N610N670N770N870N870E/) |
+| Upgrade to a small or medium N870 multicell needs a license for each device | FAQ - Mini-multicell |
+| The base asks for `provisioning.xml` first and then for `<MAC>.xml` | [FAQ - Auto provisioning](https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/) |
+| Format 1.1: `<provisioning version="1.1" productID="e2">` with `<firmware>` and `<nvm>` sections; `<oper name="add_hs" value="<IPUI>">` with `hs.RegStatus=ToReg`; `SipAccount.<IPUI>.*` and `hs.<IPUI>.DECT_AC` outside `<oper>` | [MAC.xml example](https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20MAC.xml%20example/) |
+| `SipProvider.<0-19>.*` (transport 1 UDP, 2 TCP, 3 TLS; DTMF 2 = RFC 2833; codec IDs 0 G.711u, 8 G.711a, 9 G.722, 18 G.729) | [Parameters](https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/) |
+| `hs.<ipui>.RegStatus` values `ToReg`, `ToDeReg`, `NotReg`; access code 1-4 digits | Parameters |
+| `SipAccount.<ipui>.VoiceMailMailbox`, `VoiceMailActive` | Parameters |
+| `ConfirmedBaseStations.<mac>.name`, `bActivateCell`, `ucCluster` (1-10), `ucSyncLevel` (0-15), `bSyncLanMaster` (0/1) | Parameters |
+| `DmGlobal.0.NtpServer`, `DmGlobal.0.TimeZone`, `Provisioning.global.ProvisioningServer` | MAC.xml example |
+| Current firmware: 2.71.1 (October 2026) | [Firmware page](https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/Firmware%20N870%28E%29N670N610/) |
+
+## Facts to verify on a device
+
+- The MAC format of `<mac>` in `ConfirmedBaseStations`. TalkOps uses 12
+  uppercase hexadecimal digits without separators.
+- The `productID` for N670. The examples use `e2` for all models.
+- The behavior of `add_hs` for a handset that is already registered.
+- The IPUI length. The examples have 10 hexadecimal digits.
+- The case of the MAC in the requested file name. TalkOps accepts both.
+- The firmware `<file version>` format. TalkOps reads the version from the
+  file name.
+
+## Not used
+
+These parameter names appear only in a summary of the truncated parameter
+page. TalkOps does not send them: `WebUIAccounts.1.Password`,
+`Provisioning.global.Period`, `Security.global.HTTPAuthUsername`,
+`Security.global.HTTPAuthPassword`, `FwUpdateUrl`, `FwUpdateStart` and the
+syslog parameters. No document gives a provisioning parameter for the
+device role.

@@ -17,7 +17,7 @@
 
 	/**
 	 * Model library of a speech service on this server: coral-stt (ADR 0053)
-	 * or cuda-stt (ADR 0054). The service stores and checks the models.
+	 * or cuda-stt (ADR 0055). The service stores and checks the models.
 	 */
 	let { provider }: { provider: TranscriptionProvider } = $props();
 

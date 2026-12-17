@@ -58,7 +58,8 @@ nächste freie Nummer; überholte ADRs werden nicht gelöscht, sondern auf
 | [0051](0051-cisco-enterprise-service-control-ringtones-directory.md) | Cisco Enterprise SIP resync, contact status, ringtones and directory | Accepted |
 | [0052](0052-admin-provisioning-files.md) | Admin-edited provisioning files | Accepted |
 | [0053](0053-coral-model-upload.md) | Coral model library and upload by the administrator | Proposed |
-| [0054](0054-cuda-gpu-speech-recognition.md) | Speech recognition on NVIDIA GPUs (`cuda-stt`) | Proposed |
+| [0054](0054-gigaset-dect-systems.md) | Gigaset DECT systems, cells and IPUI handsets | Accepted |
+| [0055](0055-cuda-gpu-speech-recognition.md) | Speech recognition on NVIDIA GPUs (`cuda-stt`) | Proposed |
 
 Vorlage: [`template.md`](template.md)
 

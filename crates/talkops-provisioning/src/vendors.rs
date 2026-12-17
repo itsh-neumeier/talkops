@@ -110,6 +110,9 @@ pub struct Profile {
     pub indexed_lines: bool,
     #[serde(default)]
     pub template_selector: Option<String>,
+    /// Base stations a DECT system of this model can have (0 = no cells).
+    #[serde(default)]
+    pub dect_cells: u16,
 }
 pub fn profiles() -> &'static [Profile] {
     static PROFILES: OnceLock<Vec<Profile>> = OnceLock::new();
@@ -117,9 +120,15 @@ pub fn profiles() -> &'static [Profile] {
         let mut profiles: Vec<Profile> =
             serde_json::from_str(include_str!("../profiles/fusionpbx.json"))
                 .expect("checked native profiles");
-        let authored: Vec<Profile> =
-            serde_json::from_str(include_str!("../profiles/cisco7800.json"))
-                .expect("checked authored profiles");
+        let authored: Vec<Profile> = [
+            include_str!("../profiles/cisco7800.json"),
+            include_str!("../profiles/gigaset.json"),
+        ]
+        .into_iter()
+        .flat_map(|text| {
+            serde_json::from_str::<Vec<Profile>>(text).expect("checked authored profiles")
+        })
+        .collect();
         for profile in authored {
             assert!(
                 !profiles.iter().any(|p| p.id == profile.id),
@@ -530,6 +539,8 @@ pub struct Common<'a> {
     pub directory_url: &'a str,
     /// Cisco Enterprise `userLocale`; `None` keeps the installed language.
     pub cisco_locale: Option<&'a CiscoLocale>,
+    /// Cells and handsets of a Gigaset DECT system (ADR 0054).
+    pub dect: Option<&'a crate::gigaset::DectSystem>,
 }
 pub fn context(setup: &PhoneSetup<'_>, common: &Common<'_>) -> Value {
     let base = format!(
@@ -606,6 +617,14 @@ pub fn context(setup: &PhoneSetup<'_>, common: &Common<'_>) -> Value {
         "cisco_user_locale":common.cisco_locale.filter(|l|l.is_valid()),
         "cisco_enterprise_timezone":match common.timezone {"UTC"|"Etc/UTC"=>"Greenwich Standard Time","Europe/London"=>"GMT Standard/Daylight Time",_=>"W. Europe Standard/Daylight Time"},
     });
+    if setup.model.vendor == "gigaset" {
+        ctx["gigaset"] = crate::gigaset::context(
+            setup,
+            common.dect,
+            common.provisioning.base_url.trim_end_matches('/'),
+            common.timezone,
+        );
+    }
     ctx["user"] = ctx["account"].clone();
     ctx["web_contacts"] = json!({"contacts":common.contacts.iter().enumerate().map(|(index,entry)|json!({
         "contactId":format!("contact-{index}"),"displayName":entry.name,
@@ -779,6 +798,9 @@ pub fn render(
                     .into(),
             );
         }
+    }
+    if profile.vendor == "gigaset" {
+        crate::gigaset::validate(setup, common.dect, profile.dect_cells)?;
     }
     if profile.family == "app" && setup.accounts.is_empty() {
         return Err("assign a SIP account before exporting this app profile".into());
@@ -977,6 +999,18 @@ pub fn validate_for_model(
                 numbers: vec![("Extension".into(), "**102".into())],
             },
         ];
+        // Gigaset renders an account only for a handset with an IPUI.
+        let dect = crate::gigaset::DectSystem {
+            cells: vec![],
+            handsets: (1..=count)
+                .map(|index| crate::gigaset::Handset {
+                    account_index: index,
+                    ipui: format!("02{index:08x}"),
+                    access_code: "0000".into(),
+                    register: true,
+                })
+                .collect(),
+        };
         let common = Common {
             provisioning: &provisioning,
             admin_password: "REDACTED",
@@ -986,6 +1020,7 @@ pub fn validate_for_model(
             contacts: &contacts,
             directory_url: "",
             cisco_locale: None,
+            dect: (model.vendor == "gigaset").then_some(&dect),
         };
         if count > 0 {
             setup.provisioning.keys = profile(&model.id)

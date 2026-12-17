@@ -1,4 +1,4 @@
-# 0054 - Speech recognition on NVIDIA GPUs (`cuda-stt`)
+# 0055 - Speech recognition on NVIDIA GPUs (`cuda-stt`)
 
 - Status: Proposed on 2026-10-28. Implemented; the acceptance measurements
   are pending (see "Acceptance measurements").

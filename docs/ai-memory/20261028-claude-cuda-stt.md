@@ -20,7 +20,7 @@ TalkOps (API, media worker fallback, UI).
 
 ## Result
 
-- ADR 0054 (proposed, implemented; acceptance measurements pending).
+- ADR 0055 (proposed, implemented; acceptance measurements pending).
 - New crate `talkops-stt-service`: audio, turn split, diagnostics, the
   OpenAI-compatible routes, the realtime protocol and library helpers,
   generic over the traits `SpeechEngine` and `SpeechTurn`. `coral-stt`
@@ -45,8 +45,8 @@ TalkOps (API, media worker fallback, UI).
 
 ## Decisions
 
-- ADR numbers: `main` took 0048-0052 (releases 1.8.16 to 1.8.23). The Coral
-  model library ADR of PR #91 is now 0053 and the CUDA ADR is 0054 on this
+- ADR numbers: `main` took 0048-0052 and 0054 (releases 1.8.16 to 1.8.24). The Coral
+  model library ADR of PR #91 is now 0053 and the CUDA ADR is 0055 on this
   branch. PR #91 needs the same renumbering if it merges on its own.
 - Migration: `main` 1.8.23 took version `20261114000001`
   (`provisioning_files`); the unreleased CUDA migration is now
@@ -106,7 +106,7 @@ Rust in `rust:1-trixie`, web in `node:22-trixie` (no local toolchains).
 
 - PR #91 (Coral model library) must merge first or together; this branch
   contains its commits.
-- Acceptance measurements (ADR 0054): WER/CER on 200 German telephone clips,
+- Acceptance measurements (ADR 0055): WER/CER on 200 German telephone clips,
   p50/p95 live latency at 1, 2, 4 sessions, VRAM per model, on the T600 and
   the production GPU.
 - Production GPU model and VRAM (ask the operator).
@@ -118,6 +118,6 @@ Review and merge the PR; then run the acceptance measurements on the T600.
 
 ## References
 
-- ADR 0046, ADR 0053, ADR 0054.
+- ADR 0046, ADR 0053, ADR 0055.
 - `20261028-claude-coral-model-upload.md`,
   `20261028-claude-coral-german-model-evaluation.md`.

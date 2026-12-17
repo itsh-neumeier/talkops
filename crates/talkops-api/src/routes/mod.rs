@@ -9,6 +9,7 @@ pub mod call_map;
 pub mod cisco_locales;
 pub mod coral_diagnostics;
 pub mod dashboard;
+pub mod dect;
 pub mod diagnostics;
 pub mod dialing;
 pub mod doors;

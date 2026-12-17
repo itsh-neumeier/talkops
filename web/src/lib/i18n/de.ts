@@ -234,6 +234,47 @@ const de: Record<keyof typeof en, string> = {
 	'vendor.ciscoEnterpriseState':
 		'Provisionierung und Registrierung wurden an einem CP-7861 mit Firmware 14.2(1) geprüft. Anrufe sind noch ungetestet. Resync und Neustart verwenden SIP NOTIFY (service-control), solange das Telefon registriert ist.',
 	'vendor.ciscoEnterpriseIP': 'TFTP-Client-IPv4-Adresse (feste DHCP-Zuordnung)',
+	'dect.title': 'DECT-System',
+	'dect.hint':
+		'Die Basis mit der Rolle DECT-Manager lädt eine Konfigurationsdatei für das ganze System: SIP-Konten, Mobilteile und Basisstationen. Basisstationen ohne diese Rolle erhalten ihre Einstellungen vom DECT-Manager.',
+	'dect.cells': 'Basisstationen',
+	'dect.cellsHint':
+		'Für eine einzelne Basis bleibt die Liste leer. Eine Mini-Multicell hat bis zu {n} N670-Basen: einen DECT-Manager und weitere Basen mit der Rolle „Nur DECT-Basis“. Firmware 2.38 oder neuer, keine Lizenz.',
+	'dect.singleCell': 'Single Cell: Diese Basis ist Integrator, DECT-Manager und Basisstation.',
+	'dect.manager': 'DECT-Manager',
+	'dect.cluster': 'Cluster',
+	'dect.syncLevel': 'Sync-Level',
+	'dect.lanMaster': 'LAN-Sync-Master',
+	'dect.active': 'Aktiv',
+	'dect.addCell': 'Basisstation hinzufügen',
+	'dect.saveCells': 'Basisstationen speichern',
+	'dect.cellsSaved':
+		'Basisstationen gespeichert. Den DECT-Manager neu synchronisieren, um sie zu übernehmen.',
+	'dect.managerMoveHint':
+		'Der DECT-Manager wechselt. TalkOps gibt dem Telefon die MAC des neuen DECT-Managers. Die Rollen an den Geräten ebenfalls ändern: den neuen DECT-Manager auf „Integrator + DECT-Manager + Basis“ zurücksetzen und den alten auf „Nur DECT-Basis“ stellen.',
+	'dect.managerMoveConfirm':
+		'{mac} zum DECT-Manager machen? Das Telefon übernimmt diese MAC. Die Rollen an den Geräten ebenfalls ändern.',
+	'dect.handsets': 'Mobilteile',
+	'dect.handsetsHint':
+		'Jedes Konto ist ein Mobilteil. Die IPUI eintragen (10 Hex-Ziffern, auf dem Etikett des Mobilteils oder in der Weboberfläche der Basis). Die Basis nimmt die Anmeldung mit dem Zugangscode an. Den Zugangscode am Mobilteil eingeben, um es anzumelden.',
+	'dect.handset': 'Mobilteil',
+	'dect.ipui': 'IPUI',
+	'dect.accessCode': 'Zugangscode',
+	'dect.accessCodeAuto': 'Automatisch (4 Ziffern)',
+	'dect.registration': 'Anmeldung',
+	'dect.register': 'Anmelden',
+	'dect.deregister': 'Abmelden',
+	'dect.stateRegister': 'Die Anmeldung steht in der Konfiguration.',
+	'dect.stateDeregister': 'Die Abmeldung steht in der Konfiguration.',
+	'dect.stateMissing': 'Keine IPUI: Die Basis erhält für dieses Mobilteil kein Konto.',
+	'dect.handsetSaved':
+		'Mobilteil gespeichert. Den DECT-Manager neu synchronisieren, um es zu übernehmen.',
+	'dect.handsetRemoveConfirm':
+		'Mobilteildaten von {number} entfernen? Ein angemeldetes Mobilteil bleibt an der Basis. Zuerst „Abmelden“ wählen und synchronisieren, um es von der Basis zu entfernen.',
+	'dect.applyHint':
+		'Gigaset-Basen laden die Konfiguration beim nächsten Provisionierungsintervall oder nach einem manuellen Start in der Weboberfläche der Basis.',
+	'vendor.gigaset':
+		'Nicht auf Hardware getestet. Die Provisionierungs-URL des DECT-Managers auf die TalkOps-Provisionierungsadresse stellen und die Provisionierungs-Zugangsdaten eintragen. Die Basis lädt <MAC>.xml. Das Passwort der Weboberfläche und die Geräterollen bleiben manuell.',
 	'vendor.cisco7800':
 		'Nur MPP-/3PCC-Firmware (Dokumentationsbasis 11.3(1)). Am Gerät ungetestet. Enterprise-/CUCM-Firmware benötigt das separate experimentelle Enterprise-Profil und die TFTP-Einrichtung. Trage die vollständige Konfigurationsdatei-URL unter Voice > Provisioning > Profile Rule mit den TalkOps-Provisionierungszugangsdaten ein. Die deutsche Anzeige benötigt ein zur Firmware passendes Wörterbuch. Nur Konten-Leitungszuordnungen sind konfiguriert; BLF und Kontakte sind nicht verfügbar.',
 	'vendor.coverage':

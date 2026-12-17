@@ -492,6 +492,7 @@ pub fn schema(model: &PhoneModel) -> Result<Vec<Field>, String> {
         contacts: &[],
         directory_url: "",
         cisco_locale: None,
+        dect: None,
     };
     let files = vendors::builtin(&native)?;
     let mut fields = vec![];
@@ -520,7 +521,9 @@ pub fn schema(model: &PhoneModel) -> Result<Vec<Field>, String> {
                     && scalar.parameter.contains("/Dictionary_Server_Script[");
             // The authored MPP profile only exposes locale fields. Account,
             // registration and button bindings stay under TalkOps control.
+            // Gigaset: SIP accounts, handsets and cells are TalkOps data.
             let authored_managed = vendors::cisco_enterprise(&model.id)
+                || profile.vendor == "gigaset"
                 || profile.revision == "talkops-cisco7800-v1"
                     && ![
                         "Primary_NTP_Server",

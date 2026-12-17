@@ -1,0 +1,22 @@
+# Gigaset PRO DECT IP systems (authored TalkOps profile, ADR 0054).
+#
+# accounts: DECT handsets with one SIP account each.
+# Source: Gigaset PRO wiki, product page "N670 IP PRO" (20 handsets / SIP
+# accounts, 8 parallel calls per base, roles "Integrator + DECT Manager +
+# DECT Base" and "DECT Base") and "FAQ - Mini-multicell" (up to 3 N670 in
+# one system, 20 handsets, firmware 2.38 or later, no license).
+# https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N670/
+# The profile is not tested on a device yet.
+{
+  "vendor": "gigaset",
+  "status": "untested",
+  "models": [
+    {
+      "id": "gigaset-n670",
+      "name": "N670 IP PRO",
+      "family": "dect",
+      "accounts": 20,
+      "line_keys": 0
+    }
+  ]
+}

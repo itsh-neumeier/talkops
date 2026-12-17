@@ -1,0 +1,245 @@
+//! Gigaset N670 DECT systems (ADR 0054): cells, DECT manager, handsets and
+//! the provisioning file.
+mod common;
+
+use axum::body::Body;
+use axum::http::{Request, StatusCode, header};
+use base64::Engine;
+use base64::engine::general_purpose::STANDARD;
+use serde_json::json;
+use sqlx::PgPool;
+
+use common::*;
+
+async fn prov_get(router: &axum::Router, path: &str, creds: (&str, &str)) -> (StatusCode, String) {
+    let auth = STANDARD.encode(format!("{}:{}", creds.0, creds.1));
+    let req = Request::get(path)
+        .header(header::AUTHORIZATION, format!("Basic {auth}"))
+        .body(Body::empty())
+        .unwrap();
+    let res = raw(router, req).await;
+    let status = res.status();
+    (status, body_string(res).await)
+}
+
+#[sqlx::test(migrator = "talkops_core::db::MIGRATOR")]
+async fn cells_manager_switch_handsets_and_provisioning_file(db: PgPool) {
+    let router = router(db.clone());
+    let admin = setup_admin(&router).await;
+    let (_, info) = admin.get("/api/v1/provisioning").await;
+    let creds = (
+        info["username"].as_str().unwrap().to_owned(),
+        info["password"].as_str().unwrap().to_owned(),
+    );
+    let creds = (creds.0.as_str(), creds.1.as_str());
+
+    let (status, phone) = admin
+        .post(
+            "/api/v1/phones",
+            json!({"mac":"7C:2F:80:00:00:01","name":"Office DECT","model":"gigaset-n670"}),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{phone}");
+    let id = phone["id"].as_str().unwrap().to_owned();
+    let (_, models) = admin.get("/api/v1/phone-models").await;
+    let model = models
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|m| m["id"] == "gigaset-n670")
+        .unwrap();
+    assert_eq!(model["provisioning_capabilities"]["dect_cells"], 3);
+
+    let (status, system) = admin.get(&format!("/api/v1/phones/{id}/dect")).await;
+    assert_eq!(status, StatusCode::OK, "{system}");
+    assert_eq!(system["max_cells"], 3);
+    assert_eq!(system["max_handsets"], 20);
+    assert_eq!(system["cells"], json!([]));
+
+    // A handset on an account of the base.
+    let (_, ext) = admin
+        .post(
+            "/api/v1/extensions",
+            json!({"number":"201","display_name":"Reception"}),
+        )
+        .await;
+    let (status, device) = admin
+        .post(
+            &format!("/api/v1/extensions/{}/devices", ext["id"].as_str().unwrap()),
+            json!({"name":"Handset","kind":"dect","phone_id":id}),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{device}");
+    let device_id = device["device_id"].as_str().unwrap();
+    let handset_path = format!("/api/v1/phones/{id}/dect/handsets/{device_id}");
+    let (status, _) = admin
+        .put(&handset_path, json!({"ipui":"02-9E-74-A5-9"}))
+        .await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+    let (status, handset) = admin
+        .put(&handset_path, json!({"ipui":"02 9E 74 A5 99"}))
+        .await;
+    assert_eq!(status, StatusCode::OK, "{handset}");
+    assert_eq!(handset["ipui"], "029e74a599");
+    let code = handset["access_code"].as_str().unwrap().to_owned();
+    assert_eq!(code.len(), 4);
+    // An update without a code keeps the stored code.
+    let (_, kept) = admin.put(&handset_path, json!({"ipui":"029e74a599"})).await;
+    assert_eq!(kept["access_code"], code.as_str());
+    let stored: String =
+        sqlx::query_scalar("SELECT access_code_enc FROM dect_handsets WHERE device_id = $1::uuid")
+            .bind(device_id)
+            .fetch_one(&db)
+            .await
+            .unwrap();
+    assert_ne!(stored, code, "access code is encrypted");
+
+    // Single cell: the base asks for <MAC>.xml in the provisioning root.
+    let (status, _) = prov_get(&router, "/provisioning/provisioning.xml", creds).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+    let (status, body) = prov_get(&router, "/provisioning/7C2F80000001.xml", creds).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert!(body.contains(r#"<oper value="029e74a599" name="add_hs">"#));
+    assert!(body.contains(&format!(
+        r#"<param name="hs.029e74a599.DECT_AC" value="{code}"/>"#
+    )));
+    assert!(body.contains(device["sip_password"].as_str().unwrap()));
+    assert!(!body.contains("ConfirmedBaseStations"));
+    let (status, same) = prov_get(
+        &router,
+        "/provisioning/devices/7c2f80000001/7c2f80000001.xml",
+        creds,
+    )
+    .await;
+    assert_eq!((status, same.as_str()), (StatusCode::OK, body.as_str()));
+    // The preview hides the access code and the SIP password.
+    let (_, preview) = admin
+        .post(
+            &format!("/api/v1/phones/{id}/preview"),
+            json!({"mac":"7c2f80000001","name":"Office DECT","model":"gigaset-n670"}),
+        )
+        .await;
+    let after = preview["after"].as_str().unwrap();
+    assert!(after.contains("REDACTED"), "{after}");
+    assert!(
+        !after.contains(&format!(r#"DECT_AC" value="{code}""#)),
+        "{after}"
+    );
+
+    // Mini-multicell with three bases.
+    let cells_path = format!("/api/v1/phones/{id}/dect/cells");
+    let cells = json!({"cells":[
+        {"mac":"7c2f80000001","name":"Ground","role":"manager","sync_level":1,"sync_lan_master":true},
+        {"mac":"7c2f80000002","name":"First","role":"base","sync_level":2},
+        {"mac":"7c2f80000003","name":"Second","role":"base","sync_level":2}
+    ]});
+    let (status, system) = admin.put(&cells_path, cells.clone()).await;
+    assert_eq!(status, StatusCode::OK, "{system}");
+    assert_eq!(system["cells"][0]["role"], "manager");
+    let (_, body) = prov_get(&router, "/provisioning/7C2F80000001.xml", creds).await;
+    assert!(
+        body.contains(
+            r#"<param name="ConfirmedBaseStations.7C2F80000002.ucSyncLevel" value="2"/>"#
+        )
+    );
+    assert!(body.contains(
+        r#"<param name="ConfirmedBaseStations.7C2F80000001.bSyncLanMaster" value="1"/>"#
+    ));
+
+    // Limits: four cells, two managers.
+    let mut four = cells.clone();
+    four["cells"]
+        .as_array_mut()
+        .unwrap()
+        .push(json!({"mac":"7c2f80000004","role":"base"}));
+    assert_eq!(
+        admin.put(&cells_path, four).await.0,
+        StatusCode::UNPROCESSABLE_ENTITY
+    );
+    let mut two = cells.clone();
+    two["cells"][1]["role"] = json!("manager");
+    assert_eq!(
+        admin.put(&cells_path, two).await.0,
+        StatusCode::UNPROCESSABLE_ENTITY
+    );
+    // A base station MAC cannot become another phone.
+    let (status, _) = admin
+        .post(
+            "/api/v1/phones",
+            json!({"mac":"7c2f80000002","name":"Clash","model":"gigaset-n670"}),
+        )
+        .await;
+    assert_eq!(status, StatusCode::CONFLICT);
+
+    // Move the DECT manager to the second base: the phone takes its MAC.
+    let mut moved = cells.clone();
+    moved["cells"][0]["role"] = json!("base");
+    moved["cells"][1]["role"] = json!("manager");
+    let (status, system) = admin.put(&cells_path, moved).await;
+    assert_eq!(status, StatusCode::OK, "{system}");
+    let (_, phone) = admin.get(&format!("/api/v1/phones/{id}")).await;
+    assert_eq!(phone["mac"], "7c2f80000002");
+    let (status, _) = prov_get(&router, "/provisioning/7C2F80000001.xml", creds).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+    let (status, _) = prov_get(&router, "/provisioning/7C2F80000002.xml", creds).await;
+    assert_eq!(status, StatusCode::OK);
+    let (_, audit) = admin.get("/api/v1/audit?entity_type=dect_cells").await;
+    assert!(audit.to_string().contains("7c2f80000001"), "{audit}");
+
+    // Editing the phone MAC moves the manager cell as well.
+    let (status, _) = admin
+        .put(
+            &format!("/api/v1/phones/{id}"),
+            json!({"mac":"7c2f80000009","name":"Office DECT","model":"gigaset-n670"}),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK);
+    let (_, system) = admin.get(&format!("/api/v1/phones/{id}/dect")).await;
+    assert_eq!(system["cells"][0]["mac"], "7c2f80000009");
+    assert_eq!(system["cells"][0]["role"], "manager");
+
+    // Deregistration: the base removes the handset, no SIP account is sent.
+    let (_, _) = admin
+        .put(
+            &handset_path,
+            json!({"ipui":"029e74a599","registration":"deregister"}),
+        )
+        .await;
+    let (_, body) = prov_get(&router, "/provisioning/7C2F80000009.xml", creds).await;
+    assert!(body.contains(r#"<param name="hs.029e74a599.RegStatus" value="ToDeReg"/>"#));
+    assert!(!body.contains("SipAccount.029e74a599"));
+    let (status, _) = admin.call("DELETE", &handset_path, None).await;
+    assert_eq!(status, StatusCode::NO_CONTENT);
+    let (_, system) = admin.get(&format!("/api/v1/phones/{id}/dect")).await;
+    assert_eq!(system["handsets"], json!([]));
+
+    // An empty list makes the phone a single cell again.
+    let (status, system) = admin.put(&cells_path, json!({"cells":[]})).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(system["cells"], json!([]));
+}
+
+#[sqlx::test(migrator = "talkops_core::db::MIGRATOR")]
+async fn other_models_have_no_dect_system(db: PgPool) {
+    let router = router(db.clone());
+    let admin = setup_admin(&router).await;
+    let (_, phone) = admin
+        .post(
+            "/api/v1/phones",
+            json!({"mac":"805ec0aabbcc","name":"Desk","model":"t54w"}),
+        )
+        .await;
+    let id = phone["id"].as_str().unwrap();
+    assert_eq!(
+        admin.get(&format!("/api/v1/phones/{id}/dect")).await.0,
+        StatusCode::UNPROCESSABLE_ENTITY
+    );
+    let (_, info) = admin.get("/api/v1/provisioning").await;
+    let creds = (
+        info["username"].as_str().unwrap(),
+        info["password"].as_str().unwrap(),
+    );
+    // A Yealink phone gets no Gigaset file.
+    let (status, _) = prov_get(&router, "/provisioning/805EC0AABBCC.xml", creds).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+}

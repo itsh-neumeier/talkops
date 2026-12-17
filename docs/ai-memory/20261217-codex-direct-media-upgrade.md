@@ -4,10 +4,11 @@
 
 - Date: 2026-12-17, Europe/Berlin
 - Tool: Codex
-- Status: In progress
+- Status: Implementation complete; not released or deployed
 - Branch: codex/door-direct-media-upgrade
 - Base: 27cb2e4658fc2e2fc0bd997f1b98d97023e551a4 (verified origin/main, v1.8.24)
-- PR: Pending
+- PR: https://github.com/itsh-neumeier/talkops/pull/120
+- Product commit: c5dfae85e47a8d37e034dc6e61d252090a6440d5
 
 ## Goal and evidence
 
@@ -58,12 +59,27 @@ ready. No model installation or physical door call was performed.
   and Prettier lint. Normalized local web CRLF for checks; only four intended
   web files have content changes.
 - Passed: 13 documentation tests and 75 Wiki pages with 694 local links.
-- API/door/dialplan tests and full CI: pending. Reviewed the core and routing
-  diff locally. No original source branch or physical door test is claimed.
+- Passed on the product commit: complete PR CI 50051594315 and push CI
+  50051548938. These include Linux workspace fmt, clippy with warnings denied,
+  all workspace tests (including the new API/dialplan test), web/browser
+  checks, three amd64 image builds, docs, Compose, fax fixtures and Coral
+  tooling. The conditional Coral trial publication skips as designed.
+- Initial E2E runs: PR 50051594085 and push 50051548779. The final PR checks
+  are the authoritative receipts for SIPp and browser softphone validation.
+  Require their success before release integration. Do not waive this gate.
+- Failed locally: both existing native Windows doors tests stopped at the
+  fixture ID extraction (doors.rs:154 and :652); the remaining native API/core
+  domain tests did not run. No assertion or timeout was changed. The complete
+  Linux workspace test run passed. The local migration tests passed separately.
+- Reviewed the core and routing diff locally. CodeRabbit CLI was unavailable.
+  No original source branch or new physical door test is claimed.
 - Local PostgreSQL test directory: C:/Users/timo/.codex/tmp/direct-media-pg.
-  Intended listener: 127.0.0.1:55443. Local Docker daemon is unavailable.
+  Listener: 127.0.0.1:55443. Stopped the task-owned database after checks.
+  Local Docker daemon is unavailable.
 - STE standard unavailable; repository clarity rules applied, full review pending.
 
-Finish implementation and checks. Submit a focused PR with the exact migration
-ID, compatibility evidence and remaining hardware verification. Keep the
-working production recovery image until a compatible release is validated.
+Review the final checks on PR120. Keep it a draft if a required check fails.
+The release manager can integrate the verified contribution into the next
+regular patch. The user's installed v1.8.24 tag must remain unchanged.
+Keep the working production recovery image until a compatible release is
+validated. Verify physical audio/video and door opening after deployment.

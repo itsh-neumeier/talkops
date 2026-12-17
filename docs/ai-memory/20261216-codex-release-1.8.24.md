@@ -5,7 +5,7 @@
 - Task ID: 20261216-codex-release-1.8.24
 - Date: 2026-12-16, Europe/Berlin
 - Tool: Codex (release manager)
-- Status: In progress; resumed final candidate checks
+- Status: In progress; exact-main verification
 - Branch: codex/release-1.8.24
 - Base commit: 00b968c0cb8b8d40312e52933d8c0144d1e36e34
 - Related PR: https://github.com/itsh-neumeier/talkops/pull/119
@@ -120,3 +120,13 @@ Do not publish this blocked candidate or treat the docs-only checkpoint as teste
 - Create a normal candidate commit to run all CI/E2E again after the prior
   registry failure. Preserve the failed-run record and all required gates.
 - No product, dependency, assertion, workflow, timeout or architecture change.
+
+## Successful candidate and merge
+
+- Final candidate c971a6b000bc1f42883b4cef47810100ea2c4a90 passed all20 required
+  check contexts. Only two branch-only trial image contexts skipped as designed.
+- PR CI49998276014/E2E49998276025 and push CI49998266692/E2E49998266721 passed.
+- Rust591 passed/two ignored, web94 and all existing browser suites passed.
+- Fresh premerge checked base main, frozen sources, repository rules and versions.
+- PR119 merged into exact main 27cb2e4658fc2e2fc0bd997f1b98d97023e551a4. The tree equals the candidate.
+- Exact-main CI/E2E pending; no tag or GHCR publication yet.

@@ -40,6 +40,7 @@
 		remove_codes: false,
 		// One number per line.
 		dtmf_allowed_numbers: (station?.dtmf_allowed_numbers ?? []).join('\n'),
+		direct_media: station?.direct_media ?? false,
 		enabled: station?.enabled ?? true
 	});
 	let extensions = $state<Extension[]>([]);
@@ -263,6 +264,10 @@
 		{/if}
 		<p class="hint">{t('door.webhookHint')}</p>
 	</div>
+	<label class="flex items-center gap-2"
+		><input type="checkbox" bind:checked={form.direct_media} /> {t('door.directMedia')}</label
+	>
+	<p class="hint">{t('door.directMediaHint')}</p>
 	<label class="flex items-center gap-2"
 		><input type="checkbox" bind:checked={form.enabled} /> {t('common.enabled')}</label
 	>

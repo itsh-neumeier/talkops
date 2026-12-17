@@ -113,6 +113,8 @@ pub struct Routing<'a> {
     /// Which called extensions get video on this call (ADR 0025). The plan
     /// of the call sets it; [`CallVideo::Off`] for a new lookup.
     pub video: CallVideo,
+    /// Calls from an opted-in door station relay signaling only (ADR 0053).
+    pub direct_media: bool,
 }
 
 /// Video policy of a call (ADR 0025). The SIP profiles offer audio only, so
@@ -170,6 +172,9 @@ pub async fn plan(r: &Routing<'_>, req: &CallRequest) -> Vec<Action> {
 /// legs only; FreeSWITCH transcodes between the two. The video setting of the
 /// device (ADR 0028) keeps only the video codecs the device accepts.
 fn with_caller_codecs(req: &CallRequest, actions: Vec<Action>) -> Vec<Action> {
+    if planned_var(&actions, "bypass_media") == Some("true") {
+        return actions;
+    }
     let video = caller_device_video(req);
     let Some(media) = req
         .var("talkops_codec_profile")
@@ -342,6 +347,9 @@ pub fn planned_var<'a>(actions: &'a [Action], name: &str) -> Option<&'a str> {
 /// Adds call recording (and the announcement) in front of the first
 /// `bridge`/`callcenter` if the tenant or an involved extension wants it.
 async fn with_recording(r: &Routing<'_>, mut actions: Vec<Action>) -> CoreResult<Vec<Action>> {
+    if planned_var(&actions, "bypass_media") == Some("true") {
+        return Ok(actions);
+    }
     if actions
         .iter()
         .any(|(app, data)| *app == "set" && data.starts_with("talkops_app=fax_"))
@@ -527,7 +535,9 @@ async fn plan_internal(r: &Routing<'_>, req: &CallRequest) -> CoreResult<Vec<Act
             ascii_name(&sanitize_value(&caller.display_name)),
         ));
         let mut video = CallVideo::Off;
-        if caller_device_video(req) != DeviceVideo::Off && offers_video(req) {
+        if station.direct_media {
+            actions.push(set("bypass_media", "true"));
+        } else if caller_device_video(req) != DeviceVideo::Off && offers_video(req) {
             let codecs = door_codecs(req);
             actions.extend(video_media(AUDIO_CODECS, codecs));
             video = CallVideo::All(codecs);
@@ -540,8 +550,12 @@ async fn plan_internal(r: &Routing<'_>, req: &CallRequest) -> CoreResult<Vec<Act
         // `180 Ringing` to the station.
         actions.push(set("ignore_early_media", "true"));
         actions.push(("ring_ready", String::new()));
-        let r = &Routing { video, ..*r };
-        if station.detects_unlock_codes() {
+        let r = &Routing {
+            video,
+            direct_media: station.direct_media,
+            ..*r
+        };
+        if !station.direct_media && station.detects_unlock_codes() {
             // The answering leg (not the station's own) listens for the
             // DTMF unlock code (`door_dtmf`).
             actions.push((
@@ -1127,6 +1141,9 @@ async fn ring_extension(
                 a.extend(bridge_devices(r, tenant, &next).await?);
                 return Ok(a);
             }
+        } else if r.direct_media {
+            // External forwarding cannot guarantee direct RTP connectivity.
+            return Ok(reject("480 Temporarily Unavailable"));
         } else {
             match forward_external(r, tenant, target, forward).await? {
                 Forward::Route(out) => {
@@ -1160,7 +1177,7 @@ async fn voicemail_of(
     tenant: TenantId,
     target: &Extension,
 ) -> CoreResult<Option<Vec<Action>>> {
-    if !voicemail::get_box(r.pool, tenant, target.id).await?.enabled {
+    if r.direct_media || !voicemail::get_box(r.pool, tenant, target.id).await?.enabled {
         return Ok(None);
     }
     let mut a = vec![
@@ -1184,11 +1201,16 @@ async fn bridge_devices(
         return Ok(vm.unwrap_or_else(|| reject("480 Temporarily Unavailable")));
     }
     let video = r.video.codecs_for(target);
-    let endpoints: Vec<String> = devices
+    let mut endpoints: Vec<String> = devices
         .iter()
-        .map(|d| marked_endpoint(d, video, target.id))
-        .chain(std::iter::once(format!("pickup/{}", pickup_group(target))))
+        .filter_map(|d| ring_endpoint(r, d, video, target.id))
         .collect();
+    if endpoints.is_empty() {
+        return Ok(vm.unwrap_or_else(|| reject("480 Temporarily Unavailable")));
+    }
+    if !r.direct_media {
+        endpoints.push(format!("pickup/{}", pickup_group(target)));
+    }
     let dial = dial_string(&[endpoints], false, 0);
     Ok([
         set("talkops_destination", target.number.clone()),
@@ -1796,6 +1818,17 @@ pub fn route_to<'a>(
             tracing::warn!("destination chain too long, rejecting call");
             return unavailable();
         }
+        if r.direct_media
+            && !matches!(
+                kind,
+                NumberDestination::Extension
+                    | NumberDestination::RingGroup
+                    | NumberDestination::TimeCondition
+            )
+        {
+            // These destinations need server-side audio processing.
+            return unavailable();
+        }
         let Some(id) = id else {
             return unavailable();
         };
@@ -2109,12 +2142,14 @@ async fn ring_legs(
         let mut endpoints: Vec<String> = extensions::ring_targets(r.pool, ext.id)
             .await?
             .iter()
-            .map(|d| marked_endpoint(d, video, ext.id))
+            .filter_map(|d| ring_endpoint(r, d, video, ext.id))
             .collect();
         if endpoints.is_empty() {
             continue;
         }
-        endpoints.push(format!("pickup/{}", pickup_group(&ext)));
+        if !r.direct_media {
+            endpoints.push(format!("pickup/{}", pickup_group(&ext)));
+        }
         legs.push(endpoints);
     }
     Ok(legs)
@@ -2135,6 +2170,27 @@ fn marked_endpoint(
     extension: Uuid,
 ) -> String {
     format!("{}{}", xfer_mark(extension), device_endpoint(target, video))
+}
+
+/// Direct RTP requires SIP endpoints that can reach each other. Browser
+/// accounts need FreeSWITCH for DTLS/SRTP and cannot join this call.
+fn ring_endpoint(
+    r: &Routing<'_>,
+    target: &extensions::RingTarget,
+    video: Option<&str>,
+    extension: Uuid,
+) -> Option<String> {
+    if !r.direct_media {
+        return Some(marked_endpoint(target, video, extension));
+    }
+    if target.sip_username.starts_with("web-") {
+        return None;
+    }
+    Some(format!(
+        "{}user/{}@{SIP_DOMAIN}",
+        xfer_mark(extension),
+        sanitize_value(&target.sip_username)
+    ))
 }
 
 /// Bridge endpoint of a device. A device with a codec profile gets its codec

@@ -1965,6 +1965,7 @@ async fn door_stations_and_events(pool: PgPool) {
         unlock_code_1: Some("*1".into()),
         unlock_code_2: None,
         dtmf_allowed_numbers: vec![],
+        direct_media: None,
         enabled: true,
     };
     let s = doors::create(&pool, T, &secrets, &input).await.unwrap();

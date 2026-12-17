@@ -100,6 +100,24 @@ To ring more than one indoor monitor or phone, open **Call routing → Ring
 groups** and create a ring group, e.g. with `8001` and `8002`. Then set
 **Ring goes to** to this ring group.
 
+### Direct media
+
+Use **Direct media between door station and indoor stations** only when the
+SIP devices can exchange audio and video directly. This can help with door
+stations whose video does not work through the media server. The default is off.
+
+With this option on, TalkOps routes calls from the station but does not process
+their audio or video. Extensions, ring groups and time conditions can route
+these calls. Browser phones do not ring. Call recording, TalkOps DTMF unlock
+codes, voicemail, queues, attendants, fax and external forwarding are unavailable.
+Use the web opener or the station's own unlock method. Switch the option off
+to use server media functions. Calls to the station keep their usual behavior.
+
+Upgrades from the local `1.8.23-dm2` image must use a regular release that
+includes migration `20261205000001_door_direct_media`. The original `1.8.24`
+image does not include it. Do not delete migration records to force an upgrade.
+The compatible release preserves the existing setting and database history.
+
 ## Opening the door
 
 | Way | How |

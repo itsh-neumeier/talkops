@@ -5,7 +5,7 @@
 - Task ID: 20261216-codex-release-1.8.24
 - Date: 2026-12-16, Europe/Berlin
 - Tool: Codex (release manager)
-- Status: Blocked; CI registry access
+- Status: In progress; resumed final candidate checks
 - Branch: codex/release-1.8.24
 - Base commit: 00b968c0cb8b8d40312e52933d8c0144d1e36e34
 - Related PR: https://github.com/itsh-neumeier/talkops/pull/119
@@ -112,3 +112,11 @@ Do not publish this blocked candidate or treat the docs-only checkpoint as teste
   No main merge, source merge closure, tag push, release, branch deletion or
   production deployment. Both source PRs and all unrelated work are preserved.
 - Primary checkout keeps its four untracked summaries; foreign worktrees untouched.
+
+## Resume on 2026-12-17
+
+- User explicitly requested publication again. Main and both source heads remain
+  unchanged. v1.8.24 is unused; latest is still 1.8.23.
+- Create a normal candidate commit to run all CI/E2E again after the prior
+  registry failure. Preserve the failed-run record and all required gates.
+- No product, dependency, assertion, workflow, timeout or architecture change.

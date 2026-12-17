@@ -5,7 +5,7 @@
 - Task ID: 20261216-codex-release-1.8.24
 - Date: 2026-12-16, Europe/Berlin
 - Tool: Codex (release manager)
-- Status: In progress; exact-main verification
+- Status: In progress; GHCR publication verification
 - Branch: codex/release-1.8.24
 - Base commit: 00b968c0cb8b8d40312e52933d8c0144d1e36e34
 - Related PR: https://github.com/itsh-neumeier/talkops/pull/119
@@ -130,3 +130,11 @@ Do not publish this blocked candidate or treat the docs-only checkpoint as teste
 - Fresh premerge checked base main, frozen sources, repository rules and versions.
 - PR119 merged into exact main 27cb2e4658fc2e2fc0bd997f1b98d97023e551a4. The tree equals the candidate.
 - Exact-main CI/E2E pending; no tag or GHCR publication yet.
+
+## Validated tag publication
+
+- Exact-main CI50001760054 and E2E50001760042 passed before publication.
+- Annotated v1.8.24 pushed once on27cb2e4658fc2e2fc0bd997f1b98d97023e551a4.
+- Tag object3e3e37b71c8a7a086b8bf33da30794c7b0623953. No published tag moved.
+- Release workflow, GitHub release and four amd64 GHCR manifests still require
+  verification. User explicitly requested GHCR availability on2026-12-17.

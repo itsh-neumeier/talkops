@@ -79,6 +79,7 @@
 	{#if /^cisco-78(?:11|21|41|61)-mpp$/.test(model.id)}<p class="hint">
 			{t('vendor.cisco7800')}
 		</p>{/if}
+	{#if model.vendor === 'gigaset'}<p class="hint">{t('vendor.gigaset')}</p>{/if}
 	{#if /^cisco-78(?:11|21|41|61)-enterprise$/.test(model.id)}<p class="hint">
 			{t('vendor.ciscoEnterprise')}
 		</p>{/if}

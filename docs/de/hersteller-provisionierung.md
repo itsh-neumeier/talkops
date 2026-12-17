@@ -450,3 +450,81 @@ Registrierungsproblemen. SSH bleibt ausgeschaltet.
 
 Ändere bei diesem Test weder Firmware noch Vertrauenslisten. Registrierung,
 Telefonie, MWI und Zusatzfunktionen bleiben bis zu diesem Gerätetest offen.
+
+## Gigaset-N670-IP-PRO-DECT-Systeme
+
+Wähle **N670 IP PRO** (Modell-ID `gigaset-n670`). Das Profil ist **nicht auf
+Hardware getestet**. Eine N670 verwaltet bis zu 20 Mobilteile. Jedes Mobilteil
+nutzt ein TalkOps-Konto (Gerät). Bis zu drei N670-Basen bilden mit Firmware
+2.38 oder neuer eine Mini-Multicell. Eine Mini-Multicell braucht keine Lizenz.
+Die Quellen stehen in [Gigaset N670 evidence](../research/gigaset-n670.md).
+
+Die Basis mit der Rolle „Integrator + DECT-Manager + Basis“ ist der
+DECT-Manager (DM). Nur der DM lädt eine Konfigurationsdatei. Die Datei enthält
+den SIP-Provider, die Mobilteile und die Liste der Basisstationen. Die anderen
+Basen haben die Rolle „Nur DECT-Basis“ und erhalten ihre Einstellungen vom DM.
+
+### Einzelne Basis einrichten
+
+1. Aktualisiere die Basis auf die aktuelle Firmware.
+2. Öffne in TalkOps **Telefone** und lege ein Telefon mit der MAC der Basis
+   und dem Modell **N670 IP PRO** an.
+3. Lege je Nebenstelle ein Gerät auf das Telefon. Jedes Gerät ist ein Mobilteil.
+4. Trage in der Karte **DECT-System** die IPUI jedes Mobilteils ein. Die IPUI
+   hat 10 Hex-Ziffern. Lass den Zugangscode leer, dann erzeugt TalkOps einen.
+5. Öffne in der Weboberfläche der Basis die Provisionierungseinstellungen.
+   Setze die Provisionierungs-URL auf die TalkOps-Provisionierungsadresse, zum
+   Beispiel `https://pbx.example.com/provisioning`. Trage Benutzername und
+   Passwort von der Seite **Telefone** ein.
+6. Starte die Provisionierung in der Weboberfläche der Basis oder warte auf
+   das nächste Intervall.
+7. Starte an jedem Mobilteil die Anmeldung und gib den Zugangscode aus
+   TalkOps ein.
+
+Die Basis fragt zuerst nach `provisioning.xml`. TalkOps hat diese Datei nicht.
+Danach lädt die Basis `<MAC>.xml`. DHCP-Option 66 kann dieselbe Adresse liefern.
+
+### Mini-Multicell einrichten
+
+1. Richte den DM zuerst als einzelne Basis ein.
+2. Setze jede weitere N670 zurück und stelle ihre Rolle in der Weboberfläche
+   auf „Nur DECT-Basis“.
+3. Wähle in der Karte **DECT-System** **Basisstation hinzufügen**. Der erste
+   Eintrag ist die aktuelle Basis und wird DECT-Manager.
+4. Trage die MAC jeder weiteren Basis ein. Gib jeder Basis einen Namen.
+5. Stelle die Synchronisation ein: Der DM hat normalerweise Sync-Level 1.
+   Basen, die sich auf den DM synchronisieren, haben Level 2. Wähle
+   **LAN-Sync-Master** für höchstens eine Basis, wenn die Basen über das LAN
+   synchronisieren.
+6. Wähle **Basisstationen speichern** und starte die Provisionierung am DM.
+
+### DECT-Manager wechseln
+
+1. Wähle den neuen DM in der Spalte **DECT-Manager** und speichere. TalkOps
+   gibt dem Telefon die MAC des neuen DM. Das Audit-Log zeichnet den Wechsel auf.
+2. Setze den neuen DM zurück und stelle seine Rolle auf
+   „Integrator + DECT-Manager + Basis“.
+3. Stelle den alten DM auf „Nur DECT-Basis“.
+4. Trage am neuen DM die Provisionierungs-URL und die Zugangsdaten ein.
+
+TalkOps kann die Geräterolle nicht ändern. Gigaset dokumentiert dafür keinen
+Provisionierungsparameter.
+
+### Mobilteil entfernen
+
+1. Stelle die Anmeldung des Mobilteils auf **Abmelden** und speichere.
+2. Starte die Provisionierung am DM. Die Basis entfernt das Mobilteil.
+3. Lösche die Mobilteildaten in TalkOps.
+
+### Grenzen
+
+- TalkOps sendet UDP, DTMF nach RFC 2833 und ein MWI-Abonnement. Nutzt ein
+  Konto ein Codec-Profil, ist die Codec-Liste G.722, G.711 A-law und
+  G.711 µ-law.
+- TalkOps setzt weder das Passwort der Weboberfläche noch das
+  Provisionierungsintervall, LDAP-Verzeichnisse oder die Geräterolle.
+- Der Firmware-Abschnitt braucht eine Version im Namen der hochgeladenen
+  Datei, zum Beispiel `n670_2.71.1.bin`.
+- Ein Gerätetest muss das MAC-Format der Basisstationen und die Anmeldung der
+  Mobilteile bestätigen. Protokolliere die Ergebnisse, bevor du den Prüfstatus
+  änderst.

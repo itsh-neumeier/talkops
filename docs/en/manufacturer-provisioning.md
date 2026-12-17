@@ -431,3 +431,78 @@ there to find the cause of a provisioning or registration problem. SSH stays off
 
 Do not change the firmware or trust lists during this test. Registration,
 calling, MWI and feature behavior remain open until this test is performed.
+
+## Gigaset N670 IP PRO DECT systems
+
+Select **N670 IP PRO** (model ID `gigaset-n670`). The profile is
+**untested on hardware**. One N670 has up to 20 handsets. Each handset uses
+one TalkOps account (device). Up to three N670 bases can operate as one
+mini-multicell system with firmware 2.38 or later. A mini-multicell needs no
+license. The research notes are in [Gigaset N670 evidence](../research/gigaset-n670.md).
+
+The base with the role "Integrator + DECT manager + base" is the DECT
+manager (DM). Only the DM fetches a configuration file. The file contains the
+SIP provider, the handsets and the base-station list. The other bases have
+the role "DECT base only" and get their settings from the DM.
+
+### Set up a single base
+
+1. Update the base to the current firmware.
+2. In TalkOps, open **Phones** and add a phone with the MAC of the base and
+   the model **N670 IP PRO**.
+3. Put one device of each extension on the phone. Each device is one handset.
+4. In the **DECT system** card, enter the IPUI of each handset. The IPUI has
+   10 hexadecimal digits. Leave the access code empty for a random code.
+5. In the web interface of the base, open the provisioning settings. Set the
+   provisioning URL to the TalkOps provisioning address, for example
+   `https://pbx.example.com/provisioning`. Enter the provisioning user name
+   and password from the **Phones** page.
+6. Start the provisioning in the web interface of the base, or wait for the
+   next interval.
+7. On each handset, start the registration and enter the access code that
+   TalkOps shows.
+
+The base asks for `provisioning.xml` first. TalkOps has no such file. The
+base then fetches `<MAC>.xml`. DHCP option 66 can supply the same address.
+
+### Set up a mini-multicell
+
+1. Set up the DM as a single base first.
+2. Reset each additional N670 and set its role to "DECT base only" in its web
+   interface.
+3. In the **DECT system** card, select **Add base station**. The first entry
+   is the current base and becomes the DECT manager.
+4. Add the MAC of each additional base. Give each base a name.
+5. Set the synchronization: the DM normally has sync level 1. Bases that
+   synchronize to the DM have level 2. Select **LAN sync master** for at most
+   one base when the bases synchronize over the LAN.
+6. Select **Save base stations**, then start the provisioning on the DM.
+
+### Change the DECT manager
+
+1. Select the new DM in the **DECT manager** column and save. TalkOps gives
+   the phone the MAC of the new DM. The audit log records the change.
+2. Reset the new DM and set its role to "Integrator + DECT manager + base".
+3. Set the old DM to "DECT base only".
+4. Set the provisioning URL and credentials on the new DM.
+
+TalkOps cannot change the device role. Gigaset documents no provisioning
+parameter for it.
+
+### Remove a handset
+
+1. Set the registration of the handset to **Deregister** and save.
+2. Start the provisioning on the DM. The base removes the handset.
+3. Delete the handset data in TalkOps.
+
+### Limits
+
+- TalkOps sends UDP transport, RFC 2833 DTMF and MWI subscription. The codec
+  list is G.722, G.711 A-law and G.711 µ-law when an account uses a codec
+  profile.
+- TalkOps does not set the web interface password, the provisioning
+  interval, LDAP directories or the device role.
+- The firmware section needs a version in the uploaded file name, for
+  example `n670_2.71.1.bin`.
+- A device test must confirm the base-station MAC format and the handset
+  registration. Record results before you change the validation status.

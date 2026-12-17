@@ -6,6 +6,29 @@ All notable changes to TalkOps. The format follows
 
 ## [Unreleased]
 
+## [1.8.24] – 2026-12-16
+
+### Added
+
+- Resolve voicemail callers with the shared call-log directory. Show phone book
+  names, contact links, number flags and ambiguous-number matches in the inbox.
+  Keep the existing caller_name and caller_number response fields.
+- Add independently authored Gigaset N670 IP PRO provisioning. Manage handset
+  registration by IPUI and access code, up to three mini-multicell base stations
+  and the DECT manager from the new DECT system card. Profiles remain untested
+  on physical hardware. No firmware or automatic resync is performed.
+
+### Upgrade notes
+
+- Include Claude Code PR117 and PR118 with their source history preserved.
+- Back up the database before updating. New migration
+  20261216000001_dect_systems adds DECT cells, handsets and enum types.
+  Existing phones remain unchanged. Old-binary rollback needs a matching backup.
+- Update server and worker together and reload the UI. No breaking API removal
+  or dependency upgrade. Release images target amd64 under ADR 0050.
+- Gigaset device validation remains pending. Model IDs, ConfirmedBaseStations
+  fields, repeated add_hs behavior and firmware XML version need hardware checks.
+
 ## [1.8.23] – 2026-10-30
 
 ### Added

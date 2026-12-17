@@ -1,0 +1,210 @@
+//! DECT systems of Gigaset bases (ADR 0054): base stations (cells), the
+//! DECT manager and the IPUI registration of handsets.
+
+use axum::Json;
+use axum::extract::{Path, State};
+use axum::http::StatusCode;
+use serde::{Deserialize, Serialize};
+use serde_json::json;
+use talkops_core::audit;
+use talkops_core::dect::{self, CellInput, DectCell, HandsetInput, Registration};
+use talkops_core::phones::{self, Phone};
+use talkops_core::roles::Permission;
+use talkops_core::tenant::TenantId;
+use utoipa::ToSchema;
+use utoipa_axum::router::OpenApiRouter;
+use utoipa_axum::routes;
+use uuid::Uuid;
+
+use crate::AppState;
+use crate::auth::AuthUser;
+use crate::error::{ApiError, ApiResult};
+
+pub fn router() -> OpenApiRouter<AppState> {
+    OpenApiRouter::new()
+        .routes(routes!(get_system))
+        .routes(routes!(replace_cells))
+        .routes(routes!(set_handset, delete_handset))
+}
+
+/// Registration data of the handset of one account.
+#[derive(Serialize, ToSchema)]
+pub struct HandsetView {
+    pub device_id: Uuid,
+    pub account_index: Option<i16>,
+    pub ipui: String,
+    /// The administrator enters it on the handset to register it.
+    pub access_code: String,
+    pub registration: Registration,
+}
+
+/// A DECT system: limits, base stations and handsets.
+#[derive(Serialize, ToSchema)]
+pub struct DectSystemView {
+    /// Base stations the model supports in one system.
+    pub max_cells: u16,
+    /// Handsets (SIP accounts) the model supports.
+    pub max_handsets: u16,
+    pub cells: Vec<DectCell>,
+    pub handsets: Vec<HandsetView>,
+}
+
+#[derive(Deserialize, ToSchema)]
+pub struct CellsInput {
+    pub cells: Vec<CellInput>,
+}
+
+/// Checks that the phone is a DECT system model; returns its cell limit.
+fn dect_model(state: &AppState, phone: &Phone) -> ApiResult<(u16, u16)> {
+    let profile = talkops_provisioning::vendors::profile(&phone.model)
+        .filter(|p| p.dect_cells > 0)
+        .ok_or_else(|| ApiError::BadRequest("the phone model is not a DECT system".into()))?;
+    let accounts = state
+        .phone_catalog
+        .get(&phone.model)
+        .map_or(profile.accounts, |m| m.accounts);
+    Ok((profile.dect_cells, accounts))
+}
+
+async fn view(
+    state: &AppState,
+    tenant: TenantId,
+    phone: &Phone,
+    limits: (u16, u16),
+) -> ApiResult<DectSystemView> {
+    let cells = dect::cells(&state.db, tenant, phone.id).await?;
+    let mut handsets = Vec::new();
+    for h in dect::handsets(&state.db, tenant, phone.id).await? {
+        handsets.push(HandsetView {
+            device_id: h.device_id,
+            account_index: h.account_index,
+            ipui: h.ipui,
+            access_code: state
+                .secrets
+                .decrypt(&h.access_code_enc)
+                .map_err(|e| ApiError::Internal(e.to_string()))?,
+            registration: h.registration,
+        });
+    }
+    Ok(DectSystemView {
+        max_cells: limits.0,
+        max_handsets: limits.1,
+        cells,
+        handsets,
+    })
+}
+
+/// Base stations and handsets of a DECT system (admin; shows access codes).
+#[utoipa::path(get, path = "/api/v1/phones/{id}/dect", tag = "phones", params(("id" = Uuid, Path)), responses((status = 200, body = DectSystemView)))]
+pub async fn get_system(
+    State(state): State<AppState>,
+    auth: AuthUser,
+    Path(id): Path<Uuid>,
+) -> ApiResult<Json<DectSystemView>> {
+    auth.require_perm(Permission::PhonesManage)?;
+    let phone = phones::get(&state.db, auth.tenant, id).await?;
+    let limits = dect_model(&state, &phone)?;
+    Ok(Json(view(&state, auth.tenant, &phone, limits).await?))
+}
+
+/// Replaces the base stations of a DECT system. The cell with the role
+/// `manager` is the DECT manager; the phone takes its MAC. An empty list makes
+/// the phone a single cell. Change the role on the devices as well.
+#[utoipa::path(put, path = "/api/v1/phones/{id}/dect/cells", tag = "phones", params(("id" = Uuid, Path)), request_body = CellsInput, responses((status = 200, body = DectSystemView)))]
+pub async fn replace_cells(
+    State(state): State<AppState>,
+    auth: AuthUser,
+    Path(id): Path<Uuid>,
+    Json(input): Json<CellsInput>,
+) -> ApiResult<Json<DectSystemView>> {
+    auth.require_perm(Permission::PhonesManage)?;
+    let phone = phones::get(&state.db, auth.tenant, id).await?;
+    let limits = dect_model(&state, &phone)?;
+    let (cells, mac) = dect::replace_cells(
+        &state.db,
+        auth.tenant,
+        id,
+        &input.cells,
+        usize::from(limits.0),
+    )
+    .await?;
+    audit::record(
+        &state.db,
+        &auth.actor(),
+        "update",
+        "dect_cells",
+        Some(id.to_string()),
+        json!({
+            "manager": mac,
+            "previous_manager": (phone.mac != mac).then_some(&phone.mac),
+            "cells": cells.iter().map(|c| json!({"mac": c.mac, "role": c.role})).collect::<Vec<_>>(),
+        }),
+    )
+    .await?;
+    let phone = phones::get(&state.db, auth.tenant, id).await?;
+    Ok(Json(view(&state, auth.tenant, &phone, limits).await?))
+}
+
+/// Sets the IPUI, access code and registration request of the handset that
+/// uses a device on the system. Resync the base to apply it.
+#[utoipa::path(put, path = "/api/v1/phones/{id}/dect/handsets/{device_id}", tag = "phones", params(("id" = Uuid, Path), ("device_id" = Uuid, Path)), request_body = HandsetInput, responses((status = 200, body = HandsetView)))]
+pub async fn set_handset(
+    State(state): State<AppState>,
+    auth: AuthUser,
+    Path((id, device_id)): Path<(Uuid, Uuid)>,
+    Json(input): Json<HandsetInput>,
+) -> ApiResult<Json<HandsetView>> {
+    auth.require_perm(Permission::PhonesManage)?;
+    let phone = phones::get(&state.db, auth.tenant, id).await?;
+    dect_model(&state, &phone)?;
+    let row = dect::set_handset(
+        &state.db,
+        auth.tenant,
+        &state.secrets,
+        id,
+        device_id,
+        &input,
+    )
+    .await?;
+    audit::record(
+        &state.db,
+        &auth.actor(),
+        "update",
+        "dect_handset",
+        Some(device_id.to_string()),
+        json!({"phone_id": id, "ipui": row.ipui, "registration": row.registration}),
+    )
+    .await?;
+    Ok(Json(HandsetView {
+        device_id: row.device_id,
+        account_index: row.account_index,
+        ipui: row.ipui,
+        access_code: state
+            .secrets
+            .decrypt(&row.access_code_enc)
+            .map_err(|e| ApiError::Internal(e.to_string()))?,
+        registration: row.registration,
+    }))
+}
+
+/// Removes the handset data of a device. A registered handset stays on the
+/// base: request `deregister` and resync first.
+#[utoipa::path(delete, path = "/api/v1/phones/{id}/dect/handsets/{device_id}", tag = "phones", params(("id" = Uuid, Path), ("device_id" = Uuid, Path)), responses((status = 204)))]
+pub async fn delete_handset(
+    State(state): State<AppState>,
+    auth: AuthUser,
+    Path((id, device_id)): Path<(Uuid, Uuid)>,
+) -> ApiResult<StatusCode> {
+    auth.require_perm(Permission::PhonesManage)?;
+    dect::delete_handset(&state.db, auth.tenant, id, device_id).await?;
+    audit::record(
+        &state.db,
+        &auth.actor(),
+        "delete",
+        "dect_handset",
+        Some(device_id.to_string()),
+        json!({"phone_id": id}),
+    )
+    .await?;
+    Ok(StatusCode::NO_CONTENT)
+}

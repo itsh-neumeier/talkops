@@ -13,6 +13,7 @@ const NAMES: Record<string, string> = {
 	escene: 'Escene',
 	fanvil: 'Fanvil',
 	flyingvoice: 'Flyingvoice',
+	gigaset: 'Gigaset',
 	grandstream: 'Grandstream',
 	groundwire: 'Groundwire',
 	htek: 'Htek',

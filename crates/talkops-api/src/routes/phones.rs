@@ -144,7 +144,7 @@ impl From<&PhoneModel> for PhoneModelInfo {
                     "files":p.artifacts.iter().map(|a|&a.name).collect::<Vec<_>>(),
                     "resync":talkops_provisioning::vendors::cisco_enterprise(&p.id),"reboot":talkops_provisioning::vendors::cisco_enterprise(&p.id),
                     "delivery":if talkops_provisioning::vendors::cisco_enterprise(&p.id){"tftp"}else{"http"},
-                    "key_groups":p.key_groups,"key_functions":talkops_provisioning::vendors::functions(&p.vendor),
+                    "key_groups":p.key_groups,"dect_cells":p.dect_cells,"key_functions":talkops_provisioning::vendors::functions(&p.vendor),
                     "identity_kind":if p.family=="app"{"token"}else{"mac"}})
                 }
                 None => {

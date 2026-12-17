@@ -443,7 +443,13 @@ async fn render_phone_config_inner(
         } else {
             Vec::new()
         };
+        let dect = if model.vendor == "gigaset" {
+            Some(dect_system(state, tenant, phone, redacted).await?)
+        } else {
+            None
+        };
         let common = talkops_provisioning::vendors::Common {
+            dect: dect.as_ref(),
             cisco_locale: talkops_provisioning::vendors::select_cisco_locale(
                 &cisco_locales,
                 overrides
@@ -610,6 +616,7 @@ pub async fn serve(
         .strip_suffix(".cfg")
         .or_else(|| path.strip_suffix(".boot"))
         .and_then(normalize_mac)
+        .or_else(|| gigaset_root_file(&path))
         .or_else(|| {
             path.strip_prefix("devices/")
                 .and_then(|rest| rest.split('/').next())
@@ -773,6 +780,10 @@ async fn serve_inner(
         p if p.starts_with("media/") => return media(&state, p).await,
         "events" => events(&state, &query).await,
         p if p.starts_with("firmware/") => return firmware(&state, p).await,
+        p if gigaset_root_file(p).is_some() => {
+            let mac = gigaset_root_file(p).unwrap_or_default();
+            gigaset_file(&state, &mac, headers, ip.as_deref()).await
+        }
         p => match p.strip_suffix(".cfg").and_then(normalize_mac) {
             Some(mac) if p.len() == 16 => {
                 phone_cfg(&state, &mac, headers, ip.as_deref(), user_agent).await
@@ -820,6 +831,78 @@ async fn native_artifact(
         },
         body,
     ))
+}
+
+/// `<MAC>.xml` in the provisioning root: the file a Gigaset base asks for
+/// when its provisioning URL is the TalkOps root (DHCP option 66). The base
+/// first asks for `provisioning.xml`, which does not exist.
+fn gigaset_root_file(path: &str) -> Option<String> {
+    path.strip_suffix(".xml")
+        .filter(|mac| mac.len() == 12)
+        .and_then(normalize_mac)
+}
+
+async fn gigaset_file(
+    state: &AppState,
+    mac: &str,
+    headers: &HeaderMap,
+    ip: Option<&str>,
+) -> ApiResult<Response> {
+    let (tenant, phone) = phones::find_by_mac(&state.db, mac)
+        .await?
+        .ok_or(ApiError::NotFound)?;
+    let model = state
+        .phone_catalog
+        .get(&phone.model)
+        .ok_or(ApiError::NotFound)?;
+    if tenant != TenantId::DEFAULT || model.vendor != "gigaset" {
+        return Err(ApiError::NotFound);
+    }
+    native_artifact(state, &format!("devices/{mac}/{mac}.xml"), headers, ip).await
+}
+
+/// Cells and handsets of a Gigaset system for its provisioning file. A
+/// preview replaces access codes.
+async fn dect_system(
+    state: &AppState,
+    tenant: TenantId,
+    phone: &Phone,
+    redacted: bool,
+) -> ApiResult<talkops_provisioning::gigaset::DectSystem> {
+    use talkops_core::dect::{self, CellRole, Registration};
+    let cells = dect::cells(&state.db, tenant, phone.id)
+        .await?
+        .into_iter()
+        .map(|c| talkops_provisioning::gigaset::Cell {
+            mac: c.mac,
+            name: c.name,
+            manager: c.role == CellRole::Manager,
+            cluster: u8::try_from(c.cluster).unwrap_or(1),
+            sync_level: u8::try_from(c.sync_level).unwrap_or(0),
+            sync_lan_master: c.sync_lan_master,
+            active: c.active,
+        })
+        .collect();
+    let mut handsets = Vec::new();
+    for h in dect::handsets(&state.db, tenant, phone.id).await? {
+        let Some(index) = h.account_index.and_then(|i| u16::try_from(i).ok()) else {
+            continue;
+        };
+        handsets.push(talkops_provisioning::gigaset::Handset {
+            account_index: index,
+            ipui: h.ipui,
+            access_code: if redacted {
+                "REDACTED".into()
+            } else {
+                state
+                    .secrets
+                    .decrypt(&h.access_code_enc)
+                    .map_err(|e| ApiError::Internal(e.to_string()))?
+            },
+            register: h.registration == Registration::Register,
+        });
+    }
+    Ok(talkops_provisioning::gigaset::DectSystem { cells, handsets })
 }
 
 async fn boot_file(state: &AppState, path: &str, user_agent: &str) -> ApiResult<Response> {

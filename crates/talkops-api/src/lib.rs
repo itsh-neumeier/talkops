@@ -289,6 +289,7 @@ pub fn api_router() -> (Router<AppState>, utoipa::openapi::OpenApi) {
         .merge(routes::transcription::router())
         .merge(routes::transcription_jobs::router())
         .merge(routes::phones::router())
+        .merge(routes::dect::router())
         .merge(routes::cisco_locales::router())
         .merge(routes::provisioning_files::router())
         .merge(routes::provisioning_admin::router())

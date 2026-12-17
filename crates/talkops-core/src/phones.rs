@@ -137,7 +137,7 @@ pub async fn set_phone_defaults<'e>(
 const PHONE_COLUMNS: &str = "id, mac, model, name, line_keys, last_seen_at, last_ip, last_firmware, \
      ringtone_id, wallpaper_id, phonebook_sections, settings, provisioning";
 
-fn normalize_mac(mac: &str) -> CoreResult<String> {
+pub(crate) fn normalize_mac(mac: &str) -> CoreResult<String> {
     let hex: String = mac
         .chars()
         .filter(|c| c.is_ascii_hexdigit())
@@ -263,6 +263,7 @@ pub async fn create_on(
     input: &PhoneInput,
 ) -> CoreResult<Phone> {
     let mac = validate(input)?;
+    crate::dect::check_phone_mac(&mut *conn, &mac, None).await?;
     let sections = check_references(conn, tenant, input).await?;
     let sql = format!(
         "INSERT INTO phones (tenant_id, mac, model, name, line_keys, ringtone_id, wallpaper_id,
@@ -292,6 +293,7 @@ pub async fn update(
     input: &PhoneInput,
 ) -> CoreResult<Phone> {
     let mac = validate(input)?;
+    crate::dect::check_phone_mac(pool, &mac, Some(id)).await?;
     let sections = check_references(&mut *pool.acquire().await?, tenant, input).await?;
     let sql = format!(
         "UPDATE phones SET mac = $3, model = $4, name = $5, line_keys = $6, ringtone_id = $7,
@@ -299,7 +301,8 @@ pub async fn update(
              provisioning = COALESCE($11, provisioning), updated_at = now()
          WHERE tenant_id = $1 AND id = $2 RETURNING {PHONE_COLUMNS}"
     );
-    Ok(sqlx::query_as(&sql)
+    let mut tx = pool.begin().await?;
+    let phone: Phone = sqlx::query_as(&sql)
         .bind(tenant)
         .bind(id)
         .bind(mac)
@@ -311,8 +314,12 @@ pub async fn update(
         .bind(&sections)
         .bind(&input.settings)
         .bind(&input.provisioning)
-        .fetch_one(pool)
-        .await?)
+        .fetch_one(&mut *tx)
+        .await?;
+    // The DECT manager of a multicell system is the phone itself.
+    crate::dect::sync_manager_mac(&mut *tx, id, &phone.mac).await?;
+    tx.commit().await?;
+    Ok(phone)
 }
 
 pub async fn delete<'e>(db: impl PgExecutor<'e>, tenant: TenantId, id: Uuid) -> CoreResult<()> {

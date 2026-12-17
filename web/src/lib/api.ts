@@ -726,6 +726,31 @@ export interface PhoneAccount {
 	phone_display_name: string;
 }
 
+export type DectCellRole = 'manager' | 'base';
+export interface DectCell {
+	id?: string;
+	mac: string;
+	name: string;
+	role: DectCellRole;
+	cluster: number;
+	sync_level: number;
+	sync_lan_master: boolean;
+	active: boolean;
+}
+export interface DectHandset {
+	device_id: string;
+	account_index: number | null;
+	ipui: string;
+	access_code: string;
+	registration: 'register' | 'deregister';
+}
+export interface DectSystem {
+	max_cells: number;
+	max_handsets: number;
+	cells: DectCell[];
+	handsets: DectHandset[];
+}
+
 export interface PhoneDetail extends Phone {
 	provisioning_base?: string | null;
 	provisioning_files?: {
@@ -758,6 +783,8 @@ export interface PhoneModel {
 		settings?: { key: string; label: string; kind: string; copyable: boolean }[];
 		primary?: string;
 		files?: string[];
+		/** Base stations of a DECT system (Gigaset); 0 or absent = no cells. */
+		dect_cells?: number;
 		resync: boolean;
 		reboot: boolean;
 		delivery?: 'http' | 'tftp';
@@ -881,6 +908,8 @@ export interface VoicemailMessage {
 	created_at: string;
 	heard_at: string | null;
 	transcript_status: TranscriptStatus;
+	/** Resolved caller: an extension, or a phone book entry for the number. */
+	caller: CallParty;
 }
 
 export type TranscriptionPurpose =

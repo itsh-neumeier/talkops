@@ -271,6 +271,8 @@ const de: Record<keyof typeof en, string> = {
 		'Mobilteil gespeichert. Den DECT-Manager neu synchronisieren, um es zu übernehmen.',
 	'dect.handsetRemoveConfirm':
 		'Mobilteildaten von {number} entfernen? Ein angemeldetes Mobilteil bleibt an der Basis. Zuerst „Abmelden“ wählen und synchronisieren, um es von der Basis zu entfernen.',
+	'dect.directoryHint':
+		'Telefonbuch: Die Mobilteile zeigen das Verzeichnis TalkOps auf der Telefonbuch-Taste und der INT-Taste. Es enthält die Nebenstellen, die globalen Kontakte und die Telefonbuch-Bereiche dieses Telefons. Änderungen sind sofort sichtbar.',
 	'dect.applyHint':
 		'Gigaset-Basen laden die Konfiguration beim nächsten Provisionierungsintervall oder nach einem manuellen Start in der Weboberfläche der Basis.',
 	'vendor.gigaset':

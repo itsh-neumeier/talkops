@@ -516,6 +516,25 @@ nächsten Abrufe.
 TalkOps kann die Geräterolle nicht ändern. Gigaset dokumentiert dafür keinen
 Provisionierungsparameter.
 
+### Telefonbuch
+
+Die Datei richtet an der Basis das XML-Firmenverzeichnis **TalkOps** ein. Die
+Telefonbuch-Taste und die INT-Taste jedes Mobilteils öffnen es. Die Basis
+sucht darin auch den Namen zur Nummer eines Anrufers.
+
+- Das Verzeichnis enthält die aktiven Nebenstellen, die globalen Kontakte und
+  die Kontakte der Telefonbuch-Bereiche dieses Telefons.
+- Die Basis fragt TalkOps bei jeder Suche. Geänderte Kontakte brauchen keine
+  neue Provisionierung.
+- Die Suche findet den Anfang jedes Wortes im Namen. `Mei` findet `Max Meier`.
+- Die Adresse des Verzeichnisses enthält einen Schlüssel für diese Basis. Gib
+  sie nicht weiter. Erzeugst du die Provisionierungs-Zugangsdaten neu, ändert
+  sich der Schlüssel. Starte dann die Provisionierung an der Basis erneut.
+- Die Datei ersetzt ein XML-Firmenverzeichnis, das du an der Basis eingetragen
+  hast.
+
+Ein Gerätetest des Telefonbuchs steht aus.
+
 ### Mobilteil entfernen
 
 1. Stelle die Anmeldung des Mobilteils auf **Abmelden** und speichere.

@@ -494,6 +494,24 @@ credentials. The file contains the credentials for the next requests.
 TalkOps cannot change the device role. Gigaset documents no provisioning
 parameter for it.
 
+### Phone book
+
+The file adds the corporate XML directory **TalkOps** to the base. The
+directory key and the INT key of each handset open it. The base also uses it
+to find the name for a caller number.
+
+- The directory contains the enabled extensions, the global contacts and the
+  contacts of the phone book sections of this phone.
+- The base asks TalkOps for each search. Contact changes need no new
+  provisioning.
+- The search finds the start of each word in a name. `Mei` finds `Max Meier`.
+- The directory URL contains a key for this base. Keep the URL private. If you
+  regenerate the provisioning credentials, the key changes. Then start the
+  provisioning on the base again.
+- The file replaces a corporate XML directory that you set on the base.
+
+A device test of the phone book is open.
+
 ### Remove a handset
 
 1. Set the registration of the handset to **Deregister** and save.

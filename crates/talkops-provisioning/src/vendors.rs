@@ -535,7 +535,8 @@ pub struct Common<'a> {
     pub language: &'a str,
     pub ntp_server: &'a str,
     pub contacts: &'a [crate::phonebook::Entry],
-    /// Cisco Enterprise `directoryURL`; empty omits the element.
+    /// Cisco Enterprise `directoryURL` or the XML directory of a Gigaset
+    /// base; empty omits it.
     pub directory_url: &'a str,
     /// Cisco Enterprise `userLocale`; `None` keeps the installed language.
     pub cisco_locale: Option<&'a CiscoLocale>,
@@ -618,8 +619,13 @@ pub fn context(setup: &PhoneSetup<'_>, common: &Common<'_>) -> Value {
         "cisco_enterprise_timezone":match common.timezone {"UTC"|"Etc/UTC"=>"Greenwich Standard Time","Europe/London"=>"GMT Standard/Daylight Time",_=>"W. Europe Standard/Daylight Time"},
     });
     if setup.model.vendor == "gigaset" {
-        ctx["gigaset"] =
-            crate::gigaset::context(setup, common.dect, common.provisioning, common.timezone);
+        ctx["gigaset"] = crate::gigaset::context(
+            setup,
+            common.dect,
+            common.provisioning,
+            common.directory_url,
+            common.timezone,
+        );
     }
     ctx["user"] = ctx["account"].clone();
     ctx["web_contacts"] = json!({"contacts":common.contacts.iter().enumerate().map(|(index,entry)|json!({

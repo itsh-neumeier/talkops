@@ -47,6 +47,20 @@ These facts come from the text of the Gigaset PRO wiki pages:
   HTTP(S) authentication under System - Security. Which change solved the
   problem is not isolated. Handset registration and calls are not reported.
 
+## Phone book
+
+| Fact | Source |
+| --- | --- |
+| Corporate White Pages: `XMLDir.1.ProviderName`, `ServerURL`, `EntCount`, `WhitePagesDirName`, `StartWithListWP`; `Netdir.1.Activated` | Parameters |
+| Value 20 for `hs.<ipui>.IntKeyDir`, `DirectAccessDir` and `AutoLookupDir` selects the Corporate White Pages | Wiki page "FAQ - Directories number list" |
+| N670 sends `command=get_list&type=pb` with `ln`, `fn`, `hm`, `mb`, `in`, `bp`, `first`, `count`, `limit`, `reqsrc` | Wiki page "FAQ - XML Phonebooks" |
+| Response `<list response type total first last>` with `<entry>`; requests in ISO-8859-1; `first` or `last` page window; `limit` includes the HTTP header; error IDs | "Gigaset Phonebook Search Protocol Specification", version 1.4.02.PUB.2, 2012 |
+| The client supports only HTTP Digest authentication and adds `?` to the URL; the URL has at most 74 characters | Same specification, chapter 4, for devices of 2012 |
+
+Verify on a device: HTTPS URL in `ServerURL`, the URL length limit of the
+N670, dialing of an `in` number with the prefix `**`, umlauts, list mode and
+paging, caller lookup.
+
 ## Not used
 
 These parameter names appear only in a summary of the truncated parameter

@@ -41,6 +41,16 @@ uses an account index only. TalkOps has no data for base stations.
 - Do not change device roles, web passwords or licenses. Gigaset documents
   no provisioning parameter for the role. The UI gives the manual steps.
 
+## Addition of 2026-12-17: phone book
+
+The base reads the TalkOps phone book as corporate XML directory
+(`XMLDir.1.*`, Gigaset Phonebook Search protocol). The protocol document
+allows only HTTP Digest authentication. TalkOps has only Basic
+authentication for provisioning. Thus the directory URL
+`/provisioning/pb/<mac>/<key>` carries a key for each phone, as for the Cisco
+directory. The key comes from the provisioning password. An LDAP server was
+not selected: it is an additional service with its own access control.
+
 ## Consequences
 
 Migration `20261216000001_dect_systems` adds two tables and two enum types.

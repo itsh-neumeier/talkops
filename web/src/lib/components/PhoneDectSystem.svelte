@@ -360,6 +360,7 @@
 				{/each}
 			</ul>
 		{/if}
+		<p class="hint">{t('dect.directoryHint')}</p>
 		<p class="hint">{t('dect.applyHint')}</p>
 	{/if}
 </section>

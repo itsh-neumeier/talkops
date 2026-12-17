@@ -265,6 +265,8 @@ export default {
 	'dect.handsetSaved': 'Handset saved. Resync the DECT manager to apply it.',
 	'dect.handsetRemoveConfirm':
 		'Remove the handset data of {number}? A registered handset stays on the base. Set "Deregister" and resync first to remove it from the base.',
+	'dect.directoryHint':
+		'Phone book: the handsets show the directory TalkOps on the directory key and the INT key. It contains the extensions, the global contacts and the phone book sections of this phone. Changes are visible immediately.',
 	'dect.applyHint':
 		'Gigaset bases fetch the configuration at the next provisioning interval or after a manual start in the base web interface.',
 	'vendor.gigaset':

@@ -1,4 +1,4 @@
-//! Model library of the speech services on this server: coral-stt (ADR 0053)
+//! Model library of the speech services on this server: coral-stt (ADR 0056)
 //! and cuda-stt (ADR 0055). The administrator installs models that they may
 //! use and selects one per slot; TalkOps forwards the requests to the
 //! service, which checks and stores the models.

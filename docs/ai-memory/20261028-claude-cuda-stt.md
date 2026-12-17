@@ -45,8 +45,8 @@ TalkOps (API, media worker fallback, UI).
 
 ## Decisions
 
-- ADR numbers: `main` took 0048-0052 and 0054 (releases 1.8.16 to 1.8.24). The Coral
-  model library ADR of PR #91 is now 0053 and the CUDA ADR is 0055 on this
+- ADR numbers: `main` took 0048-0054 (releases 1.8.16 to 1.8.25). The Coral
+  model library ADR of PR #91 is now 0056 and the CUDA ADR is 0055 on this
   branch. PR #91 needs the same renumbering if it merges on its own.
 - Migration: `main` 1.8.23 took version `20261114000001`
   (`provisioning_files`); the unreleased CUDA migration is now
@@ -118,6 +118,6 @@ Review and merge the PR; then run the acceptance measurements on the T600.
 
 ## References
 
-- ADR 0046, ADR 0053, ADR 0055.
+- ADR 0046, ADR 0056, ADR 0055.
 - `20261028-claude-coral-model-upload.md`,
   `20261028-claude-coral-german-model-evaluation.md`.

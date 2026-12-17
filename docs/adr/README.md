@@ -57,9 +57,10 @@ nächste freie Nummer; überholte ADRs werden nicht gelöscht, sondern auf
 | [0050](0050-release-architectures.md) | Release image architectures: amd64 by default, arm64 on request | Accepted |
 | [0051](0051-cisco-enterprise-service-control-ringtones-directory.md) | Cisco Enterprise SIP resync, contact status, ringtones and directory | Accepted |
 | [0052](0052-admin-provisioning-files.md) | Admin-edited provisioning files | Accepted |
-| [0053](0053-coral-model-upload.md) | Coral model library and upload by the administrator | Proposed |
+| [0053](0053-door-direct-media.md) | Direct media for door station calls and custom-image upgrades | Accepted |
 | [0054](0054-gigaset-dect-systems.md) | Gigaset DECT systems, cells and IPUI handsets | Accepted |
 | [0055](0055-cuda-gpu-speech-recognition.md) | Speech recognition on NVIDIA GPUs (`cuda-stt`) | Proposed |
+| [0056](0056-coral-model-upload.md) | Coral model library and upload by the administrator | Proposed |
 
 Vorlage: [`template.md`](template.md)
 

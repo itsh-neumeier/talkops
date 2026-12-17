@@ -1991,6 +1991,9 @@ const de: Record<keyof typeof en, string> = {
 	'door.webhook': 'Webhook (Home Assistant)',
 	'door.webhookKeep': 'unverändert',
 	'door.webhookRemove': 'Webhook entfernen',
+	'door.directMedia': 'Direkte Medien zwischen Türstation und Innenstationen',
+	'door.directMediaHint':
+		'TalkOps vermittelt nur die Signalisierung. Audio und Video laufen direkt zwischen SIP-Geräten, die einander erreichen können. Browser-Softphones klingeln nicht. Gesprächsaufzeichnung, TalkOps-Türcodes per DTMF, Mailbox, Warteschlangen und externe Weiterleitung stehen bei diesen Anrufen nicht zur Verfügung. Schalte die Option aus, um diese Funktionen zu nutzen.',
 	'door.webhookHint':
 		'Jedes Ereignis wird als JSON (POST) an diese URL gesendet, z. B. an einen Home-Assistant-Webhook-Trigger.',
 	'door.open': 'Tür öffnen',

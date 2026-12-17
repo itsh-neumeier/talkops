@@ -1968,6 +1968,9 @@ export default {
 	'door.webhook': 'Webhook (Home Assistant)',
 	'door.webhookKeep': 'unchanged',
 	'door.webhookRemove': 'Remove webhook',
+	'door.directMedia': 'Direct media between door station and indoor stations',
+	'door.directMediaHint':
+		'TalkOps relays signaling only. Audio and video go directly between SIP devices that can reach each other. Browser softphones do not ring. Call recording, TalkOps DTMF unlock codes, voicemail, queues and external forwarding are unavailable for these calls. Switch this off to use them.',
 	'door.webhookHint':
 		'Every event is sent as JSON (POST) to this URL, e.g. a Home Assistant webhook trigger.',
 	'door.open': 'Open door',

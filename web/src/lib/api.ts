@@ -969,7 +969,7 @@ export interface CoralTpu {
 	error: string | null;
 }
 
-/** Statements stored with a Coral library model (ADR 0053). */
+/** Statements stored with a Coral library model (ADR 0056). */
 export interface CoralModelInfo {
 	name: string;
 	slot: CoralSlot;
@@ -1422,6 +1422,7 @@ export interface DoorStation {
 	has_unlock_code_2: boolean;
 	/** External numbers (E.164) that may use the unlock codes; admins only. */
 	dtmf_allowed_numbers: string[];
+	direct_media: boolean;
 	online: boolean;
 	model: string;
 	last_seen: string | null;

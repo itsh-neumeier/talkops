@@ -6,6 +6,33 @@ All notable changes to TalkOps. The format follows
 
 ## [Unreleased]
 
+## [1.8.25] – 2026-12-17
+
+### Fixed
+
+- Restore regular upgrades for installations that used the local 1.8.23-dm2
+  image. Include its exact Direct Media migration and preserve its checksum
+  and stored station setting. No migration history repair is required.
+- Support the Direct Media station setting in the API and EN/DE station form.
+  Calls from an opted-in station ring SIP devices with direct audio/video.
+  Browser phones, recording, TalkOps DTMF unlock detection, voicemail and
+  other server media applications do not participate in these calls.
+
+### Upgrade notes
+
+- Includes Codex PR120 on top of 1.8.24. No unrelated feature contribution,
+  dependency update or architecture change is included.
+- Back up before updating. Migration 20261205000001_door_direct_media is
+  already applied on dm2 installations. Regular installations apply it with
+  direct media off. Upgrades from dm2 also apply the 1.8.24 DECT migration.
+  Rollback to older binaries requires the matching pre-upgrade backup.
+- Update all services with TALKOPS_VERSION=1.8.25 and reload the UI. Remove
+  a server-specific 1.8.23-dm2 recovery pin when using this compatible release.
+- After recovery from a failed startup, confirm that FreeSWITCH has both SIP
+  profiles and registered gateways. Container health alone does not prove this.
+- Physical door audio/video validation remains required after deployment.
+  The published 1.8.24 tag and images remain unchanged.
+
 ## [1.8.24] – 2026-12-16
 
 ### Added

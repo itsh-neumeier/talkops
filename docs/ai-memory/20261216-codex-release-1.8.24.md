@@ -138,3 +138,13 @@ Do not publish this blocked candidate or treat the docs-only checkpoint as teste
 - Tag object3e3e37b71c8a7a086b8bf33da30794c7b0623953. No published tag moved.
 - Release workflow, GitHub release and four amd64 GHCR manifests still require
   verification. User explicitly requested GHCR availability on2026-12-17.
+
+## GHCR availability checkpoint
+
+- Stable GitHub release published2026-12-17T07:57:28Z; Release50004548865 passed.
+- All four versioned amd64 manifests and OCI configs verified directly on GHCR.
+  Version labels are v1.8.24; revisions match27cb2e4658fc2e2fc0bd997f1b98d97023e551a4.
+  Tags1.8/latest have identical platform digests to1.8.24.
+- Curated English release notes published. Additional tag CI50004548994 and
+  E2E50004549032 still running; FreeSWITCH50004548938 passed.
+- No physical N670 or production deployment claim. Final audit/cleanup pending.

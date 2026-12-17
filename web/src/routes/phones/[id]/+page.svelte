@@ -361,7 +361,9 @@
 					</p>
 					<p class="hint">{t('vendor.ciscoEnterpriseState')}</p>
 				{:else}
-					<p class="hint">{t('vendor.filesHint')}</p>
+					<p class="hint">
+						{t(model?.vendor === 'gigaset' ? 'vendor.gigasetFilesHint' : 'vendor.filesHint')}
+					</p>
 					{#if phone.provisioning_base}<p>
 							{t('vendor.baseAddress')}<code class="block break-all text-xs"
 								>{phone.provisioning_base}</code
@@ -372,7 +374,9 @@
 				{#each phone.provisioning_files as file (file.artifact)}
 					<div class="min-w-0 rounded-lg border border-line p-3">
 						<strong>{file.name}{file.primary ? ' ★' : ''}</strong>
-						{#if file.url}<code class="block break-all text-xs">{file.url}</code>{/if}
+						{#if file.url && model?.vendor !== 'gigaset'}<code class="block break-all text-xs"
+								>{file.url}</code
+							>{/if}
 						{#if can('phones.manage')}<div class="mt-2 flex flex-wrap gap-2">
 								<button type="button" class="btn" onclick={() => showConfig(file.artifact)}
 									>{t('phones.showConfig')}</button

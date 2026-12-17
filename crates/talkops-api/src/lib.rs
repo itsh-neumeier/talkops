@@ -327,6 +327,7 @@ pub fn api_router() -> (Router<AppState>, utoipa::openapi::OpenApi) {
 /// Builds the full application router. The web UI is served from `web_dir`
 /// as a single-page app (unknown paths fall back to `index.html`).
 pub fn app(state: AppState, web_dir: Option<&Path>) -> Router {
+    let root_files_state = state.clone();
     let spa_state = state.clone();
     let (api, openapi) = api_router();
     let openapi = Arc::new(openapi);
@@ -377,6 +378,12 @@ pub fn app(state: AppState, web_dir: Option<&Path>) -> Router {
             axum::middleware::from_fn_with_state(spa_state, map_tile_csp),
         ));
     }
+
+    // Before the web UI fallback, which answers every unknown path with HTML.
+    router = router.layer(axum::middleware::from_fn_with_state(
+        root_files_state,
+        routes::provisioning::root_files,
+    ));
 
     with_security_headers(router).layer(TraceLayer::new_for_http())
 }

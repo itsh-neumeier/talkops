@@ -129,8 +129,11 @@ fn single_cell_file_has_provider_and_registered_handsets() {
     assert_eq!(p["DmGlobal.0.NtpServer"], "time.invalid");
     assert_eq!(
         p["Provisioning.global.ProvisioningServer"],
-        "https://pbx.invalid/provisioning"
+        "https://pbx.invalid/provisioning/"
     );
+    // The base has separate fields for the credentials.
+    assert_eq!(p["Security.global.HTTPAuthUsername"], "prov-user");
+    assert_eq!(p["Security.global.HTTPAuthPassword"], "prov-secret");
     assert_eq!(p["SipAccount.029e74a599.AuthName"], "user-1");
     // XML escaping keeps special characters intact.
     assert_eq!(p["SipAccount.029e74a599.AuthPassword"], "secret-1&<x>");

@@ -268,7 +268,7 @@ export default {
 	'dect.applyHint':
 		'Gigaset bases fetch the configuration at the next provisioning interval or after a manual start in the base web interface.',
 	'vendor.gigaset':
-		'Untested on hardware. Set the provisioning URL of the DECT manager to the TalkOps provisioning address and enter the provisioning credentials. The base fetches <MAC>.xml. The web interface password and the device roles stay manual.',
+		'Untested on hardware. Set the provisioning URL of the DECT manager to the TalkOps provisioning address without credentials. Enter the provisioning user name and password in the base under System > Security > HTTP(S) authentication. The base fetches <MAC>.xml. The web interface password and the device roles stay manual.',
 	'vendor.cisco7800':
 		'MPP / 3PCC firmware only (11.3(1) documentation baseline). Untested on hardware. Enterprise / CUCM firmware requires the separate experimental Enterprise profile and TFTP setup. Enter the full configuration file URL in Voice > Provisioning > Profile Rule with the TalkOps provisioning credentials. German display needs a firmware-matched dictionary. Only account line assignments are configured; BLF and contacts are unavailable.',
 	'vendor.coverage':
@@ -311,6 +311,8 @@ export default {
 	'vendor.notCopied': 'Device-specific or secret setting; excluded when cloning.',
 	'vendor.notTested': 'Device verification pending',
 	'vendor.files': 'Configuration files',
+	'vendor.gigasetFilesHint':
+		'Enter exactly this address with the final slash at the base under System > Provisioning and configuration, not the address of a file. The base looks for <MAC>.xml there. Enter the provisioning user name and password under System > Security > HTTP(S) authentication.',
 	'vendor.filesHint':
 		'Use the directory address or the primary file as required by the model manual. The provisioning username and password are required. Other files are fetched as required by the model.',
 	'vendor.manualResync':

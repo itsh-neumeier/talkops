@@ -600,6 +600,23 @@ pub async fn configured_base(
     })
 }
 
+/// `/provisioning.xml` and `/<MAC>.xml`: a base that resolves the file name
+/// against `.../provisioning` without a final slash drops the last path
+/// segment. These requests get the same answer as below `/provisioning/`.
+pub async fn root_files(
+    State(state): State<AppState>,
+    req: Request,
+    next: axum::middleware::Next,
+) -> Response {
+    let file = req.uri().path().trim_start_matches('/').to_owned();
+    if req.method() == axum::http::Method::GET
+        && (file == "provisioning.xml" || gigaset_root_file(&file).is_some())
+    {
+        return serve(State(state), Path(file), Query(HashMap::new()), req).await;
+    }
+    next.run(req).await
+}
+
 /// Record only bounded configuration filenames; never headers, URL userinfo or queries.
 pub async fn serve(
     State(state): State<AppState>,
@@ -607,6 +624,8 @@ pub async fn serve(
     Query(query): Query<HashMap<String, String>>,
     req: Request,
 ) -> Response {
+    // `.../provisioning/` plus `/<file>` gives a double slash.
+    let path = path.trim_start_matches('/').to_owned();
     let scheme = if is_https(req.headers()) {
         "https"
     } else {
@@ -645,6 +664,8 @@ pub async fn serve(
         && (is_common_cfg(&path)
             || (mac.is_some() && (softkey || !path.contains('/')))
             || path == "y000000000000.boot"
+            // First request of a Gigaset base; its status shows wrong credentials.
+            || path == "provisioning.xml"
             || path.starts_with("devices/")
                 && mac.is_some()
                 && talkops_provisioning::vendors::valid_path(&path));

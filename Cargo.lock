@@ -3576,6 +3576,7 @@ dependencies = [
  "talkops-core",
  "talkops-doorbell",
  "talkops-esl",
+ "talkops-net",
  "talkops-provisioning",
  "talkops-unifi",
  "tar",
@@ -3637,6 +3638,7 @@ dependencies = [
  "sha1 0.11.0",
  "sha2 0.11.0",
  "sqlx",
+ "talkops-net",
  "thiserror 2.0.21",
  "tokio",
  "tracing",
@@ -3693,6 +3695,22 @@ dependencies = [
  "tracing",
  "uuid",
  "webpki-roots 1.0.9",
+]
+
+[[package]]
+name = "talkops-net"
+version = "1.8.25"
+dependencies = [
+ "anyhow",
+ "base64 0.22.1",
+ "clap",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "tokio",
+ "tracing",
+ "tracing-subscriber",
+ "uuid",
 ]
 
 [[package]]

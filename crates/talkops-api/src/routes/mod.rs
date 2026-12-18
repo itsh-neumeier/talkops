@@ -44,6 +44,7 @@ pub mod trunks;
 pub mod unifi_write;
 pub mod users;
 pub mod voicemail;
+pub mod vpn;
 pub mod webrtc;
 pub mod wifi_handset;
 pub mod wifi_survey;

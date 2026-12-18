@@ -280,6 +280,7 @@ async fn serve(config: Config) -> anyhow::Result<()> {
     .with_setup_token(config.setup_token.as_deref())
     .with_fs_peers(config.fs_peers.clone())
     .with_geo(geo)
+    .with_vpn(&config.net_socket)
     .with_turn(
         config.turn_urls.clone(),
         config.turn_secret.clone(),
@@ -334,6 +335,7 @@ async fn serve(config: Config) -> anyhow::Result<()> {
         Ok(n) => tracing::info!(count = n, "moved voice menu greetings to audio clips"),
         Err(err) => tracing::warn!(error = %err, "cannot move voice menu greetings"),
     }
+    state.vpn.spawn(db.clone(), state.secrets.clone());
     talkops_api::sip_guard::spawn(db.clone(), state.telephony.esl.clone());
     talkops_api::audit_export::spawn(db.clone(), state.backup.clone(), state.secrets.clone());
     if let Some(cfg) = &state.backup {

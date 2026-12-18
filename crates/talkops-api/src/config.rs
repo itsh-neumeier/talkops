@@ -129,6 +129,14 @@ pub struct Config {
     #[arg(long, env = "TALKOPS_SIP_TRUNK_PORT", default_value_t = 5080)]
     pub sip_trunk_port: u16,
 
+    /// Socket of the network service for trunks over WireGuard (ADR 0056).
+    #[arg(
+        long,
+        env = "TALKOPS_NET_SOCKET",
+        default_value = talkops_net::proto::DEFAULT_SOCKET
+    )]
+    pub net_socket: PathBuf,
+
     #[arg(long, env = "TALKOPS_LOG_FORMAT", default_value = "pretty")]
     pub log_format: LogFormat,
 }

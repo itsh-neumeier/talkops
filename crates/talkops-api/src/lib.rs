@@ -33,6 +33,7 @@ pub mod spam;
 pub mod telephony;
 pub mod util;
 pub mod voicemail;
+pub mod vpn;
 pub mod wifi_survey;
 
 use std::path::{Path, PathBuf};
@@ -91,6 +92,8 @@ pub struct AppState {
     pub geo: Arc<talkops_core::geo::GeoIndex>,
     /// Optional Cisco Enterprise TFTP export (`TALKOPS_CISCO_TFTP_DIR`).
     pub cisco_tftp: Option<cisco_tftp::Exporter>,
+    /// Network service for trunks over WireGuard (ADR 0056).
+    pub vpn: vpn::VpnService,
 }
 
 /// TURN servers handed to browser softphones.
@@ -136,6 +139,7 @@ impl AppState {
             spam,
             geo: Arc::default(),
             cisco_tftp: None,
+            vpn: vpn::VpnService::default(),
         }
     }
 }
@@ -181,6 +185,11 @@ impl AppState {
 
     pub fn with_cisco_tftp(mut self, root: std::path::PathBuf) -> Self {
         self.cisco_tftp = Some(cisco_tftp::Exporter::new(root));
+        self
+    }
+
+    pub fn with_vpn(mut self, socket: &Path) -> Self {
+        self.vpn = vpn::VpnService::new(socket);
         self
     }
 
@@ -284,6 +293,7 @@ pub fn api_router() -> (Router<AppState>, utoipa::openapi::OpenApi) {
         .merge(routes::fax::router())
         .merge(routes::extensions::router())
         .merge(routes::trunks::router())
+        .merge(routes::vpn::router())
         .merge(routes::settings::router())
         .merge(routes::call_map::router())
         .merge(routes::transcription::router())

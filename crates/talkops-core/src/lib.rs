@@ -61,6 +61,7 @@ pub mod unifi_changes;
 pub mod users;
 pub mod voicemail;
 pub mod voicemail_config;
+pub mod vpn;
 pub mod wifi_survey;
 
 /// Version of the TalkOps build, taken from the workspace manifest.

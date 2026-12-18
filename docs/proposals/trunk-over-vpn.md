@@ -1,6 +1,7 @@
 # Trunk over VPN
 
-- State: Draft for discussion. This document contains no runtime changes.
+- State: Work packages 2, 3 and 4 are complete. Work package 1 (pilot) and
+  work packages 5 and 6 are open. Trunks cannot use a VPN yet.
 - Date: 2026-12-17 (Europe/Berlin).
 - Base: `origin/main`, `3738444` (1.8.25).
 - Review: The first draft was checked against the code at this base commit.

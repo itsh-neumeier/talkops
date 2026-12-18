@@ -37,6 +37,7 @@
 | `postgres` | Einzige Quelle der Wahrheit: Konfiguration, CDR, Job-Queue, Audit-Log | PostgreSQL 17, `postgres:17-trixie` ([ADR 0003](adr/0003-datenbank-postgresql.md)) |
 | `media-worker` | Asynchrone Jobs: TTS (Piper), Transkription (whisper.cpp) | Rust, Postgres-Job-Queue ([ADR 0005](adr/0005-job-queue-postgres.md)) |
 | `coral-stt` (optional, Profil `coral`) | Spracherkennung DE/EN auf Google-Coral-Edge-TPUs (USB, M.2/PCIe), OpenAI-kompatibel, nur auf `127.0.0.1:8095` | Rust, TensorFlow Lite C 2.19.1 + libedgetpu über `edgefirst-tflite` ([ADR 0046](adr/0046-coral-edge-tpu-speech-recognition.md)) |
+| `talkops-net` (optional, Profil `vpn`) | WireGuard-Tunnel, Routen und Firewall-Regeln für SIP-Trunks; einziger Dienst mit `NET_ADMIN`, nur über einen lokalen Socket erreichbar. Trunks nutzen die Tunnel noch nicht | Rust, `iproute2`, `nftables`, `wireguard-tools` ([ADR 0056](adr/0056-trunk-over-vpn-network-service.md)) |
 | `caddy` (optional) | HTTPS mit ACME vor dem Web-UI | Caddy 2 |
 
 ### Rust-Workspace
@@ -50,6 +51,7 @@
 | `talkops-media-worker` | Worker-Binary für TTS/Transkription |
 | `talkops-doorbell` | Dahua-VTO: Türöffner, Snapshots, Home-Assistant-Events (Phase 6) |
 | `talkops-coral-stt` | Dienst `coral-stt`: Edge-TPU-Erkennung, Warteschlange, `/health`, `/v1/audio/transcriptions`, `/v1/realtime` (ADR 0046) |
+| `talkops-net` | Dienst `talkops-net` und Protokoll des Sockets: prüft Definitionen, gleicht den Kernel-Zustand ab (ADR 0056) |
 
 Abhängigkeitsrichtung: `api`, `media-worker` → `core`, `esl`, `provisioning`,
 `doorbell` → `core`. Fachlogik liegt in `core` bzw. den Fach-Crates, nicht im
@@ -316,6 +318,7 @@ Loopback-Quellen (bzw. `TALKOPS_FS_PEERS`), nie über einen Reverse-Proxy
 | `models` | `/var/lib/talkops/models` | Whisper-/Piper-Modelle |
 | `snapshots` | `/var/lib/talkops/snapshots` | Bilder der Türsprechstellen |
 | `backups` | `/var/lib/talkops/backups` | Sicherungsarchive (talkops) |
+| `net-socket` | `/run/talkops-net` | Socket zwischen `talkops` und `talkops-net`; keine Daten, nicht sichern |
 | `freeswitch-db` | `/usr/local/freeswitch/var/lib/freeswitch/db` | FreeSWITCH-interne SQLite (Registrierungen) |
 | `cdr-spool` | `/var/lib/talkops/cdr-spool` | nicht zugestellte Anrufdatensätze (freeswitch schreibt, talkops liest ein) |
 

@@ -87,3 +87,23 @@ no network connection and makes no change to the host network.
 
 - Test program: `tools/trunk-vpn/lab.py`, run on 2026-12-18.
 - STE review: full standard unavailable; review pending.
+
+## Test of the network service
+
+Work package 4 replaced the manual steps of the prototype with the service
+`talkops-net`. `tools/trunk-vpn/run.sh service` tests the real program in the
+same simulated network. The service had only the capability `NET_ADMIN`. All
+21 checks passed on 2026-12-18.
+
+| Area | Result |
+| --- | --- |
+| Tunnels | Two VPNs and one direct trunk had calls at the same time, each through its own WAN. |
+| Public address | The service found both customer addresses through the tunnels. |
+| Inbound filter | An INVITE from the customer network and from the LAN was dropped. |
+| Repair | The service repaired seven faults in less than 10 seconds. No packet used the direct path. |
+| Service restart | Tunnels, guards and calls continued. |
+| New customer address | The service found it after 126 seconds. WireGuard needs this time to detect the failure. |
+| Removal | `cleanup` removed all managed resources and no other resource. |
+
+The limits of the prototype also apply here: no UniFi gateway, no real
+provider and no IPv6.

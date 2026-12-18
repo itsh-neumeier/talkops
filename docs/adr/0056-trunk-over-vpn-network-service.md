@@ -35,14 +35,25 @@ incorrect guard.
 - **Network service:** a separate image with host networking and only the
   `NET_ADMIN` capability. An optional Compose profile starts it. The API
   server and FreeSWITCH keep `cap_drop: ALL`.
+- **User:** the service runs as root with only `NET_ADMIN`. With
+  `no-new-privileges`, a different user cannot get the capability.
 - **Interface:** the service reads structured VPN definitions on a local
-  socket. It accepts no commands and no WireGuard hooks.
+  socket. It accepts no commands and no WireGuard hooks. TalkOps sends the
+  full list at each change and every 30 seconds. The service stores nothing
+  on disk, so the private keys stay encrypted in the database. After a host
+  restart, no VPN address exists until TalkOps sends the list.
+- **Repair:** the service compares the kernel with the list every 10 seconds
+  and repairs it. It changes only resources with its own names, rule priority
+  and table range. Before it receives the first list, it removes nothing.
+- **Stop:** tunnels and guards stay active when the service stops. An update
+  of the service does not end calls. `talkops-net cleanup` removes them.
 - **Guards:** the service creates both guards before it adds the local
   address: an `unreachable default` route in the VPN table and a firewall
   rule on the source address. One guard alone is not sufficient. The route
   does not help after the policy rule or the table is lost.
 - **Address:** the local address is on a dummy interface, not on the
-  WireGuard interface.
+  WireGuard interface. The service rejects an address of the host and an
+  address in a network of the host. The address must be private and unique.
 - **Profiles:** TalkOps starts, restarts and stops the profile of a VPN. It
   sends `reloadxml` and `killgw` before it moves an account.
 - **Advertised address:** TalkOps does not use `stun:` in a VPN profile. The

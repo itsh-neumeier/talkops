@@ -61,6 +61,7 @@ crates/talkops-esl           FreeSWITCH Event Socket client
 crates/talkops-provisioning  Yealink provisioning (phase 2)
 crates/talkops-media-worker  TTS/transcription worker binary
 crates/talkops-doorbell      Dahua VTO integration (phase 6)
+crates/talkops-net           host network service: WireGuard for SIP trunks (ADR 0056)
 migrations/                  sqlx migrations (shared by all services)
 web/                         SvelteKit + TypeScript + Tailwind UI
 docker/                      Dockerfiles; docker/freeswitch/conf = bootstrap config
@@ -69,7 +70,7 @@ presets/phones/              phone model catalog (YAML, phase 2)
 presets/geo/                 number prefix → area data for the call map (ADR 0044)
 tools/geo/                   generator for presets/geo (raw data not in Git)
 tools/coral/                 offline Coral Edge TPU speech benchmark tools (Phase 0)
-tools/trunk-vpn/             prototype test for SIP trunks over WireGuard (ADR 0056)
+tools/trunk-vpn/             tests for SIP trunks over WireGuard in a simulated network (ADR 0056)
 docs/                        architecture, ADRs, user docs (docs/de, docs/en)
 ```
 
@@ -142,4 +143,6 @@ CI (`.github/workflows/ci.yml`) runs exactly these checks; keep them green.
 - **Images**: Debian 13 "trixie" based (ADR 0009); FreeSWITCH patches live in
   `docker/freeswitch/patches/` with their upstream origin in the header.
   All images run as UID/GID 10001 (`talkops`) so shared volumes work.
+  Exception: `talkops-net` runs as root with `NET_ADMIN` only (ADR 0056).
+  Do not give `NET_ADMIN` to another service.
   `docker-compose.yml` must never contain `build:` (Portainer compatibility).

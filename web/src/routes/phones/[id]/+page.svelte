@@ -369,7 +369,10 @@
 								>{phone.provisioning_base}</code
 							>
 						</p>{/if}
-					<p class="hint">{t('vendor.notTested')} · {t('vendor.manualResync')}</p>
+					<p class="hint">
+						{t('vendor.notTested')}{#if !model?.provisioning_capabilities?.resync}
+							· {t('vendor.manualResync')}{/if}
+					</p>
 				{/if}
 				{#each phone.provisioning_files as file (file.artifact)}
 					<div class="min-w-0 rounded-lg border border-line p-3">

@@ -2,7 +2,7 @@
 use std::{collections::BTreeMap, path::Path};
 use talkops_provisioning::{
     PhoneCatalog, PhoneModel,
-    gigaset::{Cell, DectSystem, Handset},
+    gigaset::{Cell, DectSystem, Handset, SyncAccount},
     model::{Account, AccountCodecs, PhoneSetup, Provisioning},
     parameters, vendors,
 };
@@ -114,6 +114,11 @@ fn single_cell_file_has_provider_and_registered_handsets() {
             // No enabled account in slot 3: the handset is left out.
             handset(3, "0200000003", true),
         ],
+        sync_account: Some(SyncAccount {
+            username: "dect-7c2f80000001".into(),
+            password: "sync&secret".into(),
+        }),
+        registration_start: Some(1_797_600_000),
     };
     let body = render(&s, Some(&dect)).unwrap();
     let doc = roxmltree::Document::parse(&body).unwrap();
@@ -156,9 +161,38 @@ fn single_cell_file_has_provider_and_registered_handsets() {
         .descendants()
         .filter(|n| n.has_tag_name("oper"))
         .collect();
-    assert_eq!(opers.len(), 1);
-    assert_eq!(opers[0].attribute("name"), Some("add_hs"));
-    assert_eq!(opers[0].attribute("value"), Some("029e74a599"));
+    let names: Vec<_> = opers.iter().map(|o| o.attribute("name").unwrap()).collect();
+    // The registration window is the last entry of the file.
+    assert_eq!(names, ["set_sip_acc", "add_hs", "update_dm"]);
+    assert_eq!(opers[1].attribute("value"), Some("029e74a599"));
+    let inner = |i: usize, name: &str| {
+        opers[i]
+            .children()
+            .find(|n| n.attribute("name") == Some(name))
+            .and_then(|n| n.attribute("value"))
+            .unwrap()
+    };
+    assert_eq!(
+        inner(0, "SystemSettings.global.UserName"),
+        "dect-7c2f80000001"
+    );
+    assert_eq!(
+        inner(0, "SystemSettings.global.AuthPassword"),
+        "sync&secret"
+    );
+    assert_eq!(opers[2].attribute("value"), Some("local"));
+    assert_eq!(inner(2, "RegStart"), "1797600000");
+    assert_eq!(inner(2, "RegDuration"), "900");
+    let last = opers[2]
+        .parent()
+        .unwrap()
+        .children()
+        .rfind(|n| n.is_element());
+    assert_eq!(last, Some(opers[2]));
+    assert_eq!(p["Provisioning.global.Period"], "86400");
+    assert_eq!(p["SystemSettings.global.CheckSyncRebootEnabled"], "1");
+    assert_eq!(p["Telephony.0.ToneScheme"], "Germany");
+    assert_eq!(p["WebUI.1.Language"], "de-de");
     // One cell: no base station list.
     assert!(!body.contains("ConfirmedBaseStations"));
     assert!(!body.contains("<firmware>"));
@@ -178,6 +212,7 @@ fn mini_multicell_lists_every_base_station() {
     let dect = DectSystem {
         cells: vec![cell(1, true), lan, cell(3, false)],
         handsets: vec![],
+        ..Default::default()
     };
     let body = render(&s, Some(&dect)).unwrap();
     let p = params(&body);
@@ -201,11 +236,13 @@ fn limits_are_enforced() {
     let four = DectSystem {
         cells: (1..=4).map(|n| cell(n, n == 1)).collect(),
         handsets: vec![],
+        ..Default::default()
     };
     assert!(render(&s, Some(&four)).unwrap_err().contains("at most 3"));
     let no_manager = DectSystem {
         cells: vec![cell(1, false), cell(2, false)],
         handsets: vec![],
+        ..Default::default()
     };
     assert!(render(&s, Some(&no_manager)).is_err());
     let duplicate = DectSystem {
@@ -214,11 +251,13 @@ fn limits_are_enforced() {
             handset(1, "029e74a599", true),
             handset(2, "029e74a599", true),
         ],
+        ..Default::default()
     };
     assert!(render(&s, Some(&duplicate)).is_err());
     let bad_ipui = DectSystem {
         cells: vec![],
         handsets: vec![handset(1, "not-an-ipui", true)],
+        ..Default::default()
     };
     assert!(render(&s, Some(&bad_ipui)).is_err());
     // Without DECT data the file still renders (no handsets yet).

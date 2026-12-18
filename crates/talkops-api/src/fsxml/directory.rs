@@ -74,6 +74,28 @@ pub fn render_user(device: &DeviceAuth, password: &str) -> String {
     w.finish()
 }
 
+/// Renders the SIP user of a DECT base. The base only registers with it, so
+/// TalkOps can send `check-sync`. Its context has no dialplan: no calls.
+pub fn render_base(user: &str, password: &str) -> String {
+    let mut w = XmlWriter::document();
+    w.open("section", &[("name", "directory")]);
+    w.open("domain", &[("name", SIP_DOMAIN)]);
+    w.open("user", &[("id", user)]);
+    w.open("params", &[]);
+    w.param("password", password);
+    w.close("params");
+    w.open("variables", &[]);
+    w.empty(
+        "variable",
+        &[("name", "user_context"), ("value", "no-calls")],
+    );
+    w.close("variables");
+    w.close("user");
+    w.close("domain");
+    w.close("section");
+    w.finish()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

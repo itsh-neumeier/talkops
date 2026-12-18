@@ -244,7 +244,10 @@ export default {
 	'dect.active': 'Active',
 	'dect.addCell': 'Add base station',
 	'dect.saveCells': 'Save base stations',
-	'dect.cellsSaved': 'Base stations saved. Resync the DECT manager to apply them.',
+	'dect.savedOffline':
+		'Saved. The base is not registered with TalkOps. Start the provisioning on the base once. After that, TalkOps reaches the base.',
+	'dect.savedSynced':
+		'Saved. The base now fetches its configuration. New handsets can register for 15 minutes.',
 	'dect.managerMoveHint':
 		'The DECT manager changes. TalkOps gives the phone the MAC of the new DECT manager. Change the device roles as well: reset the new DECT manager to "Integrator + DECT manager + base" and set the old one to "DECT base only".',
 	'dect.managerMoveConfirm':
@@ -262,13 +265,14 @@ export default {
 	'dect.stateRegister': 'Registration is in the configuration.',
 	'dect.stateDeregister': 'Deregistration is in the configuration.',
 	'dect.stateMissing': 'No IPUI: the base gets no account for this handset.',
-	'dect.handsetSaved': 'Handset saved. Resync the DECT manager to apply it.',
 	'dect.handsetRemoveConfirm':
 		'Remove the handset data of {number}? A registered handset stays on the base. Set "Deregister" and resync first to remove it from the base.',
+	'dect.roleHint':
+		'The handset is registered but the base shows no SIP account? Then the base has the role "All in one + internal telephony". TalkOps needs the role "All in one". Change the role on the base under "System > Reboot and reset". The base then deletes all settings and registrations.',
 	'dect.directoryHint':
 		'Phone book: the handsets show the directory TalkOps on the directory key and the INT key. It contains the extensions, the global contacts and the phone book sections of this phone. Changes are visible immediately.',
 	'dect.applyHint':
-		'Gigaset bases fetch the configuration at the next provisioning interval or after a manual start in the base web interface.',
+		'TalkOps notifies the base after you save. "Resync" loads the configuration again. Without a connection, the base fetches it once a day or after a start in its web interface.',
 	'vendor.gigaset':
 		'Untested on hardware. Set the provisioning URL of the DECT manager to the TalkOps provisioning address without credentials. Enter the provisioning user name and password in the base under System > Security > HTTP(S) authentication. The base fetches <MAC>.xml. The web interface password and the device roles stay manual.',
 	'vendor.cisco7800':

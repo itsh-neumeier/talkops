@@ -204,6 +204,9 @@ async fn directory_user(state: &AppState, params: &HashMap<String, String>) -> O
     let device = match talkops_core::extensions::device_auth(&state.db, user).await {
         Ok(Some(device)) => device,
         Ok(None) => {
+            if let Some(password) = super::provisioning::gigaset_sync_auth(state, user).await {
+                return Some(directory::render_base(user, &password));
+            }
             // Without an entry FreeSWITCH answers 403 after the 401 challenge,
             // the same as for a wrong password. Name the cause for setups.
             if params.get("action").map(String::as_str) == Some("sip_auth") {

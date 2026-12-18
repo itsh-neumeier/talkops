@@ -451,7 +451,16 @@ async fn render_phone_config_inner(
             Vec::new()
         };
         let dect = if model.vendor == "gigaset" {
-            Some(dect_system(state, tenant, phone, redacted).await?)
+            let mut dect = dect_system(state, tenant, phone, redacted).await?;
+            dect.sync_account = Some(talkops_provisioning::gigaset::SyncAccount {
+                username: gigaset_sync_user(&phone.mac),
+                password: if redacted {
+                    "REDACTED".into()
+                } else {
+                    gigaset_sync_password(&prov.password, &phone.mac)
+                },
+            });
+            Some(dect)
         } else {
             None
         };
@@ -924,10 +933,14 @@ async fn dect_system(
         })
         .collect();
     let mut handsets = Vec::new();
+    let mut registration_start = None;
     for h in dect::handsets(&state.db, tenant, phone.id).await? {
         let Some(index) = h.account_index.and_then(|i| u16::try_from(i).ok()) else {
             continue;
         };
+        if h.registration == Registration::Register {
+            registration_start = registration_start.max(Some(h.updated_at.timestamp()));
+        }
         handsets.push(talkops_provisioning::gigaset::Handset {
             account_index: index,
             ipui: h.ipui,
@@ -942,7 +955,12 @@ async fn dect_system(
             register: h.registration == Registration::Register,
         });
     }
-    Ok(talkops_provisioning::gigaset::DectSystem { cells, handsets })
+    Ok(talkops_provisioning::gigaset::DectSystem {
+        cells,
+        handsets,
+        sync_account: None,
+        registration_start,
+    })
 }
 
 async fn boot_file(state: &AppState, path: &str, user_agent: &str) -> ApiResult<Response> {
@@ -1139,6 +1157,53 @@ async fn cisco_directory(
         "text/xml; charset=utf-8",
         phonebook::cisco_directory("TalkOps", &entries, &url, &encoded, page),
     ))
+}
+
+/// SIP user of a Gigaset base itself. TalkOps sends `check-sync` to it, also
+/// before a handset has an account.
+pub(crate) fn gigaset_sync_user(mac: &str) -> String {
+    format!("dect-{mac}")
+}
+
+/// SIP password of [`gigaset_sync_user`]. It is derived from the provisioning
+/// password, so there is no additional secret to store.
+fn gigaset_sync_password(secret: &str, mac: &str) -> String {
+    use sha2::Digest;
+    let digest = sha2::Sha256::digest(format!("gigaset-sync:{mac}:{secret}"));
+    hex::encode(digest)[..32].to_owned()
+}
+
+/// Password of the SIP user `dect-<mac>` if the MAC is a Gigaset base.
+pub(crate) async fn gigaset_sync_auth(state: &AppState, user: &str) -> Option<String> {
+    let mac = user
+        .strip_prefix("dect-")
+        .filter(|mac| mac.len() == 12)
+        .and_then(normalize_mac)?;
+    let load = async {
+        let Some((tenant, phone)) = phones::find_by_mac(&state.db, &mac).await? else {
+            return Ok(None);
+        };
+        let gigaset = state
+            .phone_catalog
+            .get(&phone.model)
+            .is_some_and(|m| m.vendor == "gigaset");
+        if tenant != TenantId::DEFAULT || !gigaset || user != gigaset_sync_user(&phone.mac) {
+            return Ok(None);
+        }
+        let secrets =
+            phones::provisioning_secrets(&state.db, tenant, &state.secrets, false).await?;
+        talkops_core::error::CoreResult::Ok(Some(gigaset_sync_password(
+            &secrets.password,
+            &phone.mac,
+        )))
+    };
+    match load.await {
+        Ok(password) => password,
+        Err(err) => {
+            tracing::error!(error = %err, "cannot load the account of a DECT base");
+            None
+        }
+    }
 }
 
 /// Short form of the directory token: some bases limit the URL length.

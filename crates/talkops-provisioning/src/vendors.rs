@@ -625,6 +625,7 @@ pub fn context(setup: &PhoneSetup<'_>, common: &Common<'_>) -> Value {
             common.provisioning,
             common.directory_url,
             common.timezone,
+            common.language,
         );
     }
     ctx["user"] = ctx["account"].clone();
@@ -1012,6 +1013,7 @@ pub fn validate_for_model(
                     register: true,
                 })
                 .collect(),
+            ..Default::default()
         };
         let common = Common {
             provisioning: &provisioning,

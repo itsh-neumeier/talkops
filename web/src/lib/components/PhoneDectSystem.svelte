@@ -98,6 +98,12 @@
 		cells = cells.map((c, i) => ({ ...c, role: i === index ? 'manager' : 'base' }));
 	}
 
+	/** Asks the base to fetch its file; returns the message for the user. */
+	async function applyOnBase() {
+		const r = await api.post<{ notified: number }>(`/phones/${phoneId}/resync`, { reboot: false });
+		return t(r.notified === 0 ? 'dect.savedOffline' : 'dect.savedSynced');
+	}
+
 	const normalized = (value: string) => value.toLowerCase().replace(/[^0-9a-f]/g, '');
 	const manager = $derived(cells.find((c) => c.role === 'manager'));
 	const managerMoves = $derived(!!manager && normalized(manager.mac) !== normalized(mac));
@@ -109,8 +115,9 @@
 		message = '';
 		try {
 			apply(await api.put<DectSystem>(`/phones/${phoneId}/dect/cells`, { cells }));
-			message = t('dect.cellsSaved');
-			if (managerMoves) onchanged();
+			const moved = managerMoves;
+			message = await applyOnBase();
+			if (moved) onchanged();
 		} catch (e) {
 			error = errorMessage(e);
 		} finally {
@@ -138,7 +145,7 @@
 					...system.handsets.filter((x) => x.device_id !== saved.device_id),
 					saved
 				];
-			message = t('dect.handsetSaved');
+			message = await applyOnBase();
 		} catch (e) {
 			error = errorMessage(e);
 		} finally {
@@ -292,6 +299,7 @@
 
 		<h3>{t('dect.handsets')}</h3>
 		<p class="hint">{t('dect.handsetsHint')}</p>
+		<p class="hint">{t('dect.roleHint')}</p>
 		{#if accounts.length === 0}
 			<p class="text-sm text-slate-500">{t('phones.noAccountsYet')}</p>
 		{:else}

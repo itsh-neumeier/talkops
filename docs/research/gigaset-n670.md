@@ -31,7 +31,6 @@ These facts come from the text of the Gigaset PRO wiki pages:
 - The MAC format of `<mac>` in `ConfirmedBaseStations`. TalkOps uses 12
   uppercase hexadecimal digits without separators.
 - The `productID` for N670. The examples use `e2` for all models.
-- The behavior of `add_hs` for a handset that is already registered.
 - The IPUI length. The examples have 10 hexadecimal digits.
 - The case of the MAC in the requested file name. TalkOps accepts both.
 - The firmware `<file version>` format. TalkOps reads the version from the
@@ -46,6 +45,40 @@ These facts come from the text of the Gigaset PRO wiki pages:
   `https://<host>/provisioning/`. The instruction also told the user to set
   HTTP(S) authentication under System - Security. Which change solved the
   problem is not isolated. Handset registration and calls are not reported.
+
+- 2026-12-18, N670 with an S700H PRO: the base applied the provider profile
+  and registered the handset by IPUI and access code. It showed the internal
+  number 11 and an empty SIP account list. The web interface had the menus
+  **SIP accounts** and **Assignments**. This is the role "All in one +
+  internal telephony". A test after the change of the role is open.
+
+## Internal telephony
+
+| Fact | Source |
+| --- | --- |
+| "All in one" is the standard role: one SIP account per handset. "All in one + internal telephony - dynamic IP" has separate SIP accounts and assignments | N670 system manual (German, 2024-04-15), pages 9 and 87 |
+| The role change deletes the configuration. Web interface: System - Reboot and reset. Device key: pages 13 and 14 | Same manual |
+| `add_trunk` with `trunk_0000` to `trunk_0007`, `assign_handsets_to_trunk`, `assign_trunks_to_handset`, internal numbers 11 to 99 | Wiki page "FAQ - Auto provisioning: Internal telephony" |
+| `set_uci` with `vdm.localpbx.mode` 0 or 1 (N610, N670; firmware 2.62); the first change causes a factory reset | Wiki page "FAQ - Auto provisioning: Enable/disable internal telephony" |
+
+No document states that the base ignores `SipAccount.<IPUI>.*` in the internal
+telephony role. The device report shows this behavior.
+
+## Remote resync and system settings
+
+Source: child pages of "FAQ - Auto provisioning", read on 2026-12-18.
+
+| Fact | Page |
+| --- | --- |
+| `Event: check-sync;reboot=false` loads the file; `reboot=true` also restarts the base (firmware 2.52). The request goes to a SIP account of a handset or the provisioning account. Restart needs `SystemSettings.global.CheckSyncRebootEnabled` = 1 | Check-sync with reboot |
+| `<oper name="set_sip_acc">` with `SystemSettings.global.ProviderId`, `AuthName`, `AuthPassword`, `UserName` (firmware 2.36) | SIP account for provisioning |
+| `<oper name="update_dm" value="local">` with `RegStart` (UNIX time) and `RegDuration` (seconds), at the end of the file | Start DECT registration |
+| For a known handset, the base ignores the contents of `add_hs`. It applies parameters outside `<oper>` | Add handset examples |
+| `Provisioning.global.Period` (seconds), `WebUI.1.Language`, `Telephony.0.ToneScheme`, `Telephony.0.CT_ViaRKey`, `Telephony.0.CT_ByOnHook`, `DmGlobal.0.HSIdleDisplay` | Parameters |
+
+Verify on a device: the parent element of `set_sip_acc` and `update_dm`
+(TalkOps uses `<nvm>`, the pages do not show it), the registration of the
+account `dect-<mac>`, resync, restart and the registration window.
 
 ## Phone book
 
@@ -65,6 +98,6 @@ paging, caller lookup.
 
 These parameter names appear only in a summary of the truncated parameter
 page. TalkOps does not send them: `WebUIAccounts.1.Password`,
-`Provisioning.global.Period`, `FwUpdateUrl`, `FwUpdateStart` and the
-syslog parameters. No document gives a provisioning parameter for the
-device role.
+`FwUpdateUrl`, `FwUpdateStart` and the
+syslog parameters. The section "Internal telephony" gives the parameter
+for the role that TalkOps does not send.

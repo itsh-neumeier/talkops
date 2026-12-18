@@ -8,7 +8,7 @@
 - Status: In progress
 - Branch: codex/release-1.8.26
 - Base commit: 37384449d5663074fcfa4f095e3a8d99ddfe9794
-- Integration PR: Pending
+- Integration PR: https://github.com/itsh-neumeier/talkops/pull/127
 
 ## Goal and scope
 
@@ -68,3 +68,16 @@ These limits must stay explicit. Draft PR61 remains outside the release.
 
 Run local preflight and final combined CI/E2E. Merge only after success, verify
 exact-main CI/E2E, push one new version tag and verify all five GHCR images.
+
+## Local preflight checkpoint
+
+- Rust fmt passed. Docs: 13 tests, 75 Wiki pages and 698 links passed.
+- Static check: 63 unique ordered migration IDs, all 62 released SQL files
+  unchanged, only new ID 20261218000001. Ten workspace package versions and
+  npm roots match 1.8.26; strict baseline comparison found no manager dependency
+  upgrade. 2,975 DE/EN keys and placeholders match; 56 unique ADR files.
+- All seven source heads are ancestors. PR93 carries PR91's history and fixes.
+- npm version regenerated root metadata; restore repository tab formatting.
+  Windows CRLF lint noise was corrected in the owned checkout only. No mass
+  formatting or source behavior change. Full local web preflight is running.
+- Product candidate 9c1aafb is superseded by this preflight metadata checkpoint.

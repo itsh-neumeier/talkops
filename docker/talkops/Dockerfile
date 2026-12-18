@@ -57,7 +57,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
     && mkdir -p /var/lib/talkops/recordings /var/lib/talkops/voicemail /var/lib/talkops/sounds \
                 /var/lib/talkops/provisioning /var/lib/talkops/snapshots /var/lib/talkops/backups \
                 /var/lib/talkops/cdr-spool /var/lib/talkops/targets /var/lib/talkops/fax \
-    && chown -R talkops:talkops /var/lib/talkops
+    && chown -R talkops:talkops /var/lib/talkops \
+    && install -d -o talkops -g talkops -m 2770 /run/talkops-net
 
 COPY --from=build /usr/local/bin/talkops /usr/local/bin/talkops
 COPY --from=rclone /usr/local/bin/rclone /usr/local/bin/rclone

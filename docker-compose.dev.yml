@@ -28,6 +28,15 @@ services:
     environment:
       TALKOPS_LOG_FORMAT: pretty
 
+  # Only with COMPOSE_PROFILES=vpn.
+  talkops-net:
+    image: talkops-net:dev
+    build:
+      context: .
+      dockerfile: docker/net/Dockerfile
+    environment:
+      TALKOPS_LOG_FORMAT: pretty
+
   # Only with COMPOSE_PROFILES=coral. Without a TPU, set
   # TALKOPS_CORAL_BACKEND=mock for fake models.
   coral-stt:

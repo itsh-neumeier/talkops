@@ -188,7 +188,13 @@ jobs:
           docker compose --env-file ci.env -f docker-compose.yml -f docker-compose.dev.yml config -q
           TALKOPS_TFTP_BIND_IP=192.0.2.10 docker compose --env-file ci.env -f docker-compose.yml -f docker-compose.cisco-tftp.yml config -q
           COMPOSE_PROFILES=coral docker compose --env-file ci.env -f docker-compose.yml config -q
+          COMPOSE_PROFILES=vpn docker compose --env-file ci.env -f docker-compose.yml -f docker-compose.dev.yml config -q
           TALKOPS_CORAL_TEST_TAG=coral-test-ci COMPOSE_PROFILES=coral docker compose --env-file ci.env -f docker-compose.yml -f docker-compose.coral-test.yml config -q
+      - name: Only talkops-net gets NET_ADMIN
+        run: |
+          COMPOSE_PROFILES='*' docker compose --env-file ci.env -f docker-compose.yml config --format json \
+            | jq -e '[.services | to_entries[] | select((.value.cap_add // []) | index("NET_ADMIN")) | .key] == ["talkops-net"]
+                and (.services["talkops-net"] | .cap_drop == ["ALL"] and .cap_add == ["NET_ADMIN"] and (.ports // []) == [])'
       - name: Production compose must not build
         run: |
           if grep -nE '^\s+build:' docker-compose.yml; then
@@ -222,6 +228,10 @@ jobs:
             arch: amd64
             context: .
             dockerfile: docker/coral-stt/Dockerfile
+          - image: talkops-net
+            arch: amd64
+            context: .
+            dockerfile: docker/net/Dockerfile
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v3
@@ -239,11 +249,14 @@ jobs:
       - name: Smoke test
         run: docker run --rm ${{ matrix.image }}:ci --version
       - name: Fax storage with a read-only root filesystem
-        if: matrix.image != 'talkops-coral-stt'
+        if: matrix.image == 'talkops-server' || matrix.image == 'talkops-media-worker'
         run: bash tests/fax/storage-image.sh ${{ matrix.image }}:ci
       - name: Coral libraries load and the mock service is healthy
         if: matrix.image == 'talkops-coral-stt'
         run: bash tests/coral/image.sh ${{ matrix.image }}:ci
+      - name: Network service with NET_ADMIN only
+        if: matrix.image == 'talkops-net'
+        run: bash tests/net/image.sh ${{ matrix.image }}:ci
 
   coral-preview-images:
     name: Coral trial image (${{ matrix.image }}, amd64)

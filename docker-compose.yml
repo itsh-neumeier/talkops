@@ -79,6 +79,8 @@ services:
       # Call map data (ADR 0044); the image contains it at this path.
       TALKOPS_GEO_DIR: ${TALKOPS_GEO_DIR:-/usr/share/talkops/presets/geo}
     volumes:
+      # Local socket of the optional service talkops-net (ADR 0056).
+      - net-socket:/run/talkops-net
       - recordings:/var/lib/talkops/recordings
       - fax:/var/lib/talkops/fax
       - voicemail:/var/lib/talkops/voicemail
@@ -186,6 +188,28 @@ services:
     # group_add:
     #   - "998"
 
+  # Optional WireGuard tunnels for SIP trunks (ADR 0056). Enable with
+  # COMPOSE_PROFILES=vpn. NET_ADMIN gives this service control of the full
+  # network configuration of the host; no other TalkOps service has it. The
+  # service opens no network port and accepts only connection definitions on
+  # a local socket. It runs as root without any other capability. The host
+  # kernel needs WireGuard (Linux 5.6 or later).
+  talkops-net:
+    image: ghcr.io/itsh-neumeier/talkops-net:${TALKOPS_VERSION:-latest}
+    profiles: ["vpn"]
+    restart: unless-stopped
+    network_mode: host
+    <<: *hardened
+    cap_add:
+      - NET_ADMIN
+    read_only: true
+    environment:
+      TALKOPS_LOG_FORMAT: ${TALKOPS_LOG_FORMAT:-json}
+      RUST_LOG: ${RUST_LOG:-info}
+      TZ: ${TZ:-Europe/Berlin}
+    volumes:
+      - net-socket:/run/talkops-net
+
   # Optional TURN relay for the browser softphone (media over one port, e.g.
   # from outside without VPN or through strict firewalls). Enable with
   # COMPOSE_PROFILES=turn and set TALKOPS_TURN_URLS, TALKOPS_TURN_SECRET and
@@ -246,5 +270,6 @@ volumes:
   models:
   freeswitch-db:
   cdr-spool:
+  net-socket:
   caddy-data:
   caddy-config:

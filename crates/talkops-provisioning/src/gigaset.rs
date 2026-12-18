@@ -103,6 +103,7 @@ pub fn context(
     setup: &PhoneSetup<'_>,
     dect: Option<&DectSystem>,
     provisioning: &Provisioning,
+    directory_url: &str,
     timezone: &str,
 ) -> Value {
     let empty = DectSystem::default();
@@ -152,6 +153,7 @@ pub fn context(
         // The URL ends in a slash (it is a directory) and stays free of
         // credentials: the base has separate fields.
         "provisioning_server": format!("{}/", provisioning.base_url.trim_end_matches('/')),
+        "directory_url": directory_url,
         "http_username": provisioning.username,
         "http_password": provisioning.password,
         "firmware": setup.firmware_url.as_deref().and_then(firmware),

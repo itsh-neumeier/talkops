@@ -435,6 +435,13 @@ async fn render_phone_config_inner(
         let entries = phone_entries(state, tenant, phone).await?;
         let directory = if talkops_provisioning::vendors::cisco_enterprise(&model.id) {
             cisco_directory_url(&prov.base_url, phone.id, &directory_token)
+        } else if model.vendor == "gigaset" {
+            format!(
+                "{}/pb/{}/{}",
+                prov.base_url.trim_end_matches('/'),
+                phone.mac,
+                gigaset_key(&directory_token)
+            )
         } else {
             String::new()
         };
@@ -713,6 +720,18 @@ async fn serve_inner(
     // Cisco Enterprise phones send no credentials; a per-phone token admits them.
     if let Some(rest) = path.strip_prefix("cisco/directory/") {
         return cisco_directory(&state, rest, &query, headers, &limiter_key)
+            .await
+            .unwrap_or_else(|err| match err {
+                ApiError::NotFound => not_found(),
+                other => other.into_response(),
+            });
+    }
+
+    // The directory client of a Gigaset base knows only HTTP Digest
+    // authentication; its URL carries a key instead.
+    if let Some(rest) = path.strip_prefix("pb/") {
+        let raw = parts.uri.query().unwrap_or_default();
+        return gigaset_directory(&state, rest, raw, &limiter_key)
             .await
             .unwrap_or_else(|err| match err {
                 ApiError::NotFound => not_found(),
@@ -1119,6 +1138,91 @@ async fn cisco_directory(
     Ok(text(
         "text/xml; charset=utf-8",
         phonebook::cisco_directory("TalkOps", &entries, &url, &encoded, page),
+    ))
+}
+
+/// Short form of the directory token: some bases limit the URL length.
+fn gigaset_key(token: &str) -> &str {
+    token.get(..16).unwrap_or(token)
+}
+
+/// `pb/<mac>/<key>`: the corporate XML directory of a Gigaset base with the
+/// extensions, the global contacts and the contacts of the phone's sections.
+async fn gigaset_directory(
+    state: &AppState,
+    rest: &str,
+    raw_query: &str,
+    limiter_key: &str,
+) -> ApiResult<Response> {
+    use talkops_provisioning::gigaset_directory::{Number, Row, parse_query, respond};
+    let (mac, key) = rest.split_once('/').ok_or(ApiError::NotFound)?;
+    let mac = normalize_mac(mac).ok_or(ApiError::NotFound)?;
+    let tenant = TenantId::DEFAULT;
+    let secrets = phones::provisioning_secrets(&state.db, tenant, &state.secrets, false).await?;
+    let phone = phones::find_by_mac(&state.db, &mac)
+        .await?
+        .filter(|(owner, phone)| {
+            let token = cisco_directory_token(&secrets.password, phone.id);
+            *owner == tenant && constant_time_eq(key.as_bytes(), gigaset_key(&token).as_bytes())
+        })
+        .map(|(_, phone)| phone);
+    let Some(phone) = phone else {
+        if !state.limiter.allow(limiter_key) {
+            return Err(ApiError::TooManyRequests);
+        }
+        return Err(ApiError::NotFound);
+    };
+    if state
+        .phone_catalog
+        .get(&phone.model)
+        .is_none_or(|m| m.vendor != "gigaset")
+    {
+        return Err(ApiError::NotFound);
+    }
+    let plan = settings::get(&state.db, tenant).await?.dial_plan();
+    let mut rows: Vec<Row> = extensions::list(&state.db, tenant)
+        .await?
+        .into_iter()
+        .filter(|e| e.enabled)
+        .map(|e| Row {
+            numbers: vec![Number {
+                key: "in",
+                dial: format!("**{}", e.number),
+            }],
+            name: if e.display_name.is_empty() {
+                e.number
+            } else {
+                e.display_name
+            },
+        })
+        .collect();
+    for c in phones::list_contacts(&state.db, tenant).await? {
+        if c.section_id
+            .is_some_and(|id| !phone.phonebook_sections.contains(&id))
+        {
+            continue;
+        }
+        rows.push(Row {
+            name: c.display_name(),
+            numbers: [
+                ("bp", &c.phone_work),
+                ("mb", &c.phone_mobile),
+                ("hm", &c.phone_other),
+            ]
+            .into_iter()
+            .filter(|(_, n)| !n.is_empty())
+            .map(|(key, n)| Number {
+                key,
+                dial: plan.for_display(n),
+            })
+            .collect(),
+        });
+    }
+    Ok(text(
+        "text/xml; charset=utf-8",
+        respond(&parse_query(raw_query), &rows, &|n| {
+            plan.normalize_incoming(n)
+        }),
     ))
 }
 

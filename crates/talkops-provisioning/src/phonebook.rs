@@ -8,7 +8,7 @@ pub struct Entry {
     pub numbers: Vec<(String, String)>,
 }
 
-fn esc(s: &str) -> String {
+pub(crate) fn esc(s: &str) -> String {
     s.chars()
         .filter(|c| !c.is_control())
         .map(|c| match c {

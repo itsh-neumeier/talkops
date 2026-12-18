@@ -30,6 +30,14 @@
 {%- if gigaset.codecs %}
     <param name="SipProvider.0.ActiveCodecs" value="{{ gigaset.codecs }}"/>
 {%- endif %}
+{%- if gigaset.directory_url %}
+    <param name="XMLDir.1.ProviderName" value="TalkOps"/>
+    <param name="XMLDir.1.ServerURL" value="{{ gigaset.directory_url }}"/>
+    <param name="XMLDir.1.EntCount" value="20"/>
+    <param name="Netdir.1.Activated" value="1"/>
+    <param name="XMLDir.1.WhitePagesDirName" value="TalkOps"/>
+    <param name="XMLDir.1.StartWithListWP" value="1"/>
+{%- endif %}
 {%- for h in gigaset.handsets %}
 {%- if h.register %}
     <oper value="{{ h.ipui }}" name="add_hs">
@@ -43,6 +51,11 @@
     <param name="SipAccount.{{ h.ipui }}.ProviderId" value="0"/>
     <param name="SipAccount.{{ h.ipui }}.VoiceMailMailbox" value="{{ voicemail_number }}"/>
     <param name="SipAccount.{{ h.ipui }}.VoiceMailActive" value="1"/>
+{%- if gigaset.directory_url %}
+    <param name="hs.{{ h.ipui }}.DirectAccessDir" value="20"/>
+    <param name="hs.{{ h.ipui }}.IntKeyDir" value="20"/>
+    <param name="hs.{{ h.ipui }}.AutoLookupDir" value="20"/>
+{%- endif %}
 {%- else %}
     <param name="hs.{{ h.ipui }}.RegStatus" value="ToDeReg"/>
 {%- endif %}

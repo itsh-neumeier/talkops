@@ -75,7 +75,7 @@ fn render(setup: &PhoneSetup<'_>, dect: Option<&DectSystem>) -> Result<String, S
             language: "de",
             ntp_server: "time.invalid",
             contacts: &[],
-            directory_url: "",
+            directory_url: "https://pbx.invalid/provisioning/pb/7c2f80000001/key",
             cisco_locale: None,
             dect,
         },
@@ -140,6 +140,15 @@ fn single_cell_file_has_provider_and_registered_handsets() {
     assert_eq!(p["SipAccount.029e74a599.DisplayName"], "User 1 & <name>");
     assert_eq!(p["SipAccount.029e74a599.VoiceMailMailbox"], "*97");
     assert_eq!(p["hs.029e74a599.DECT_AC"], "4711");
+    // Corporate XML directory on the directory key, the INT key and for callers.
+    assert_eq!(
+        p["XMLDir.1.ServerURL"],
+        "https://pbx.invalid/provisioning/pb/7c2f80000001/key"
+    );
+    assert_eq!(p["Netdir.1.Activated"], "1");
+    for key in ["DirectAccessDir", "IntKeyDir", "AutoLookupDir"] {
+        assert_eq!(p[&format!("hs.029e74a599.{key}")], "20");
+    }
     assert_eq!(p["hs.02b6ec8aa5.RegStatus"], "ToDeReg");
     assert!(!p.contains_key("SipAccount.02b6ec8aa5.AuthName"));
     assert!(!body.contains("0200000003"));

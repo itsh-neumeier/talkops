@@ -6,6 +6,43 @@ All notable changes to TalkOps. The format follows
 
 ## [Unreleased]
 
+## [1.8.26] – 2026-12-18
+
+### Added
+
+- Gigaset N670 handsets can use the TalkOps phone book with live search,
+  paging and caller lookup. Device acceptance is pending.
+- Gigaset N670 supports remote resync and restart. Provisioning includes a
+  base SIP account, a 15-minute registration window and system settings.
+  The base must use the documented All in one role. Device acceptance is pending.
+- Administrators can upload and select Coral models in a model library.
+  Existing Coral installations need the updated Compose file with a writable
+  model volume. TalkOps does not distribute model weights.
+- Add the optional amd64 CUDA speech service and shared speech-service model
+  management. Enable the cuda Compose profile only with the documented NVIDIA
+  driver and container runtime. Quality and realtime acceptance measurements
+  remain pending; no accuracy or latency guarantee is made.
+- Include the trunk-over-VPN proposal and isolated WireGuard test prototype.
+  These do not enable VPN routing in the TalkOps runtime.
+
+### Fixed
+
+- Gigaset N670 provisioning supplies HTTP credentials, uses the directory URL
+  and accepts the documented root and double-slash provisioning requests.
+
+### Upgrade notes
+
+- Include Claude Code PR91, PR93 and PR122 through PR126, with their histories.
+- Back up the database before updating. New migration
+  20261218000001_cuda_transcription adds the CUDA connection kind. All previously
+  released migrations remain unchanged.
+- Update server and worker together, use the new Compose file and reload the UI.
+  Existing Coral connections remain supported. Old-binary rollback needs a
+  matching database backup.
+- Gigaset provisioning replaces a manually configured corporate XML directory.
+  Set the documented base role and start provisioning once after the update.
+  Handset registration, calls, directory behavior and resync need device checks.
+
 ## [1.8.25] – 2026-12-17
 
 ### Fixed

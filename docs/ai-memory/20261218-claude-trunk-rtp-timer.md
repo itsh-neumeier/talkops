@@ -8,7 +8,7 @@
 - Status: Completed
 - Branch: claude/ecstatic-tesla-a74c81
 - Base commit: 3738444
-- Related commits or PR: Pending
+- Related commits or PR: [PR 129](https://github.com/itsh-neumeier/talkops/pull/129)
 
 ## Goal
 

@@ -222,6 +222,10 @@ customer gateway.
   Accept replies to traffic that TalkOps started and the provider address
   ranges of that trunk.
 - Add a Sofia access control list for the VPN profile as a second check.
+  ADR 0016 rejected Sofia lists as a block list for SIP logins, because a
+  match can skip authentication. Here the list only permits the provider
+  addresses on a profile without SIP logins. Confirm in the prototype that
+  FreeSWITCH rejects an INVITE from an address that is not in the list.
 - Do not create a port forward on the customer gateway unless the provider
   requires one.
 
@@ -367,10 +371,13 @@ Decided in this draft:
 - [UniFi NAT](https://help.ui.com/hc/en-us/articles/16437942532759-DNAT-SNAT-and-Masquerading-in-UniFi): address translation concepts.
 - [WireGuard namespaces](https://www.wireguard.com/netns/): isolated network stacks and WireGuard transport routing.
 - [WireGuard quick start](https://www.wireguard.com/quickstart/): peer setup and keepalive behavior.
-- [wireguard-tools reresolve-dns](https://git.zx2c4.com/wireguard-tools/tree/contrib/reresolve-dns): periodic endpoint name resolution. Added in the review; link not checked.
+- [wireguard-tools reresolve-dns](https://github.com/WireGuard/wireguard-tools/tree/master/contrib/reresolve-dns): periodic endpoint name resolution (official GitHub mirror).
 - [FreeSWITCH SIP profiles](https://developer.signalwire.com/freeswitch/users-and-endpoints/sip-profiles/): SIP/RTP binding and advertised addresses.
 - [Telekom SIP client settings](https://www.telekom.de/hilfe/internet-telefonie/telefonie/voice-over-ip-sip-client): account and registrar settings. This page does not establish the access restriction of every product.
 - ADR 0007, ADR 0008, ADR 0016, ADR 0053 in `docs/adr/`.
 
-Sources checked on 2026-12-17. The official ASD-STE100 standard was not
+The author of the first draft used these sources on 2026-12-17. A link check
+on 2026-12-18 reached the WireGuard and FreeSWITCH pages. The UniFi pages
+refused the automated check (HTTP 403). The Telekom page redirected the check
+to an error page. Open these three pages in a browser before the pilot. The official ASD-STE100 standard was not
 available. The full language review is pending.

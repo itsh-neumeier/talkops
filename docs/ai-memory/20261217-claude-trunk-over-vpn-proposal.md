@@ -8,7 +8,7 @@
 - Status: Completed
 - Branch: `claude/project-thread-ngjaik`
 - Base commit: `3738444` (1.8.25)
-- Related commits or PR: Pending
+- Related commits or PR: PR 122
 
 ## Goal
 
@@ -37,15 +37,19 @@ runtime changes.
   bind address, `unreachable default` in each VPN table as the failure guard,
   WireGuard endpoint re-resolution, MTU, and inbound protection.
 - Added acceptance criteria A14 to A16.
+- 2026-12-18: the proposal explains why a Sofia permit list does not
+  contradict ADR 0016.
 - The first version does not support overlapping tunnel addresses and uses
   IPv4 only on the tunnel-side profile.
 
 ## Checks
 
-- Passed: none necessary. The change is documentation only.
+- Passed: CI of PR 122 at `a965ad3`. A second comparison of the "Current
+  implementation" statements with the code found no error.
+- Link check on 2026-12-18: the WireGuard and FreeSWITCH pages respond. The
+  UniFi pages (HTTP 403) and the Telekom page (redirect to an error page)
+  need a check in a browser.
 - Not run: Rust, web, and e2e CI checks. No runtime code changed.
-- Not run: link check for the `wireguard-tools` source. The session network
-  blocked the host.
 - STE review: full standard unavailable; review pending.
 
 ## Dependencies and open work

@@ -455,15 +455,20 @@ the role "DECT base only" and get their settings from the DM.
    10 hexadecimal digits. Leave the access code empty for a random code.
 5. In the web interface of the base, open the provisioning settings. Set the
    provisioning URL to the TalkOps provisioning address, for example
-   `https://pbx.example.com/provisioning`. Enter the provisioning user name
-   and password from the **Phones** page.
-6. Start the provisioning in the web interface of the base, or wait for the
-   next interval.
+   `https://pbx.example.com/provisioning/` (with the final slash). Do not put the user name and the
+   password in the URL. Enter the provisioning user name and password from
+   the **Phones** page under **System > Security > HTTP(S) authentication**.
+6. Start the provisioning under **System > Provisioning and configuration**.
+   If it fails, look at **Recent configuration requests** on the **Phones**
+   page. No entry: the base did not reach TalkOps or rejected the TLS
+   certificate. Status 401: the credentials are wrong. Status 404 for
+   `provisioning.xml` is normal.
 7. On each handset, start the registration and enter the access code that
    TalkOps shows.
 
 The base asks for `provisioning.xml` first. TalkOps has no such file. The
-base then fetches `<MAC>.xml`. DHCP option 66 can supply the same address.
+base then fetches `<MAC>.xml`. DHCP option 66 can supply the same address, also without
+credentials. The file contains the credentials for the next requests.
 
 ### Set up a mini-multicell
 

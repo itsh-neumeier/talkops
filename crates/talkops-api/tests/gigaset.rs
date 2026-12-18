@@ -41,6 +41,10 @@ async fn cells_manager_switch_handsets_and_provisioning_file(db: PgPool) {
         .await;
     assert_eq!(status, StatusCode::OK, "{phone}");
     let id = phone["id"].as_str().unwrap().to_owned();
+    // The address to enter at the base is the directory, not the file.
+    let (_, detail) = admin.get(&format!("/api/v1/phones/{id}")).await;
+    let address = detail["provisioning_base"].as_str().unwrap();
+    assert!(address.ends_with("/provisioning/"), "{address}");
     let (_, models) = admin.get("/api/v1/phone-models").await;
     let model = models
         .as_array()
@@ -112,6 +116,15 @@ async fn cells_manager_switch_handsets_and_provisioning_file(db: PgPool) {
     )
     .await;
     assert_eq!((status, same.as_str()), (StatusCode::OK, body.as_str()));
+    // A missing or an extra slash at the end of the configured URL.
+    for path in ["/7C2F80000001.xml", "/provisioning//7C2F80000001.xml"] {
+        let (status, same) = prov_get(&router, path, creds).await;
+        assert_eq!((status, same.as_str()), (StatusCode::OK, body.as_str()));
+        let (status, _) = prov_get(&router, path, ("provision", "wrong")).await;
+        assert_eq!(status, StatusCode::UNAUTHORIZED, "{path}");
+    }
+    let (status, _) = prov_get(&router, "/provisioning.xml", creds).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
     // The preview hides the access code and the SIP password.
     let (_, preview) = admin
         .post(
@@ -125,6 +138,28 @@ async fn cells_manager_switch_handsets_and_provisioning_file(db: PgPool) {
         !after.contains(&format!(r#"DECT_AC" value="{code}""#)),
         "{after}"
     );
+    assert!(
+        after.contains("Security.global.HTTPAuthPassword"),
+        "{after}"
+    );
+    assert!(!after.contains(creds.1), "{after}");
+    // The request list shows the first request of the base and a wrong login.
+    let (status, _) = prov_get(
+        &router,
+        "/provisioning/provisioning.xml",
+        ("provision", "wrong"),
+    )
+    .await;
+    assert_eq!(status, StatusCode::UNAUTHORIZED);
+    let (_, requests) = admin.get("/api/v1/provisioning/requests").await;
+    let seen: Vec<_> = requests
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|r| r["filename"] == "provisioning.xml")
+        .map(|r| r["status"].as_i64().unwrap())
+        .collect();
+    assert_eq!(seen, [401, 404, 404]);
 
     // Mini-multicell with three bases.
     let cells_path = format!("/api/v1/phones/{id}/dect/cells");

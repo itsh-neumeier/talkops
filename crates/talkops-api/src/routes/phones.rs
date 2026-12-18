@@ -580,11 +580,12 @@ pub async fn get_phone(
             .filter(|s| !s.is_empty())
             .map(str::to_owned)
             .unwrap_or(super::provisioning::configured_base(&state, auth.tenant, &headers).await?);
-        provisioning_base = Some(format!(
-            "{}/devices/{}/",
-            base.trim_end_matches('/'),
-            phone.mac
-        ));
+        // A Gigaset base gets the root directory: its file sends the same URL.
+        provisioning_base = Some(if profile.vendor == "gigaset" {
+            format!("{}/", base.trim_end_matches('/'))
+        } else {
+            format!("{}/devices/{}/", base.trim_end_matches('/'), phone.mac)
+        });
         provisioning_files = profile
             .artifacts
             .iter()

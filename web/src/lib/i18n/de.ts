@@ -274,7 +274,7 @@ const de: Record<keyof typeof en, string> = {
 	'dect.applyHint':
 		'Gigaset-Basen laden die Konfiguration beim nächsten Provisionierungsintervall oder nach einem manuellen Start in der Weboberfläche der Basis.',
 	'vendor.gigaset':
-		'Nicht auf Hardware getestet. Die Provisionierungs-URL des DECT-Managers auf die TalkOps-Provisionierungsadresse stellen und die Provisionierungs-Zugangsdaten eintragen. Die Basis lädt <MAC>.xml. Das Passwort der Weboberfläche und die Geräterollen bleiben manuell.',
+		'Nicht auf Hardware getestet. Die Provisionierungs-URL des DECT-Managers auf die TalkOps-Provisionierungsadresse ohne Zugangsdaten stellen. Benutzername und Passwort der Provisionierung an der Basis unter System > Sicherheit > HTTP(S)-Authentifizierung eintragen. Die Basis lädt <MAC>.xml. Das Passwort der Weboberfläche und die Geräterollen bleiben manuell.',
 	'vendor.cisco7800':
 		'Nur MPP-/3PCC-Firmware (Dokumentationsbasis 11.3(1)). Am Gerät ungetestet. Enterprise-/CUCM-Firmware benötigt das separate experimentelle Enterprise-Profil und die TFTP-Einrichtung. Trage die vollständige Konfigurationsdatei-URL unter Voice > Provisioning > Profile Rule mit den TalkOps-Provisionierungszugangsdaten ein. Die deutsche Anzeige benötigt ein zur Firmware passendes Wörterbuch. Nur Konten-Leitungszuordnungen sind konfiguriert; BLF und Kontakte sind nicht verfügbar.',
 	'vendor.coverage':
@@ -320,6 +320,8 @@ const de: Record<keyof typeof en, string> = {
 		'Gerätespezifische oder geheime Einstellung; wird beim Klonen ausgeschlossen.',
 	'vendor.notTested': 'Prüfung am Gerät steht aus',
 	'vendor.files': 'Konfigurationsdateien',
+	'vendor.gigasetFilesHint':
+		'Genau diese Adresse mit dem Schrägstrich am Ende an der Basis unter System > Provisionierung und Konfiguration eintragen, nicht die Adresse einer Datei. Die Basis sucht dort <MAC>.xml. Benutzername und Passwort der Provisionierung unter System > Sicherheit > HTTP(S)-Authentifizierung eintragen.',
 	'vendor.filesHint':
 		'Je nach Modellhandbuch die Verzeichnisadresse oder die Hauptdatei am Telefon eintragen. Benutzername und Passwort für die Provisionierung sind erforderlich. Weitere Dateien werden nach Bedarf des Modells abgerufen.',
 	'vendor.manualResync':

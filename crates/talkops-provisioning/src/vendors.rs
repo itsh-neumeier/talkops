@@ -618,12 +618,8 @@ pub fn context(setup: &PhoneSetup<'_>, common: &Common<'_>) -> Value {
         "cisco_enterprise_timezone":match common.timezone {"UTC"|"Etc/UTC"=>"Greenwich Standard Time","Europe/London"=>"GMT Standard/Daylight Time",_=>"W. Europe Standard/Daylight Time"},
     });
     if setup.model.vendor == "gigaset" {
-        ctx["gigaset"] = crate::gigaset::context(
-            setup,
-            common.dect,
-            common.provisioning.base_url.trim_end_matches('/'),
-            common.timezone,
-        );
+        ctx["gigaset"] =
+            crate::gigaset::context(setup, common.dect, common.provisioning, common.timezone);
     }
     ctx["user"] = ctx["account"].clone();
     ctx["web_contacts"] = json!({"contacts":common.contacts.iter().enumerate().map(|(index,entry)|json!({

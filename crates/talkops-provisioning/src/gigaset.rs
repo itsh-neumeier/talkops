@@ -1,7 +1,7 @@
 //! Gigaset PRO DECT systems (N670 IP PRO, ADR 0054): handsets registered by
 //! IPUI and the base stations of a mini-multicell. The DECT manager fetches
 //! one provisioning file (`<MAC>.xml`, format 1.1) for the whole system.
-use crate::model::{AccountCodecs, PhoneSetup};
+use crate::model::{AccountCodecs, PhoneSetup, Provisioning};
 use serde::Serialize;
 use serde_json::{Value, json};
 
@@ -102,7 +102,7 @@ pub fn validate(
 pub fn context(
     setup: &PhoneSetup<'_>,
     dect: Option<&DectSystem>,
-    provisioning_server: &str,
+    provisioning: &Provisioning,
     timezone: &str,
 ) -> Value {
     let empty = DectSystem::default();
@@ -149,7 +149,11 @@ pub fn context(
         "sip_port": setup.sip_port,
         "codecs": codecs,
         "timezone": timezone,
-        "provisioning_server": provisioning_server,
+        // The URL ends in a slash (it is a directory) and stays free of
+        // credentials: the base has separate fields.
+        "provisioning_server": format!("{}/", provisioning.base_url.trim_end_matches('/')),
+        "http_username": provisioning.username,
+        "http_password": provisioning.password,
         "firmware": setup.firmware_url.as_deref().and_then(firmware),
     })
 }

@@ -474,15 +474,21 @@ Basen haben die Rolle „Nur DECT-Basis“ und erhalten ihre Einstellungen vom D
    hat 10 Hex-Ziffern. Lass den Zugangscode leer, dann erzeugt TalkOps einen.
 5. Öffne in der Weboberfläche der Basis die Provisionierungseinstellungen.
    Setze die Provisionierungs-URL auf die TalkOps-Provisionierungsadresse, zum
-   Beispiel `https://pbx.example.com/provisioning`. Trage Benutzername und
-   Passwort von der Seite **Telefone** ein.
-6. Starte die Provisionierung in der Weboberfläche der Basis oder warte auf
-   das nächste Intervall.
+   Beispiel `https://pbx.example.com/provisioning/` (mit Schrägstrich am Ende). Schreibe Benutzername und
+   Passwort nicht in die URL. Trage beide von der Seite **Telefone** unter
+   **System > Sicherheit > HTTP(S)-Authentifizierung** ein.
+6. Starte die Provisionierung unter **System > Provisionierung und
+   Konfiguration**. Schlägt sie fehl, sieh auf der Seite **Telefone** unter
+   **Letzte Konfigurationsabrufe** nach. Kein Eintrag: Die Basis hat TalkOps
+   nicht erreicht oder das TLS-Zertifikat abgelehnt. Status 401: Die
+   Zugangsdaten sind falsch. Status 404 für `provisioning.xml` ist normal.
 7. Starte an jedem Mobilteil die Anmeldung und gib den Zugangscode aus
    TalkOps ein.
 
 Die Basis fragt zuerst nach `provisioning.xml`. TalkOps hat diese Datei nicht.
-Danach lädt die Basis `<MAC>.xml`. DHCP-Option 66 kann dieselbe Adresse liefern.
+Danach lädt die Basis `<MAC>.xml`. DHCP-Option 66 kann dieselbe Adresse liefern,
+ebenfalls ohne Zugangsdaten. Die Datei enthält die Zugangsdaten für die
+nächsten Abrufe.
 
 ### Mini-Multicell einrichten
 

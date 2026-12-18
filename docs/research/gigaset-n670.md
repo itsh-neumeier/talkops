@@ -22,6 +22,7 @@ These facts come from the text of the Gigaset PRO wiki pages:
 | `hs.<ipui>.RegStatus` values `ToReg`, `ToDeReg`, `NotReg`; access code 1-4 digits | Parameters |
 | `SipAccount.<ipui>.VoiceMailMailbox`, `VoiceMailActive` | Parameters |
 | `ConfirmedBaseStations.<mac>.name`, `bActivateCell`, `ucCluster` (1-10), `ucSyncLevel` (0-15), `bSyncLanMaster` (0/1) | Parameters |
+| `Security.global.HTTPAuthUsername`, `HTTPAuthPassword` (max. 74 characters): HTTP(S) authentication, web interface System - Security | Parameters (full text read 2026-12-17) |
 | `DmGlobal.0.NtpServer`, `DmGlobal.0.TimeZone`, `Provisioning.global.ProvisioningServer` | MAC.xml example |
 | Current firmware: 2.71.1 (October 2026) | [Firmware page](https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/Firmware%20N870%28E%29N670N610/) |
 
@@ -36,11 +37,20 @@ These facts come from the text of the Gigaset PRO wiki pages:
 - The firmware `<file version>` format. TalkOps reads the version from the
   file name.
 
+## Device reports
+
+- 2026-12-17, N670 with DHCP option 66: the base takes the URL from DHCP. A
+  URL with credentials (`https://user:password@host/...`) ended with
+  "Provisioning failed". No document describes credentials in the URL.
+- 2026-12-17, same N670: the user reports success with the directory URL
+  `https://<host>/provisioning/`. The instruction also told the user to set
+  HTTP(S) authentication under System - Security. Which change solved the
+  problem is not isolated. Handset registration and calls are not reported.
+
 ## Not used
 
 These parameter names appear only in a summary of the truncated parameter
 page. TalkOps does not send them: `WebUIAccounts.1.Password`,
-`Provisioning.global.Period`, `Security.global.HTTPAuthUsername`,
-`Security.global.HTTPAuthPassword`, `FwUpdateUrl`, `FwUpdateStart` and the
+`Provisioning.global.Period`, `FwUpdateUrl`, `FwUpdateStart` and the
 syslog parameters. No document gives a provisioning parameter for the
 device role.

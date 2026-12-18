@@ -11,6 +11,8 @@
 {%- endif %}
   <nvm>
     <param name="Provisioning.global.ProvisioningServer" value="{{ gigaset.provisioning_server }}"/>
+    <param name="Security.global.HTTPAuthUsername" value="{{ gigaset.http_username }}"/>
+    <param name="Security.global.HTTPAuthPassword" value="{{ gigaset.http_password }}"/>
     <param name="DmGlobal.0.NtpServer" value="{{ ntp_server_primary }}"/>
     <param name="DmGlobal.0.TimeZone" value="{{ gigaset.timezone }}"/>
     <param name="SipProvider.0.Name" value="TalkOps"/>

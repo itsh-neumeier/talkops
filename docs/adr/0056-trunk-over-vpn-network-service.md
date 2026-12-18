@@ -1,8 +1,8 @@
 # 0056 – Trunk over VPN: Sofia profile per VPN and a host network service
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-18
-- Amends: ADR 0016 (container without `NET_ADMIN`), if accepted
+- Amends: ADR 0016 (container without `NET_ADMIN`)
 
 ## Context
 
@@ -24,7 +24,7 @@ the SIP/media behavior with FreeSWITCH and WireGuard in a simulated network.
 3. The operator configures interfaces, routes and guards by hand. TalkOps
    only adds the Sofia profiles.
 
-## Proposed decision
+## Decision
 
 Use option 1. The prototype showed separate paths for concurrent trunks to
 the same provider address. Option 2 needs a second call leg and a second
@@ -64,7 +64,8 @@ incorrect guard.
 - The kernel of the Docker host must support WireGuard. Docker Desktop can
   run the prototype, but host networking needs a Linux host.
 
-## Open before acceptance
+## Approval and open work
 
-- Pilot with a UniFi gateway and a real customer account (work package 1).
-- Approval of a container with `NET_ADMIN` by the project owner.
+- The project owner approved the container with `NET_ADMIN` on 2026-12-18.
+- Open: pilot with a UniFi gateway and a real customer account (work
+  package 1). A DNS or NAT problem in the pilot can require option 2.

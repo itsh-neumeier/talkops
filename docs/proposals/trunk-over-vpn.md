@@ -7,7 +7,7 @@
   The findings are part of this version.
 
 - Prototype: work package 2 passed in a simulated network on 2026-12-18. See
-  the [results](../research/trunk-over-vpn-prototype.md) and the proposed
+  the [results](../research/trunk-over-vpn-prototype.md) and the accepted
   [ADR 0056](../adr/0056-trunk-over-vpn-network-service.md).
 
 ## Goal

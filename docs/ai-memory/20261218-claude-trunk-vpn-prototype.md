@@ -20,7 +20,8 @@ of the proposal without customer hardware.
 - `tools/trunk-vpn/`: repeatable test with FreeSWITCH, WireGuard and a
   simulated provider. 28 of 28 checks passed.
 - `docs/research/trunk-over-vpn-prototype.md`: results and limits.
-- `docs/adr/0056-trunk-over-vpn-network-service.md`: proposed, not accepted.
+- `docs/adr/0056-trunk-over-vpn-network-service.md`: accepted by the
+  project owner on 2026-12-18.
 - `docs/proposals/trunk-over-vpn.md`: findings added.
 
 ## Decisions
@@ -39,13 +40,12 @@ of the proposal without customer hardware.
 ## Dependencies and open work
 
 - Merge PR 122 first. No migration.
-- Project owner: accept or reject ADR 0056 (container with `NET_ADMIN`).
 - Work package 1: UniFi gateway model, Telekom product, reachable endpoint.
 - Examine the missing RTP timer of the existing profile `external`.
 
 ## Next action
 
-Decide on ADR 0056. Then start work package 4 or the pilot.
+Start work package 4 on a separate branch. The pilot needs the project owner.
 
 ## References
 

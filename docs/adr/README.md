@@ -59,7 +59,7 @@ nächste freie Nummer; überholte ADRs werden nicht gelöscht, sondern auf
 | [0052](0052-admin-provisioning-files.md) | Admin-edited provisioning files | Accepted |
 | [0053](0053-door-direct-media.md) | Direct media for door station calls and custom-image upgrades | Accepted |
 | [0054](0054-gigaset-dect-systems.md) | Gigaset DECT systems, cells and IPUI handsets | Accepted |
-| [0056](0056-trunk-over-vpn-network-service.md) | Trunk over VPN: Sofia profile per VPN and a host network service | Proposed |
+| [0056](0056-trunk-over-vpn-network-service.md) | Trunk over VPN: Sofia profile per VPN and a host network service | Accepted |
 
 Vorlage: [`template.md`](template.md)
 

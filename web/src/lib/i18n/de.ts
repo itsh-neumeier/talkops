@@ -248,8 +248,10 @@ const de: Record<keyof typeof en, string> = {
 	'dect.active': 'Aktiv',
 	'dect.addCell': 'Basisstation hinzufügen',
 	'dect.saveCells': 'Basisstationen speichern',
-	'dect.cellsSaved':
-		'Basisstationen gespeichert. Den DECT-Manager neu synchronisieren, um sie zu übernehmen.',
+	'dect.savedOffline':
+		'Gespeichert. Die Basis ist bei TalkOps nicht angemeldet. Starte die Provisionierung einmal an der Basis. Danach erreicht TalkOps sie selbst.',
+	'dect.savedSynced':
+		'Gespeichert. Die Basis lädt jetzt ihre Konfiguration. Neue Mobilteile lassen sich 15 Minuten lang anmelden.',
 	'dect.managerMoveHint':
 		'Der DECT-Manager wechselt. TalkOps gibt dem Telefon die MAC des neuen DECT-Managers. Die Rollen an den Geräten ebenfalls ändern: den neuen DECT-Manager auf „Integrator + DECT-Manager + Basis“ zurücksetzen und den alten auf „Nur DECT-Basis“ stellen.',
 	'dect.managerMoveConfirm':
@@ -267,14 +269,16 @@ const de: Record<keyof typeof en, string> = {
 	'dect.stateRegister': 'Die Anmeldung steht in der Konfiguration.',
 	'dect.stateDeregister': 'Die Abmeldung steht in der Konfiguration.',
 	'dect.stateMissing': 'Keine IPUI: Die Basis erhält für dieses Mobilteil kein Konto.',
-	'dect.handsetSaved':
-		'Mobilteil gespeichert. Den DECT-Manager neu synchronisieren, um es zu übernehmen.',
 	'dect.handsetRemoveConfirm':
 		'Mobilteildaten von {number} entfernen? Ein angemeldetes Mobilteil bleibt an der Basis. Zuerst „Abmelden“ wählen und synchronisieren, um es von der Basis zu entfernen.',
+	'dect.roleHint':
+		'Das Mobilteil ist angemeldet, aber die Basis zeigt kein SIP-Konto? Dann läuft sie in der Rolle „All in one + internal telephony“. TalkOps braucht die Rolle „All in one“. Rolle an der Basis unter „System > Neustart und Rücksetzen“ ändern. Die Basis löscht dabei alle Einstellungen und Anmeldungen.',
+	'dect.directoryHint':
+		'Telefonbuch: Die Mobilteile zeigen das Verzeichnis TalkOps auf der Telefonbuch-Taste und der INT-Taste. Es enthält die Nebenstellen, die globalen Kontakte und die Telefonbuch-Bereiche dieses Telefons. Änderungen sind sofort sichtbar.',
 	'dect.applyHint':
-		'Gigaset-Basen laden die Konfiguration beim nächsten Provisionierungsintervall oder nach einem manuellen Start in der Weboberfläche der Basis.',
+		'TalkOps stößt die Basis nach dem Speichern an. „Resync“ lädt die Konfiguration erneut. Ohne Verbindung lädt die Basis sie einmal am Tag oder nach einem Start in ihrer Weboberfläche.',
 	'vendor.gigaset':
-		'Nicht auf Hardware getestet. Die Provisionierungs-URL des DECT-Managers auf die TalkOps-Provisionierungsadresse stellen und die Provisionierungs-Zugangsdaten eintragen. Die Basis lädt <MAC>.xml. Das Passwort der Weboberfläche und die Geräterollen bleiben manuell.',
+		'Nicht auf Hardware getestet. Die Provisionierungs-URL des DECT-Managers auf die TalkOps-Provisionierungsadresse ohne Zugangsdaten stellen. Benutzername und Passwort der Provisionierung an der Basis unter System > Sicherheit > HTTP(S)-Authentifizierung eintragen. Die Basis lädt <MAC>.xml. Das Passwort der Weboberfläche und die Geräterollen bleiben manuell.',
 	'vendor.cisco7800':
 		'Nur MPP-/3PCC-Firmware (Dokumentationsbasis 11.3(1)). Am Gerät ungetestet. Enterprise-/CUCM-Firmware benötigt das separate experimentelle Enterprise-Profil und die TFTP-Einrichtung. Trage die vollständige Konfigurationsdatei-URL unter Voice > Provisioning > Profile Rule mit den TalkOps-Provisionierungszugangsdaten ein. Die deutsche Anzeige benötigt ein zur Firmware passendes Wörterbuch. Nur Konten-Leitungszuordnungen sind konfiguriert; BLF und Kontakte sind nicht verfügbar.',
 	'vendor.coverage':
@@ -320,6 +324,8 @@ const de: Record<keyof typeof en, string> = {
 		'Gerätespezifische oder geheime Einstellung; wird beim Klonen ausgeschlossen.',
 	'vendor.notTested': 'Prüfung am Gerät steht aus',
 	'vendor.files': 'Konfigurationsdateien',
+	'vendor.gigasetFilesHint':
+		'Genau diese Adresse mit dem Schrägstrich am Ende an der Basis unter System > Provisionierung und Konfiguration eintragen, nicht die Adresse einer Datei. Die Basis sucht dort <MAC>.xml. Benutzername und Passwort der Provisionierung unter System > Sicherheit > HTTP(S)-Authentifizierung eintragen.',
 	'vendor.filesHint':
 		'Je nach Modellhandbuch die Verzeichnisadresse oder die Hauptdatei am Telefon eintragen. Benutzername und Passwort für die Provisionierung sind erforderlich. Weitere Dateien werden nach Bedarf des Modells abgerufen.',
 	'vendor.manualResync':
@@ -1803,41 +1809,117 @@ const de: Record<keyof typeof en, string> = {
 	'stt.provider.groq': 'Groq',
 	'stt.provider.mistral': 'Mistral (Voxtral)',
 	'stt.provider.custom': 'Eigener Server (OpenAI-kompatibel, z. B. Speaches, LocalAI)',
-	'stt.engineConnection': 'Verbindung (Coral oder Cloud)',
+	'stt.engineConnection': 'Verbindung (Coral, CUDA oder Cloud)',
 	'stt.provider.coral': 'Coral (dieser Server)',
 	'stt.coralHint':
 		'Experimentell: Hardware- und Transkriptionsqualität sind noch nicht abgenommen. Standardmäßig deaktiviert. Der Dienst coral-stt läuft auf diesem Server (Compose-Profil coral). Nur Loopback-Adressen; Audio bleibt auf dem Server.',
 	'stt.coralBadge': 'Coral (experimentell)',
 	'stt.fallback': 'Lokales Fallback',
 	'stt.fallbackHint':
-		'Ist Coral nicht erreichbar, überlastet oder bricht ab, transkribiert dieses lokale Modell. Nach 30 s versucht TalkOps Coral erneut.',
+		'Ist {service} nicht erreichbar, überlastet oder bricht ab, transkribiert dieses lokale Modell. Nach 30 s versucht TalkOps {service} erneut.',
 	'stt.fallbackLive':
-		'Ist Coral nicht erreichbar, überlastet oder bricht der Stream ab, übernimmt lokales Whisper Base in 8-Sekunden-Stücken. Nach 30 s versucht TalkOps Coral erneut.',
-	'stt.coralRealtime': 'Live streamen (Coral Realtime)',
+		'Ist {service} nicht erreichbar, überlastet oder bricht der Stream ab, übernimmt lokales Whisper Base in 8-Sekunden-Stücken. Nach 30 s versucht TalkOps {service} erneut.',
+	'stt.coralRealtime': 'Live streamen ({service} Realtime)',
 	'stt.coralRealtimeHint':
-		'Text erscheint, während gesprochen wird. Ohne Streaming sendet TalkOps 8-Sekunden-Stücke an Coral.',
+		'Text erscheint, während gesprochen wird. Ohne Streaming sendet TalkOps 8-Sekunden-Stücke an {service}.',
 	'stt.hybrid': 'Hybrid übernehmen',
 	'stt.hybridHint':
-		'Coral liefert die Live-Vorschau und den ersten Durchgang; lokales Whisper ersetzt den Text im zweiten Durchgang.',
+		'{service} liefert die Live-Vorschau und den ersten Durchgang; lokales Whisper ersetzt den Text im zweiten Durchgang.',
 	'stt.hybridApplied': 'Hybrid-Einstellung übernommen. Mit „Engines speichern“ sichern.',
-	'stt.coralStatus': 'Coral-Status',
+	'stt.coralStatus': '{service}-Status',
 	'stt.coralStablePreview': 'Vollständige Wörter anzeigen (experimentell)',
 	'stt.coralStablePreviewHint':
 		'Angefangene Wörter zurückhalten. Etwa 4–5 Sekunden einplanen; das ist keine garantierte Obergrenze. Die Einstellung gilt für die nächste Vorschau-Sitzung.',
-	'stt.debugTitle': 'Coral-Transkriptionsdiagnose',
+	'stt.provider.cuda': 'NVIDIA-GPU (dieser Server)',
+	'stt.cudaHint':
+		'Der Dienst cuda-stt läuft auf diesem Server auf einer NVIDIA-GPU (Compose-Profil cuda). Nur Loopback-Adressen; das Audio bleibt auf dem Server. Installiere Modelle unten in der Modellbibliothek.',
+	'stt.cudaBadge': 'CUDA (GPU)',
+	'stt.gpuStatus': '{name}: {used} von {total} MiB VRAM belegt, GPU-Last {util} %, {temp} °C',
+	'stt.gpuNone': 'Keine GPU-Werte (NVML ist im Container nicht verfügbar).',
+	'stt.gpuModel': '{slot}: {name}, {state}, {vram} MiB VRAM',
+	'speechModels.uploadHintCuda':
+		'Lade ein sherpa-onnx-Modellarchiv hoch (.tar.bz2, .tar.gz oder .tar). Der Dienst behält nur die ONNX-Dateien und die Tokenliste und lädt das Modell zur Prüfung einmal auf der CPU.',
+	'speechModels.archive': 'Modellarchiv',
+	'speechModels.archiveRequired': 'Wähle ein Modellarchiv aus.',
+	'speechModels.family': 'Modellfamilie',
+	'speechModels.languages': 'Sprachen (ISO-Codes, z. B. de,en)',
+	'speechModels.precision': 'Genauigkeit',
+	'speechModels.precision.full': 'Volle Genauigkeit (empfohlen für die GPU)',
+	'speechModels.precision.int8': 'int8 (kleiner; einige Operatoren laufen auf der CPU)',
+	'speechModels.sha256': 'SHA-256 des Archivs',
+	'speechModels.url': 'HTTPS-URL des Archivs',
+	'speechModels.downloadTitle': 'Von einer URL installieren',
+	'speechModels.downloadHint':
+		'Der Dienst lädt das Archiv herunter, prüft SHA-256 und Modell und legt es in die Bibliothek. Große Modelle brauchen einige Minuten.',
+	'speechModels.download': 'Herunterladen und installieren',
+	'speechModels.presetsTitle': 'Vorgeschlagene Modelle',
+	'speechModels.presetsHint':
+		'TalkOps hostet diese Dateien nicht: Der Dienst lädt sie von der Quelle. Die Lizenz stammt aus der Modellkarte; bestätige sie vor der Installation. Miss Qualität und Latenz auf deiner GPU.',
+	'speechModels.usePreset': 'Übernehmen',
+	'speechModels.languagesCol': 'Sprachen',
+	'speechModels.vram': 'VRAM',
+	'speechModels.loadError': 'Nicht geladen: {error}',
+	'speechModels.title': '{service}-Modelle',
+	'speechModels.hint':
+		'TalkOps enthält keine Sprachmodelle, deren Lizenz die Weitergabe nicht erlaubt. Installiere Modelle, die du nutzen darfst, in die Bibliothek und wähle pro Platz ein Modell aus. Der Dienst prüft jedes Modell, bevor er es verwendet.',
+	'speechModels.slot': 'Platz',
+	'speechModels.slot.de': 'Deutsch',
+	'speechModels.slot.en': 'Englisch',
+	'speechModels.slot.langid': 'Spracherkennung',
+	'speechModels.none': 'Kein Modell',
+	'speechModels.model': 'Modell',
+	'speechModels.name': 'Name',
+	'speechModels.license': 'Lizenz',
+	'speechModels.licenseUnknown': 'Lizenz unbekannt',
+	'speechModels.source': 'Herkunft der Gewichte (URL oder Beschreibung)',
+	'speechModels.active': 'Aktiv',
+	'speechModels.pending': 'Neustart nötig',
+	'speechModels.empty': 'Leer',
+	'speechModels.inUse': 'Ausgewählt',
+	'speechModels.deleteInUse': 'Wähle zuerst ein anderes Modell für diesen Platz.',
+	'speechModels.libraryTitle': 'Modellbibliothek',
+	'speechModels.libraryEmpty': 'Die Bibliothek ist leer.',
+	'speechModels.usage': '{models} von {max} Modellen, {mib} von {maxMib} MiB',
+	'speechModels.full': 'Die Bibliothek ist voll. Lösche ein Modell, das kein Platz verwendet.',
+	'speechModels.restart': '{service}-Dienst neu starten',
+	'speechModels.restartHint':
+		'Änderungen gelten nach einem Neustart des {service}-Dienstes. Live-Vorschauen pausieren dabei einige Sekunden.',
+	'speechModels.mockHint':
+		'Der Dienst läuft mit dem Mock-Backend und lädt die ausgewählten Dateien nicht.',
+	'speechModels.uploadTitle': 'Modell hinzufügen',
+	'speechModels.uploadHint':
+		'Lade die Dateien von tools/coral/export_nemo.py und compile_model.py hoch: model.json und model_edgetpu.tflite, optional model.tflite für das CPU-Backend. Höchstens 64 MiB pro Datei.',
+	'speechModels.optional': 'optional',
+	'speechModels.selectNow': 'Modell nach dem Hochladen für seinen Platz auswählen',
+	'speechModels.confirmLicense':
+		'Ich bestätige, dass die Lizenz dieser Gewichte diese Nutzung erlaubt. TalkOps prüft Lizenzangaben nicht.',
+	'speechModels.install': 'Hochladen und prüfen',
+	'speechModels.filesRequired': 'Wähle model.json und model_edgetpu.tflite aus.',
+	'speechModels.added': 'Modell geprüft und zur Bibliothek hinzugefügt.',
+	'speechModels.addedSelected':
+		'Modell geprüft und ausgewählt. Starte den {service}-Dienst neu, um es zu nutzen.',
+	'speechModels.selected':
+		'Auswahl gespeichert. Starte den {service}-Dienst neu, um sie anzuwenden.',
+	'speechModels.deleted': 'Modell aus der Bibliothek gelöscht.',
+	'speechModels.restarted': '{service}-Dienst neu gestartet.',
+	'speechModels.confirmClear':
+		'Modell aus dem Platz {slot} entfernen? Es bleibt in der Bibliothek.',
+	'speechModels.confirmRestart':
+		'{service}-Dienst jetzt neu starten? Live-Vorschauen offener Gespräche pausieren einige Sekunden.',
+	'stt.debugTitle': 'Diagnose der lokalen Transkription (Coral, CUDA)',
 	'stt.debugHint':
-		'Technische Ereignisse für einen Testanruf aufzeichnen und danach einen JSON-Bericht herunterladen. Enthält Modelle, TPU-Zustand, Warteschlange, Verarbeitungszeiten und verfügbare Rückfallzustände. Audio und Zugangsdaten sind ausgeschlossen. Die Erfassung endet nach höchstens 30 Minuten; Ereignisse verfallen nach einer Stunde. Der Puffer hält höchstens 5.000 Ereignisse oder 2 MiB, daher zeitnah herunterladen.',
-	'stt.debugStart': 'Coral-Erfassung starten',
+		'Technische Ereignisse für einen Testanruf aufzeichnen und danach einen JSON-Bericht herunterladen. Enthält Modelle, TPU- oder GPU-Zustand, Warteschlange, Verarbeitungszeiten und verfügbare Rückfallzustände. Audio und Zugangsdaten sind ausgeschlossen. Die Erfassung endet nach höchstens 30 Minuten; Ereignisse verfallen nach einer Stunde. Der Puffer hält höchstens 5.000 Ereignisse oder 2 MiB, daher zeitnah herunterladen.',
+	'stt.debugStart': 'Erfassung starten',
 	'stt.debugRefresh': 'Status aktualisieren',
-	'stt.debugDownload': 'Coral-Bericht herunterladen',
+	'stt.debugDownload': 'Bericht herunterladen',
 	'stt.debugIncludeText': 'Erkannten Gesprächsinhalt einschließen',
 	'stt.debugTextHint':
 		'Optionale vertrauliche Inhalte. Erfordert die Berechtigung für alle Live-Transkripte. Vor dem Testanruf aktivieren. Audio kann mit den bestehenden Berechtigungen separat aus der Gesprächsaufzeichnung heruntergeladen werden.',
-	'stt.debugRunning': 'Coral-Erfassung aktiv bis',
-	'stt.debugStopped': 'Coral-Erfassung beendet; letzte Frist',
+	'stt.debugRunning': 'Erfassung aktiv bis',
+	'stt.debugStopped': 'Erfassung beendet; letzte Frist',
 	'stt.debugEvents': '{count} gespeicherte Ereignisse',
 	'stt.debugNoConnection':
-		'Zuerst eine Coral-Verbindung in den Transkriptionseinstellungen anlegen.',
+		'Zuerst eine Coral- oder CUDA-Verbindung in den Transkriptionseinstellungen anlegen.',
 	'stt.coralState.ok': 'bereit',
 	'stt.coralState.degraded': 'eingeschränkt',
 	'stt.coralState.unavailable': 'nicht verfügbar',

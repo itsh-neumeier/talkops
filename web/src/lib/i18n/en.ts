@@ -244,7 +244,10 @@ export default {
 	'dect.active': 'Active',
 	'dect.addCell': 'Add base station',
 	'dect.saveCells': 'Save base stations',
-	'dect.cellsSaved': 'Base stations saved. Resync the DECT manager to apply them.',
+	'dect.savedOffline':
+		'Saved. The base is not registered with TalkOps. Start the provisioning on the base once. After that, TalkOps reaches the base.',
+	'dect.savedSynced':
+		'Saved. The base now fetches its configuration. New handsets can register for 15 minutes.',
 	'dect.managerMoveHint':
 		'The DECT manager changes. TalkOps gives the phone the MAC of the new DECT manager. Change the device roles as well: reset the new DECT manager to "Integrator + DECT manager + base" and set the old one to "DECT base only".',
 	'dect.managerMoveConfirm':
@@ -262,13 +265,16 @@ export default {
 	'dect.stateRegister': 'Registration is in the configuration.',
 	'dect.stateDeregister': 'Deregistration is in the configuration.',
 	'dect.stateMissing': 'No IPUI: the base gets no account for this handset.',
-	'dect.handsetSaved': 'Handset saved. Resync the DECT manager to apply it.',
 	'dect.handsetRemoveConfirm':
 		'Remove the handset data of {number}? A registered handset stays on the base. Set "Deregister" and resync first to remove it from the base.',
+	'dect.roleHint':
+		'The handset is registered but the base shows no SIP account? Then the base has the role "All in one + internal telephony". TalkOps needs the role "All in one". Change the role on the base under "System > Reboot and reset". The base then deletes all settings and registrations.',
+	'dect.directoryHint':
+		'Phone book: the handsets show the directory TalkOps on the directory key and the INT key. It contains the extensions, the global contacts and the phone book sections of this phone. Changes are visible immediately.',
 	'dect.applyHint':
-		'Gigaset bases fetch the configuration at the next provisioning interval or after a manual start in the base web interface.',
+		'TalkOps notifies the base after you save. "Resync" loads the configuration again. Without a connection, the base fetches it once a day or after a start in its web interface.',
 	'vendor.gigaset':
-		'Untested on hardware. Set the provisioning URL of the DECT manager to the TalkOps provisioning address and enter the provisioning credentials. The base fetches <MAC>.xml. The web interface password and the device roles stay manual.',
+		'Untested on hardware. Set the provisioning URL of the DECT manager to the TalkOps provisioning address without credentials. Enter the provisioning user name and password in the base under System > Security > HTTP(S) authentication. The base fetches <MAC>.xml. The web interface password and the device roles stay manual.',
 	'vendor.cisco7800':
 		'MPP / 3PCC firmware only (11.3(1) documentation baseline). Untested on hardware. Enterprise / CUCM firmware requires the separate experimental Enterprise profile and TFTP setup. Enter the full configuration file URL in Voice > Provisioning > Profile Rule with the TalkOps provisioning credentials. German display needs a firmware-matched dictionary. Only account line assignments are configured; BLF and contacts are unavailable.',
 	'vendor.coverage':
@@ -311,6 +317,8 @@ export default {
 	'vendor.notCopied': 'Device-specific or secret setting; excluded when cloning.',
 	'vendor.notTested': 'Device verification pending',
 	'vendor.files': 'Configuration files',
+	'vendor.gigasetFilesHint':
+		'Enter exactly this address with the final slash at the base under System > Provisioning and configuration, not the address of a file. The base looks for <MAC>.xml there. Enter the provisioning user name and password under System > Security > HTTP(S) authentication.',
 	'vendor.filesHint':
 		'Use the directory address or the primary file as required by the model manual. The provisioning username and password are required. Other files are fetched as required by the model.',
 	'vendor.manualResync':
@@ -1783,40 +1791,114 @@ export default {
 	'stt.provider.groq': 'Groq',
 	'stt.provider.mistral': 'Mistral (Voxtral)',
 	'stt.provider.custom': 'Own server (OpenAI-compatible, e.g. Speaches, LocalAI)',
-	'stt.engineConnection': 'Connection (Coral or cloud)',
+	'stt.engineConnection': 'Connection (Coral, CUDA or cloud)',
 	'stt.provider.coral': 'Coral (this server)',
 	'stt.coralHint':
 		'Experimental: hardware and transcription quality approval are pending. Disabled by default. The coral-stt service runs on this server (Compose profile coral). Loopback addresses only; audio stays on the server.',
 	'stt.coralBadge': 'Coral (experimental)',
 	'stt.fallback': 'Local fallback',
 	'stt.fallbackHint':
-		'If Coral is not reachable, overloaded or fails, this local model transcribes. TalkOps tries Coral again after 30 s.',
+		'If {service} is not reachable, overloaded or fails, this local model transcribes. TalkOps tries {service} again after 30 s.',
 	'stt.fallbackLive':
-		'If Coral is not reachable, overloaded or the stream breaks, local Whisper Base takes over in 8-second parts. TalkOps tries Coral again after 30 s.',
-	'stt.coralRealtime': 'Stream live (Coral Realtime)',
+		'If {service} is not reachable, overloaded or the stream breaks, local Whisper Base takes over in 8-second parts. TalkOps tries {service} again after 30 s.',
+	'stt.coralRealtime': 'Stream live ({service} Realtime)',
 	'stt.coralRealtimeHint':
-		'Text appears while people speak. Without streaming, TalkOps sends 8-second parts to Coral.',
+		'Text appears while people speak. Without streaming, TalkOps sends 8-second parts to {service}.',
 	'stt.hybrid': 'Apply hybrid',
 	'stt.hybridHint':
-		'Coral gives the live preview and the first pass; local Whisper replaces the text in the second pass.',
+		'{service} gives the live preview and the first pass; local Whisper replaces the text in the second pass.',
 	'stt.hybridApplied': 'Hybrid setup applied. Click “Save engines” to keep it.',
-	'stt.coralStatus': 'Coral status',
+	'stt.coralStatus': '{service} status',
 	'stt.coralStablePreview': 'Publish complete words (experimental)',
 	'stt.coralStablePreviewHint':
 		'Hold unfinished words. Allow about 4–5 seconds; this is not a maximum delay guarantee. The setting applies to the next preview session.',
-	'stt.debugTitle': 'Coral transcription diagnostics',
+	'stt.provider.cuda': 'NVIDIA GPU (this server)',
+	'stt.cudaHint':
+		'The cuda-stt service runs on this server on an NVIDIA GPU (Compose profile cuda). Loopback addresses only; audio stays on the server. Install models in the model library below.',
+	'stt.cudaBadge': 'CUDA (GPU)',
+	'stt.gpuStatus': '{name}: {used} of {total} MiB VRAM in use, GPU use {util} %, {temp} °C',
+	'stt.gpuNone': 'No GPU values (NVML is not available in the container).',
+	'stt.gpuModel': '{slot}: {name}, {state}, {vram} MiB VRAM',
+	'speechModels.uploadHintCuda':
+		'Upload a sherpa-onnx model archive (.tar.bz2, .tar.gz or .tar). The service keeps only the ONNX files and the token list, and loads the model once on the CPU to check it.',
+	'speechModels.archive': 'Model archive',
+	'speechModels.archiveRequired': 'Select a model archive.',
+	'speechModels.family': 'Model family',
+	'speechModels.languages': 'Languages (ISO codes, e.g. de,en)',
+	'speechModels.precision': 'Precision',
+	'speechModels.precision.full': 'Full precision (recommended for the GPU)',
+	'speechModels.precision.int8': 'int8 (smaller; some operators run on the CPU)',
+	'speechModels.sha256': 'SHA-256 of the archive',
+	'speechModels.url': 'HTTPS URL of the archive',
+	'speechModels.downloadTitle': 'Install from a URL',
+	'speechModels.downloadHint':
+		'The service downloads the archive, checks the SHA-256 and the model, and adds it to the library. Large models need several minutes.',
+	'speechModels.download': 'Download and install',
+	'speechModels.presetsTitle': 'Suggested models',
+	'speechModels.presetsHint':
+		'TalkOps does not host these files: the service downloads them from the source. The license comes from the model card; confirm it before the install. Measure quality and latency on your GPU.',
+	'speechModels.usePreset': 'Use',
+	'speechModels.languagesCol': 'Languages',
+	'speechModels.vram': 'VRAM',
+	'speechModels.loadError': 'Not loaded: {error}',
+	'speechModels.title': '{service} models',
+	'speechModels.hint':
+		'TalkOps does not include speech models whose license does not permit redistribution. Install models that you are allowed to use into the library, then select one model for each slot. The service checks every model before it uses it.',
+	'speechModels.slot': 'Slot',
+	'speechModels.slot.de': 'German',
+	'speechModels.slot.en': 'English',
+	'speechModels.slot.langid': 'Language detection',
+	'speechModels.none': 'No model',
+	'speechModels.model': 'Model',
+	'speechModels.name': 'Name',
+	'speechModels.license': 'License',
+	'speechModels.licenseUnknown': 'License unknown',
+	'speechModels.source': 'Source of the weights (URL or description)',
+	'speechModels.active': 'Active',
+	'speechModels.pending': 'Restart required',
+	'speechModels.empty': 'Empty',
+	'speechModels.inUse': 'Selected',
+	'speechModels.deleteInUse': 'Select another model for this slot first.',
+	'speechModels.libraryTitle': 'Model library',
+	'speechModels.libraryEmpty': 'The library is empty.',
+	'speechModels.usage': '{models} of {max} models, {mib} of {maxMib} MiB',
+	'speechModels.full': 'The library is full. Delete a model that no slot uses.',
+	'speechModels.restart': 'Restart {service} service',
+	'speechModels.restartHint':
+		'Changes apply after a restart of the {service} service. Live previews pause for a few seconds.',
+	'speechModels.mockHint':
+		'The service runs with the mock backend: it does not load the selected files.',
+	'speechModels.uploadTitle': 'Add model',
+	'speechModels.uploadHint':
+		'Upload the files of tools/coral/export_nemo.py and compile_model.py: model.json and model_edgetpu.tflite, optionally model.tflite for the CPU backend. At most 64 MiB per file.',
+	'speechModels.optional': 'optional',
+	'speechModels.selectNow': 'Select this model for its slot after the upload',
+	'speechModels.confirmLicense':
+		'I confirm that the license of these weights permits this use. TalkOps does not check license statements.',
+	'speechModels.install': 'Upload and check',
+	'speechModels.filesRequired': 'Select model.json and model_edgetpu.tflite.',
+	'speechModels.added': 'Model checked and added to the library.',
+	'speechModels.addedSelected':
+		'Model checked and selected. Restart the {service} service to use it.',
+	'speechModels.selected': 'Selection saved. Restart the {service} service to apply it.',
+	'speechModels.deleted': 'Model deleted from the library.',
+	'speechModels.restarted': '{service} service restarted.',
+	'speechModels.confirmClear': 'Remove the model from the slot {slot}? It stays in the library.',
+	'speechModels.confirmRestart':
+		'Restart the {service} service now? Live previews of open calls pause for a few seconds.',
+	'stt.debugTitle': 'Local transcription diagnostics (Coral, CUDA)',
 	'stt.debugHint':
-		'Capture technical events for a test call, then download a JSON report. Includes models, TPU state, queue, processing times and available fallback states. Audio and credentials are excluded. Capture stops after at most 30 minutes; events expire after one hour. The buffer holds at most 5,000 events or 2 MiB, so download promptly.',
-	'stt.debugStart': 'Start Coral capture',
+		'Capture technical events for a test call, then download a JSON report. Includes models, TPU or GPU state, queue, processing times and available fallback states. Audio and credentials are excluded. Capture stops after at most 30 minutes; events expire after one hour. The buffer holds at most 5,000 events or 2 MiB, so download promptly.',
+	'stt.debugStart': 'Start capture',
 	'stt.debugRefresh': 'Refresh status',
-	'stt.debugDownload': 'Download Coral report',
+	'stt.debugDownload': 'Download report',
 	'stt.debugIncludeText': 'Include recognized conversation text',
 	'stt.debugTextHint':
 		'Optional sensitive content. Requires permission to view all live transcripts. Enable before the test call. Audio can be downloaded separately from the call recording with its existing permissions.',
-	'stt.debugRunning': 'Coral capture active until',
-	'stt.debugStopped': 'Coral capture stopped; last deadline',
+	'stt.debugRunning': 'Capture active until',
+	'stt.debugStopped': 'Capture stopped; last deadline',
 	'stt.debugEvents': '{count} retained events',
-	'stt.debugNoConnection': 'Add a Coral connection in transcription settings first.',
+	'stt.debugNoConnection': 'Add a Coral or CUDA connection in transcription settings first.',
 	'stt.coralState.ok': 'ready',
 	'stt.coralState.degraded': 'degraded',
 	'stt.coralState.unavailable': 'not available',

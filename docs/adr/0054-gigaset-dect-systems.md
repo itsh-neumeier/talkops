@@ -38,8 +38,45 @@ uses an account index only. TalkOps has no data for base stations.
   base list (`ConfirmedBaseStations.<MAC>.*`) when the system has more than
   one cell. Escape all values. Keep all fields managed: the parameter editor
   shows no Gigaset overrides. Admin files (ADR 0052) can replace the file.
-- Do not change device roles, web passwords or licenses. Gigaset documents
-  no provisioning parameter for the role. The UI gives the manual steps.
+- Do not change device roles, web passwords or licenses. A role change resets
+  the base to its factory settings. The UI gives the manual steps.
+
+## Addition of 2026-12-17: phone book
+
+The base reads the TalkOps phone book as corporate XML directory
+(`XMLDir.1.*`, Gigaset Phonebook Search protocol). The protocol document
+allows only HTTP Digest authentication. TalkOps has only Basic
+authentication for provisioning. Thus the directory URL
+`/provisioning/pb/<mac>/<key>` carries a key for each phone, as for the Cisco
+directory. The key comes from the provisioning password. An LDAP server was
+not selected: it is an additional service with its own access control.
+
+## Addition of 2026-12-18: internal telephony
+
+TalkOps supports only the standard role "All in one". In the role "All in one
++ internal telephony", a base has up to eight separate SIP accounts
+(`add_trunk`) and assigns handsets to them. This does not agree with one
+account per handset for 20 handsets. Gigaset documents the parameter
+`vdm.localpbx.mode` for this role (N610 and N670, firmware 2.62). TalkOps does
+not send it, because the first change resets the base to its factory settings.
+
+## Addition of 2026-12-18: complete file and remote resync
+
+- TalkOps sends SIP NOTIFY `check-sync;reboot=false` for a resync and
+  `check-sync;reboot=true` for a restart. The file sets
+  `SystemSettings.global.CheckSyncRebootEnabled`.
+- The base accepts a restart request only for a SIP account that it has. Thus the
+  file gives the base its own SIP account (`set_sip_acc`, user
+  `dect-<mac>`). TalkOps tries the handset accounts first, then this account.
+  It works before the first handset registers. Its password is derived from
+  the provisioning password and the MAC. Its dialplan context does not exist,
+  so it cannot call.
+- The file opens the DECT registration window (`update_dm`) for 15 minutes
+  from the last handset change. Each handset needs its IPUI and access code.
+- The file also sets the daily provisioning interval, web interface language,
+  tone scheme of the time zone, idle display and call transfer keys.
+- TalkOps does not set the web interface password. The documents do not give
+  its format, and a wrong value locks the administrator out.
 
 ## Consequences
 

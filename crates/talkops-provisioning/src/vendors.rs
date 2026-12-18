@@ -535,7 +535,8 @@ pub struct Common<'a> {
     pub language: &'a str,
     pub ntp_server: &'a str,
     pub contacts: &'a [crate::phonebook::Entry],
-    /// Cisco Enterprise `directoryURL`; empty omits the element.
+    /// Cisco Enterprise `directoryURL` or the XML directory of a Gigaset
+    /// base; empty omits it.
     pub directory_url: &'a str,
     /// Cisco Enterprise `userLocale`; `None` keeps the installed language.
     pub cisco_locale: Option<&'a CiscoLocale>,
@@ -621,8 +622,10 @@ pub fn context(setup: &PhoneSetup<'_>, common: &Common<'_>) -> Value {
         ctx["gigaset"] = crate::gigaset::context(
             setup,
             common.dect,
-            common.provisioning.base_url.trim_end_matches('/'),
+            common.provisioning,
+            common.directory_url,
             common.timezone,
+            common.language,
         );
     }
     ctx["user"] = ctx["account"].clone();
@@ -1010,6 +1013,7 @@ pub fn validate_for_model(
                     register: true,
                 })
                 .collect(),
+            ..Default::default()
         };
         let common = Common {
             provisioning: &provisioning,

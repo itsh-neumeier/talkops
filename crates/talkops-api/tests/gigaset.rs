@@ -41,6 +41,10 @@ async fn cells_manager_switch_handsets_and_provisioning_file(db: PgPool) {
         .await;
     assert_eq!(status, StatusCode::OK, "{phone}");
     let id = phone["id"].as_str().unwrap().to_owned();
+    // The address to enter at the base is the directory, not the file.
+    let (_, detail) = admin.get(&format!("/api/v1/phones/{id}")).await;
+    let address = detail["provisioning_base"].as_str().unwrap();
+    assert!(address.ends_with("/provisioning/"), "{address}");
     let (_, models) = admin.get("/api/v1/phone-models").await;
     let model = models
         .as_array()
@@ -112,6 +116,15 @@ async fn cells_manager_switch_handsets_and_provisioning_file(db: PgPool) {
     )
     .await;
     assert_eq!((status, same.as_str()), (StatusCode::OK, body.as_str()));
+    // A missing or an extra slash at the end of the configured URL.
+    for path in ["/7C2F80000001.xml", "/provisioning//7C2F80000001.xml"] {
+        let (status, same) = prov_get(&router, path, creds).await;
+        assert_eq!((status, same.as_str()), (StatusCode::OK, body.as_str()));
+        let (status, _) = prov_get(&router, path, ("provision", "wrong")).await;
+        assert_eq!(status, StatusCode::UNAUTHORIZED, "{path}");
+    }
+    let (status, _) = prov_get(&router, "/provisioning.xml", creds).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
     // The preview hides the access code and the SIP password.
     let (_, preview) = admin
         .post(
@@ -125,6 +138,67 @@ async fn cells_manager_switch_handsets_and_provisioning_file(db: PgPool) {
         !after.contains(&format!(r#"DECT_AC" value="{code}""#)),
         "{after}"
     );
+    assert!(
+        after.contains("Security.global.HTTPAuthPassword"),
+        "{after}"
+    );
+    assert!(!after.contains(creds.1), "{after}");
+    // The request list shows the first request of the base and a wrong login.
+    let (status, _) = prov_get(
+        &router,
+        "/provisioning/provisioning.xml",
+        ("provision", "wrong"),
+    )
+    .await;
+    assert_eq!(status, StatusCode::UNAUTHORIZED);
+    let (_, requests) = admin.get("/api/v1/provisioning/requests").await;
+    let seen: Vec<_> = requests
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|r| r["filename"] == "provisioning.xml")
+        .map(|r| r["status"].as_i64().unwrap())
+        .collect();
+    assert_eq!(seen, [401, 404, 404]);
+
+    // The base has its own SIP account: TalkOps can reach it for a resync
+    // before a handset registers. The account cannot call.
+    let sync_user = "dect-7c2f80000001";
+    assert!(body.contains(&format!(
+        r#"<param name="SystemSettings.global.AuthName" value="{sync_user}"/>"#
+    )));
+    let sync_password = body
+        .split(r#"SystemSettings.global.AuthPassword" value=""#)
+        .nth(1)
+        .and_then(|rest| rest.split('"').next())
+        .unwrap();
+    assert!(!after.contains(sync_password), "{after}");
+    assert!(body.contains(r#"<oper name="update_dm" value="local">"#));
+    let lookup = async |user: &str| {
+        let form = [
+            ("section", "directory"),
+            ("user", user),
+            ("domain", "talkops.local"),
+            ("action", "sip_auth"),
+        ];
+        fs_post(&router, "/fs/xml", &form).await.1
+    };
+    let found = lookup(sync_user).await;
+    assert!(found.contains(sync_password), "{found}");
+    assert!(
+        found.contains(r#"name="user_context" value="no-calls""#),
+        "{found}"
+    );
+    for unknown in ["dect-7c2f80000099", "dect-7C2F80000001", "dect-"] {
+        assert!(lookup(unknown).await.contains("not found"), "{unknown}");
+    }
+    assert_eq!(model["provisioning_capabilities"]["resync"], true);
+    // Without FreeSWITCH no registration is found, but the request is valid.
+    let (status, result) = admin
+        .post(&format!("/api/v1/phones/{id}/resync"), json!({}))
+        .await;
+    assert_eq!(status, StatusCode::OK, "{result}");
+    assert_eq!(result["notified"], 0);
 
     // Mini-multicell with three bases.
     let cells_path = format!("/api/v1/phones/{id}/dect/cells");
@@ -217,6 +291,92 @@ async fn cells_manager_switch_handsets_and_provisioning_file(db: PgPool) {
     let (status, system) = admin.put(&cells_path, json!({"cells":[]})).await;
     assert_eq!(status, StatusCode::OK);
     assert_eq!(system["cells"], json!([]));
+}
+
+#[sqlx::test(migrator = "talkops_core::db::MIGRATOR")]
+async fn directory_answers_searches_and_caller_lookups(db: PgPool) {
+    let router = router(db.clone());
+    let admin = setup_admin(&router).await;
+    let mut sections = Vec::new();
+    for name in ["Office", "Private"] {
+        let (status, section) = admin
+            .post("/api/v1/phonebook-sections", json!({"name":name}))
+            .await;
+        assert_eq!(status, StatusCode::OK, "{section}");
+        sections.push(section["id"].clone());
+    }
+    let (status, phone) = admin
+        .post(
+            "/api/v1/phones",
+            json!({"mac":"7c2f80000001","name":"DECT","model":"gigaset-n670",
+                "phonebook_sections":[sections[0]]}),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{phone}");
+    admin
+        .post(
+            "/api/v1/extensions",
+            json!({"number":"201","display_name":"Reception"}),
+        )
+        .await;
+    for contact in [
+        json!({"name":"Zoe Müller","phone_mobile":"+491711234567"}),
+        json!({"name":"Supplier","phone_work":"+4989555123","section_id":sections[0]}),
+        json!({"name":"Hidden","phone_work":"+4989555999","section_id":sections[1]}),
+    ] {
+        let (status, body) = admin.post("/api/v1/contacts", contact).await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+    }
+    let (_, info) = admin.get("/api/v1/provisioning").await;
+    let creds = (
+        info["username"].as_str().unwrap(),
+        info["password"].as_str().unwrap(),
+    );
+    let (_, file) = prov_get(&router, "/provisioning/7C2F80000001.xml", creds).await;
+    let path = file
+        .split(r#"XMLDir.1.ServerURL" value=""#)
+        .nth(1)
+        .and_then(|rest| rest.split('"').next())
+        .map(|url| url.replace("&#x2f;", "/"))
+        .and_then(|url| url.split_once("/provisioning/").map(|p| p.1.to_owned()))
+        .unwrap();
+    assert!(path.starts_with("pb/7c2f80000001/"), "{path}");
+    let ask = async |path: &str, query: &str| {
+        // The base sends no credentials: the key in the URL admits it.
+        let uri = format!("/provisioning/{path}?command=get%5flist&type=pb&{query}");
+        let res = raw(&router, Request::get(uri).body(Body::empty()).unwrap()).await;
+        (res.status(), body_string(res).await)
+    };
+    let all = "fn=%2a&hm=%2a&mb=%2a&in=%2a&bp=%2a&first=1&count=16";
+    let (status, body) = ask(&path, &format!("ln=%2a&{all}")).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert!(body.contains(r#"total="3""#), "{body}");
+    assert!(body.contains("<ln>Reception</ln><in>**201</in>"), "{body}");
+    assert!(body.contains("<ln>Supplier</ln>"), "{body}");
+    assert!(!body.contains("Hidden"), "{body}");
+    // ISO-8859-1 request and caller lookup.
+    let (_, body) = ask(&path, &format!("ln=M%FC%2a&{all}")).await;
+    assert!(body.contains(r#"total="1""#) && body.contains("Zoe Müller"));
+    let (_, body) = ask(
+        &path,
+        "ln=%2a&fn=%2a&hm=01711234567&first=1&count=1&reqsrc=auto",
+    )
+    .await;
+    assert!(body.contains("<ln>Zoe Müller</ln>"), "{body}");
+    // A wrong key and a key for another MAC give no data.
+    let (status, _) = ask("pb/7c2f80000001/0000000000000000", "ln=%2a").await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+    let other = path.replace("7c2f80000001", "7c2f80000002");
+    assert_eq!(ask(&other, "ln=%2a").await.0, StatusCode::NOT_FOUND);
+    // The preview does not show the key.
+    let key = path.rsplit('/').next().unwrap();
+    let (_, preview) = admin
+        .post(
+            &format!("/api/v1/phones/{}/preview", phone["id"].as_str().unwrap()),
+            json!({"mac":"7c2f80000001","name":"DECT","model":"gigaset-n670"}),
+        )
+        .await;
+    assert!(!preview.to_string().contains(key), "{preview}");
 }
 
 #[sqlx::test(migrator = "talkops_core::db::MIGRATOR")]

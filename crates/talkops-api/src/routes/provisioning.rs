@@ -435,6 +435,13 @@ async fn render_phone_config_inner(
         let entries = phone_entries(state, tenant, phone).await?;
         let directory = if talkops_provisioning::vendors::cisco_enterprise(&model.id) {
             cisco_directory_url(&prov.base_url, phone.id, &directory_token)
+        } else if model.vendor == "gigaset" {
+            format!(
+                "{}/pb/{}/{}",
+                prov.base_url.trim_end_matches('/'),
+                phone.mac,
+                gigaset_key(&directory_token)
+            )
         } else {
             String::new()
         };
@@ -444,7 +451,16 @@ async fn render_phone_config_inner(
             Vec::new()
         };
         let dect = if model.vendor == "gigaset" {
-            Some(dect_system(state, tenant, phone, redacted).await?)
+            let mut dect = dect_system(state, tenant, phone, redacted).await?;
+            dect.sync_account = Some(talkops_provisioning::gigaset::SyncAccount {
+                username: gigaset_sync_user(&phone.mac),
+                password: if redacted {
+                    "REDACTED".into()
+                } else {
+                    gigaset_sync_password(&prov.password, &phone.mac)
+                },
+            });
+            Some(dect)
         } else {
             None
         };
@@ -600,6 +616,23 @@ pub async fn configured_base(
     })
 }
 
+/// `/provisioning.xml` and `/<MAC>.xml`: a base that resolves the file name
+/// against `.../provisioning` without a final slash drops the last path
+/// segment. These requests get the same answer as below `/provisioning/`.
+pub async fn root_files(
+    State(state): State<AppState>,
+    req: Request,
+    next: axum::middleware::Next,
+) -> Response {
+    let file = req.uri().path().trim_start_matches('/').to_owned();
+    if req.method() == axum::http::Method::GET
+        && (file == "provisioning.xml" || gigaset_root_file(&file).is_some())
+    {
+        return serve(State(state), Path(file), Query(HashMap::new()), req).await;
+    }
+    next.run(req).await
+}
+
 /// Record only bounded configuration filenames; never headers, URL userinfo or queries.
 pub async fn serve(
     State(state): State<AppState>,
@@ -607,6 +640,8 @@ pub async fn serve(
     Query(query): Query<HashMap<String, String>>,
     req: Request,
 ) -> Response {
+    // `.../provisioning/` plus `/<file>` gives a double slash.
+    let path = path.trim_start_matches('/').to_owned();
     let scheme = if is_https(req.headers()) {
         "https"
     } else {
@@ -645,6 +680,8 @@ pub async fn serve(
         && (is_common_cfg(&path)
             || (mac.is_some() && (softkey || !path.contains('/')))
             || path == "y000000000000.boot"
+            // First request of a Gigaset base; its status shows wrong credentials.
+            || path == "provisioning.xml"
             || path.starts_with("devices/")
                 && mac.is_some()
                 && talkops_provisioning::vendors::valid_path(&path));
@@ -692,6 +729,18 @@ async fn serve_inner(
     // Cisco Enterprise phones send no credentials; a per-phone token admits them.
     if let Some(rest) = path.strip_prefix("cisco/directory/") {
         return cisco_directory(&state, rest, &query, headers, &limiter_key)
+            .await
+            .unwrap_or_else(|err| match err {
+                ApiError::NotFound => not_found(),
+                other => other.into_response(),
+            });
+    }
+
+    // The directory client of a Gigaset base knows only HTTP Digest
+    // authentication; its URL carries a key instead.
+    if let Some(rest) = path.strip_prefix("pb/") {
+        let raw = parts.uri.query().unwrap_or_default();
+        return gigaset_directory(&state, rest, raw, &limiter_key)
             .await
             .unwrap_or_else(|err| match err {
                 ApiError::NotFound => not_found(),
@@ -884,10 +933,14 @@ async fn dect_system(
         })
         .collect();
     let mut handsets = Vec::new();
+    let mut registration_start = None;
     for h in dect::handsets(&state.db, tenant, phone.id).await? {
         let Some(index) = h.account_index.and_then(|i| u16::try_from(i).ok()) else {
             continue;
         };
+        if h.registration == Registration::Register {
+            registration_start = registration_start.max(Some(h.updated_at.timestamp()));
+        }
         handsets.push(talkops_provisioning::gigaset::Handset {
             account_index: index,
             ipui: h.ipui,
@@ -902,7 +955,12 @@ async fn dect_system(
             register: h.registration == Registration::Register,
         });
     }
-    Ok(talkops_provisioning::gigaset::DectSystem { cells, handsets })
+    Ok(talkops_provisioning::gigaset::DectSystem {
+        cells,
+        handsets,
+        sync_account: None,
+        registration_start,
+    })
 }
 
 async fn boot_file(state: &AppState, path: &str, user_agent: &str) -> ApiResult<Response> {
@@ -1098,6 +1156,138 @@ async fn cisco_directory(
     Ok(text(
         "text/xml; charset=utf-8",
         phonebook::cisco_directory("TalkOps", &entries, &url, &encoded, page),
+    ))
+}
+
+/// SIP user of a Gigaset base itself. TalkOps sends `check-sync` to it, also
+/// before a handset has an account.
+pub(crate) fn gigaset_sync_user(mac: &str) -> String {
+    format!("dect-{mac}")
+}
+
+/// SIP password of [`gigaset_sync_user`]. It is derived from the provisioning
+/// password, so there is no additional secret to store.
+fn gigaset_sync_password(secret: &str, mac: &str) -> String {
+    use sha2::Digest;
+    let digest = sha2::Sha256::digest(format!("gigaset-sync:{mac}:{secret}"));
+    hex::encode(digest)[..32].to_owned()
+}
+
+/// Password of the SIP user `dect-<mac>` if the MAC is a Gigaset base.
+pub(crate) async fn gigaset_sync_auth(state: &AppState, user: &str) -> Option<String> {
+    let mac = user
+        .strip_prefix("dect-")
+        .filter(|mac| mac.len() == 12)
+        .and_then(normalize_mac)?;
+    let load = async {
+        let Some((tenant, phone)) = phones::find_by_mac(&state.db, &mac).await? else {
+            return Ok(None);
+        };
+        let gigaset = state
+            .phone_catalog
+            .get(&phone.model)
+            .is_some_and(|m| m.vendor == "gigaset");
+        if tenant != TenantId::DEFAULT || !gigaset || user != gigaset_sync_user(&phone.mac) {
+            return Ok(None);
+        }
+        let secrets =
+            phones::provisioning_secrets(&state.db, tenant, &state.secrets, false).await?;
+        talkops_core::error::CoreResult::Ok(Some(gigaset_sync_password(
+            &secrets.password,
+            &phone.mac,
+        )))
+    };
+    match load.await {
+        Ok(password) => password,
+        Err(err) => {
+            tracing::error!(error = %err, "cannot load the account of a DECT base");
+            None
+        }
+    }
+}
+
+/// Short form of the directory token: some bases limit the URL length.
+fn gigaset_key(token: &str) -> &str {
+    token.get(..16).unwrap_or(token)
+}
+
+/// `pb/<mac>/<key>`: the corporate XML directory of a Gigaset base with the
+/// extensions, the global contacts and the contacts of the phone's sections.
+async fn gigaset_directory(
+    state: &AppState,
+    rest: &str,
+    raw_query: &str,
+    limiter_key: &str,
+) -> ApiResult<Response> {
+    use talkops_provisioning::gigaset_directory::{Number, Row, parse_query, respond};
+    let (mac, key) = rest.split_once('/').ok_or(ApiError::NotFound)?;
+    let mac = normalize_mac(mac).ok_or(ApiError::NotFound)?;
+    let tenant = TenantId::DEFAULT;
+    let secrets = phones::provisioning_secrets(&state.db, tenant, &state.secrets, false).await?;
+    let phone = phones::find_by_mac(&state.db, &mac)
+        .await?
+        .filter(|(owner, phone)| {
+            let token = cisco_directory_token(&secrets.password, phone.id);
+            *owner == tenant && constant_time_eq(key.as_bytes(), gigaset_key(&token).as_bytes())
+        })
+        .map(|(_, phone)| phone);
+    let Some(phone) = phone else {
+        if !state.limiter.allow(limiter_key) {
+            return Err(ApiError::TooManyRequests);
+        }
+        return Err(ApiError::NotFound);
+    };
+    if state
+        .phone_catalog
+        .get(&phone.model)
+        .is_none_or(|m| m.vendor != "gigaset")
+    {
+        return Err(ApiError::NotFound);
+    }
+    let plan = settings::get(&state.db, tenant).await?.dial_plan();
+    let mut rows: Vec<Row> = extensions::list(&state.db, tenant)
+        .await?
+        .into_iter()
+        .filter(|e| e.enabled)
+        .map(|e| Row {
+            numbers: vec![Number {
+                key: "in",
+                dial: format!("**{}", e.number),
+            }],
+            name: if e.display_name.is_empty() {
+                e.number
+            } else {
+                e.display_name
+            },
+        })
+        .collect();
+    for c in phones::list_contacts(&state.db, tenant).await? {
+        if c.section_id
+            .is_some_and(|id| !phone.phonebook_sections.contains(&id))
+        {
+            continue;
+        }
+        rows.push(Row {
+            name: c.display_name(),
+            numbers: [
+                ("bp", &c.phone_work),
+                ("mb", &c.phone_mobile),
+                ("hm", &c.phone_other),
+            ]
+            .into_iter()
+            .filter(|(_, n)| !n.is_empty())
+            .map(|(key, n)| Number {
+                key,
+                dial: plan.for_display(n),
+            })
+            .collect(),
+        });
+    }
+    Ok(text(
+        "text/xml; charset=utf-8",
+        respond(&parse_query(raw_query), &rows, &|n| {
+            plan.normalize_incoming(n)
+        }),
     ))
 }
 

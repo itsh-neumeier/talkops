@@ -455,15 +455,52 @@ the role "DECT base only" and get their settings from the DM.
    10 hexadecimal digits. Leave the access code empty for a random code.
 5. In the web interface of the base, open the provisioning settings. Set the
    provisioning URL to the TalkOps provisioning address, for example
-   `https://pbx.example.com/provisioning`. Enter the provisioning user name
-   and password from the **Phones** page.
-6. Start the provisioning in the web interface of the base, or wait for the
-   next interval.
+   `https://pbx.example.com/provisioning/` (with the final slash). Do not put the user name and the
+   password in the URL. Enter the provisioning user name and password from
+   the **Phones** page under **System > Security > HTTP(S) authentication**.
+6. Start the provisioning under **System > Provisioning and configuration**.
+   If it fails, look at **Recent configuration requests** on the **Phones**
+   page. No entry: the base did not reach TalkOps or rejected the TLS
+   certificate. Status 401: the credentials are wrong. Status 404 for
+   `provisioning.xml` is normal.
 7. On each handset, start the registration and enter the access code that
-   TalkOps shows.
+   TalkOps shows. The base accepts new handsets for 15 minutes after you save
+   a handset in TalkOps.
+
+### Resync and restart
+
+After the first provisioning, the base registers its own SIP account
+`dect-<MAC>` with TalkOps. This account cannot make calls. When you save
+handsets or base stations, TalkOps tells the base to fetch its file. You can
+also select **Resync** or **Restart** on the phone page. The network must let
+SIP requests from TalkOps reach the base.
+
+If TalkOps reports that the base is not registered, start the provisioning on
+the base once. Without a resync, the base fetches the file once a day.
+
+The file also sets the web interface language, the tone scheme for the time
+zone, the display name on the handset and call transfer with the R key or by
+hanging up.
 
 The base asks for `provisioning.xml` first. TalkOps has no such file. The
-base then fetches `<MAC>.xml`. DHCP option 66 can supply the same address.
+base then fetches `<MAC>.xml`. DHCP option 66 can supply the same address, also without
+credentials. The file contains the credentials for the next requests.
+
+### The base shows no SIP account
+
+The handset is registered, but **SIP accounts** on the base is empty. The
+handset list shows an internal number, for example `11`. Then the base has the
+role "All in one + internal telephony". In this role, SIP accounts are
+separate from handsets. The base does not use the accounts that TalkOps sends
+for each handset. Change the role to "All in one":
+
+1. Read the warning: the base deletes all settings and handset registrations.
+2. On the base, open **Settings > System > Reboot and reset**.
+3. Select the role **All in one - Dynamic IP address** and start the reset.
+   Alternative: hold the device key for 10 seconds until all LEDs are off.
+   Press it briefly until both LEDs are blue. Then hold it for four seconds.
+4. Do steps 5 to 7 of "Set up a single base" again. Delete the old base entry
+   on the handset first if the handset does not find the base.
 
 ### Set up a mini-multicell
 
@@ -486,8 +523,26 @@ base then fetches `<MAC>.xml`. DHCP option 66 can supply the same address.
 3. Set the old DM to "DECT base only".
 4. Set the provisioning URL and credentials on the new DM.
 
-TalkOps cannot change the device role. Gigaset documents no provisioning
-parameter for it.
+TalkOps does not change the device role. A role change resets the base to
+its factory settings.
+
+### Phone book
+
+The file adds the corporate XML directory **TalkOps** to the base. The
+directory key and the INT key of each handset open it. The base also uses it
+to find the name for a caller number.
+
+- The directory contains the enabled extensions, the global contacts and the
+  contacts of the phone book sections of this phone.
+- The base asks TalkOps for each search. Contact changes need no new
+  provisioning.
+- The search finds the start of each word in a name. `Mei` finds `Max Meier`.
+- The directory URL contains a key for this base. Keep the URL private. If you
+  regenerate the provisioning credentials, the key changes. Then start the
+  provisioning on the base again.
+- The file replaces a corporate XML directory that you set on the base.
+
+A device test of the phone book is open.
 
 ### Remove a handset
 
@@ -500,9 +555,9 @@ parameter for it.
 - TalkOps sends UDP transport, RFC 2833 DTMF and MWI subscription. The codec
   list is G.722, G.711 A-law and G.711 µ-law when an account uses a codec
   profile.
-- TalkOps does not set the web interface password, the provisioning
-  interval, LDAP directories or the device role.
+- TalkOps does not set the web interface password, LDAP directories or the
+  device role.
 - The firmware section needs a version in the uploaded file name, for
   example `n670_2.71.1.bin`.
-- A device test must confirm the base-station MAC format and the handset
-  registration. Record results before you change the validation status.
+- A device test must confirm the base-station MAC format, the handset
+  registration, the SIP account of the base and the resync. Record results before you change the validation status.

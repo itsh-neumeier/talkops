@@ -3,7 +3,7 @@ resolver = "3"
 members = ["crates/*"]
 
 [workspace.package]
-version = "1.8.25"
+version = "1.8.26"
 edition = "2024"
 rust-version = "1.85"
 license = "AGPL-3.0-only"
@@ -13,6 +13,7 @@ authors = ["TalkOps contributors"]
 [workspace.dependencies]
 talkops-core = { path = "crates/talkops-core" }
 talkops-esl = { path = "crates/talkops-esl" }
+talkops-stt-service = { path = "crates/talkops-stt-service" }
 
 anyhow = "1"
 axum = { version = "0.8", features = ["macros"] }

@@ -22,6 +22,7 @@ These facts come from the text of the Gigaset PRO wiki pages:
 | `hs.<ipui>.RegStatus` values `ToReg`, `ToDeReg`, `NotReg`; access code 1-4 digits | Parameters |
 | `SipAccount.<ipui>.VoiceMailMailbox`, `VoiceMailActive` | Parameters |
 | `ConfirmedBaseStations.<mac>.name`, `bActivateCell`, `ucCluster` (1-10), `ucSyncLevel` (0-15), `bSyncLanMaster` (0/1) | Parameters |
+| `Security.global.HTTPAuthUsername`, `HTTPAuthPassword` (max. 74 characters): HTTP(S) authentication, web interface System - Security | Parameters (full text read 2026-12-17) |
 | `DmGlobal.0.NtpServer`, `DmGlobal.0.TimeZone`, `Provisioning.global.ProvisioningServer` | MAC.xml example |
 | Current firmware: 2.71.1 (October 2026) | [Firmware page](https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/Firmware%20N870%28E%29N670N610/) |
 
@@ -30,17 +31,73 @@ These facts come from the text of the Gigaset PRO wiki pages:
 - The MAC format of `<mac>` in `ConfirmedBaseStations`. TalkOps uses 12
   uppercase hexadecimal digits without separators.
 - The `productID` for N670. The examples use `e2` for all models.
-- The behavior of `add_hs` for a handset that is already registered.
 - The IPUI length. The examples have 10 hexadecimal digits.
 - The case of the MAC in the requested file name. TalkOps accepts both.
 - The firmware `<file version>` format. TalkOps reads the version from the
   file name.
 
+## Device reports
+
+- 2026-12-17, N670 with DHCP option 66: the base takes the URL from DHCP. A
+  URL with credentials (`https://user:password@host/...`) ended with
+  "Provisioning failed". No document describes credentials in the URL.
+- 2026-12-17, same N670: the user reports success with the directory URL
+  `https://<host>/provisioning/`. The instruction also told the user to set
+  HTTP(S) authentication under System - Security. Which change solved the
+  problem is not isolated. Handset registration and calls are not reported.
+
+- 2026-12-18, N670 with an S700H PRO: the base applied the provider profile
+  and registered the handset by IPUI and access code. It showed the internal
+  number 11 and an empty SIP account list. The web interface had the menus
+  **SIP accounts** and **Assignments**. This is the role "All in one +
+  internal telephony". A test after the change of the role is open.
+
+## Internal telephony
+
+| Fact | Source |
+| --- | --- |
+| "All in one" is the standard role: one SIP account per handset. "All in one + internal telephony - dynamic IP" has separate SIP accounts and assignments | N670 system manual (German, 2024-04-15), pages 9 and 87 |
+| The role change deletes the configuration. Web interface: System - Reboot and reset. Device key: pages 13 and 14 | Same manual |
+| `add_trunk` with `trunk_0000` to `trunk_0007`, `assign_handsets_to_trunk`, `assign_trunks_to_handset`, internal numbers 11 to 99 | Wiki page "FAQ - Auto provisioning: Internal telephony" |
+| `set_uci` with `vdm.localpbx.mode` 0 or 1 (N610, N670; firmware 2.62); the first change causes a factory reset | Wiki page "FAQ - Auto provisioning: Enable/disable internal telephony" |
+
+No document states that the base ignores `SipAccount.<IPUI>.*` in the internal
+telephony role. The device report shows this behavior.
+
+## Remote resync and system settings
+
+Source: child pages of "FAQ - Auto provisioning", read on 2026-12-18.
+
+| Fact | Page |
+| --- | --- |
+| `Event: check-sync;reboot=false` loads the file; `reboot=true` also restarts the base (firmware 2.52). The request goes to a SIP account of a handset or the provisioning account. Restart needs `SystemSettings.global.CheckSyncRebootEnabled` = 1 | Check-sync with reboot |
+| `<oper name="set_sip_acc">` with `SystemSettings.global.ProviderId`, `AuthName`, `AuthPassword`, `UserName` (firmware 2.36) | SIP account for provisioning |
+| `<oper name="update_dm" value="local">` with `RegStart` (UNIX time) and `RegDuration` (seconds), at the end of the file | Start DECT registration |
+| For a known handset, the base ignores the contents of `add_hs`. It applies parameters outside `<oper>` | Add handset examples |
+| `Provisioning.global.Period` (seconds), `WebUI.1.Language`, `Telephony.0.ToneScheme`, `Telephony.0.CT_ViaRKey`, `Telephony.0.CT_ByOnHook`, `DmGlobal.0.HSIdleDisplay` | Parameters |
+
+Verify on a device: the parent element of `set_sip_acc` and `update_dm`
+(TalkOps uses `<nvm>`, the pages do not show it), the registration of the
+account `dect-<mac>`, resync, restart and the registration window.
+
+## Phone book
+
+| Fact | Source |
+| --- | --- |
+| Corporate White Pages: `XMLDir.1.ProviderName`, `ServerURL`, `EntCount`, `WhitePagesDirName`, `StartWithListWP`; `Netdir.1.Activated` | Parameters |
+| Value 20 for `hs.<ipui>.IntKeyDir`, `DirectAccessDir` and `AutoLookupDir` selects the Corporate White Pages | Wiki page "FAQ - Directories number list" |
+| N670 sends `command=get_list&type=pb` with `ln`, `fn`, `hm`, `mb`, `in`, `bp`, `first`, `count`, `limit`, `reqsrc` | Wiki page "FAQ - XML Phonebooks" |
+| Response `<list response type total first last>` with `<entry>`; requests in ISO-8859-1; `first` or `last` page window; `limit` includes the HTTP header; error IDs | "Gigaset Phonebook Search Protocol Specification", version 1.4.02.PUB.2, 2012 |
+| The client supports only HTTP Digest authentication and adds `?` to the URL; the URL has at most 74 characters | Same specification, chapter 4, for devices of 2012 |
+
+Verify on a device: HTTPS URL in `ServerURL`, the URL length limit of the
+N670, dialing of an `in` number with the prefix `**`, umlauts, list mode and
+paging, caller lookup.
+
 ## Not used
 
 These parameter names appear only in a summary of the truncated parameter
 page. TalkOps does not send them: `WebUIAccounts.1.Password`,
-`Provisioning.global.Period`, `Security.global.HTTPAuthUsername`,
-`Security.global.HTTPAuthPassword`, `FwUpdateUrl`, `FwUpdateStart` and the
-syslog parameters. No document gives a provisioning parameter for the
-device role.
+`FwUpdateUrl`, `FwUpdateStart` and the
+syslog parameters. The section "Internal telephony" gives the parameter
+for the role that TalkOps does not send.

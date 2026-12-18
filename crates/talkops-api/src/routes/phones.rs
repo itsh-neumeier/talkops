@@ -134,6 +134,11 @@ impl From<&PhoneLayout> for PhoneLayoutInfo {
     }
 }
 
+/// Native profiles with a documented SIP NOTIFY for resync and reboot.
+fn remote_resync(profile: &talkops_provisioning::vendors::Profile) -> bool {
+    profile.vendor == "gigaset" || talkops_provisioning::vendors::cisco_enterprise(&profile.id)
+}
+
 impl From<&PhoneModel> for PhoneModelInfo {
     fn from(m: &PhoneModel) -> Self {
         Self {
@@ -142,7 +147,7 @@ impl From<&PhoneModel> for PhoneModelInfo {
                     json!({"native":true,"adaptation":p.adaptation,"device_validation":p.device_validation,
                     "account_capacity_source":p.account_capacity_source,"settings":p.settings,"primary":p.primary,
                     "files":p.artifacts.iter().map(|a|&a.name).collect::<Vec<_>>(),
-                    "resync":talkops_provisioning::vendors::cisco_enterprise(&p.id),"reboot":talkops_provisioning::vendors::cisco_enterprise(&p.id),
+                    "resync":remote_resync(p),"reboot":remote_resync(p),
                     "delivery":if talkops_provisioning::vendors::cisco_enterprise(&p.id){"tftp"}else{"http"},
                     "key_groups":p.key_groups,"dect_cells":p.dect_cells,"key_functions":talkops_provisioning::vendors::functions(&p.vendor),
                     "identity_kind":if p.family=="app"{"token"}else{"mac"}})
@@ -580,11 +585,12 @@ pub async fn get_phone(
             .filter(|s| !s.is_empty())
             .map(str::to_owned)
             .unwrap_or(super::provisioning::configured_base(&state, auth.tenant, &headers).await?);
-        provisioning_base = Some(format!(
-            "{}/devices/{}/",
-            base.trim_end_matches('/'),
-            phone.mac
-        ));
+        // A Gigaset base gets the root directory: its file sends the same URL.
+        provisioning_base = Some(if profile.vendor == "gigaset" {
+            format!("{}/", base.trim_end_matches('/'))
+        } else {
+            format!("{}/devices/{}/", base.trim_end_matches('/'), phone.mac)
+        });
         provisioning_files = profile
             .artifacts
             .iter()
@@ -758,7 +764,8 @@ pub struct ResyncRequest {
 }
 
 /// Asks the phone to fetch its configuration again (SIP NOTIFY check-sync;
-/// Cisco Enterprise SIP: service-control restart), optionally restarting it.
+/// Cisco Enterprise SIP: service-control restart; Gigaset: an account of the
+/// base), optionally restarting it.
 /// Admin.
 #[utoipa::path(post, path = "/api/v1/phones/{id}/resync", tag = "phones", params(("id" = Uuid, Path)), request_body = Option<ResyncRequest>, responses((status = 200, body = ResyncResult)))]
 pub async fn resync_phone(
@@ -771,7 +778,8 @@ pub async fn resync_phone(
     auth.require_perm(Permission::PhonesManage)?;
     let phone = phones::get(&state.db, auth.tenant, id).await?;
     let cisco = talkops_provisioning::vendors::cisco_enterprise(&phone.model);
-    if !cisco && talkops_provisioning::vendors::profile(&phone.model).is_some() {
+    let profile = talkops_provisioning::vendors::profile(&phone.model);
+    if profile.is_some_and(|p| !remote_resync(p)) {
         return Err(ApiError::BadRequest("this profile has no remote resync adapter; use its configuration download or device menu".into()));
     }
     if cisco {
@@ -781,7 +789,12 @@ pub async fn resync_phone(
     }
     let mut notified = 0;
     // One NOTIFY per phone is enough; try the accounts until one is reachable.
-    for user in phones::device_usernames(&state.db, phone.id).await? {
+    let mut users = phones::device_usernames(&state.db, phone.id).await?;
+    if profile.is_some_and(|p| p.vendor == "gigaset") {
+        // The account of the base works before the first handset registers.
+        users.push(super::provisioning::gigaset_sync_user(&phone.mac));
+    }
+    for user in users {
         let sent = if cisco {
             state.telephony.cisco_service_control(&user, reboot).await
         } else {

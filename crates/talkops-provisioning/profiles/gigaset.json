@@ -3,7 +3,7 @@
     "id": "gigaset-n670",
     "vendor": "gigaset",
     "source_model": "n670-ip-pro",
-    "revision": "talkops-gigaset-v1",
+    "revision": "talkops-gigaset-v2",
     "adaptation": "adapted",
     "device_validation": "not_tested",
     "reason": null,

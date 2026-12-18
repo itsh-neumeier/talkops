@@ -6,6 +6,10 @@
 - Review: The first draft was checked against the code at this base commit.
   The findings are part of this version.
 
+- Prototype: work package 2 passed in a simulated network on 2026-12-18. See
+  the [results](../research/trunk-over-vpn-prototype.md) and the proposed
+  [ADR 0056](../adr/0056-trunk-over-vpn-network-service.md).
+
 ## Goal
 
 Connect a customer SIP account to talk.neumeier.cloud through the customer
@@ -105,6 +109,9 @@ global, so `sofia/gateway/<name>/…` selects the correct profile.
    profile first. Then it sends `rescan` to the new profile. Gateway names
    are global, so the old gateway must not stay active.
 
+FreeSWITCH refuses `stop` and `restart` in the first 10 seconds after a
+profile start. TalkOps must read the command result and try again.
+
 Do not depend on the limited bind retries of Sofia at FreeSWITCH start.
 TalkOps owns the start of VPN profiles. It starts them again after a
 FreeSWITCH restart and after VPN recovery. `reload_gateways`, the gateway
@@ -144,6 +151,9 @@ route through a tunnel would move the bind address of `internal` and
 An `ip rule from <address> lookup <table>` continues to the next rules when
 the table has no matching route. Without a guard, traffic then uses the main
 default route.
+
+The prototype needed both guards. The route did not help after the table or
+the policy rule was removed.
 
 1. Add `unreachable default` with a high metric to each VPN table. The
    WireGuard default route has a lower metric.
@@ -188,9 +198,15 @@ Each VPN profile needs correct SIP Contact/Via and SDP media addresses.
 Do not copy the TalkOps main public address into a VPN profile. If a VPN
 profile uses `ext-sip-ip` or `ext-rtp-ip` with `stun:`, FreeSWITCH resolves
 the value only when the profile starts. After a customer WAN address change,
-the value is old. Then TalkOps must restart only that VPN profile. Confirm
-in the pilot that the STUN query uses the tunnel. Confirm NAT mappings,
+the value is old. Then TalkOps must restart only that VPN profile. The
+prototype showed that this STUN query does not use the tunnel: FreeSWITCH
+does not bind it to `sip-ip`. Do not use `stun:` for a VPN profile. Find the
+customer address with a separate query from the VPN address, then write it as
+a literal value. Confirm NAT mappings,
 inbound SIP reachability, and RTP/RTCP return routing with packet captures.
+Set `rtp-timer-name` to `soft` in each VPN profile. Without this value,
+FreeSWITCH waits for the first RTP packet before it sends an announcement.
+Behind NAT, the provider cannot deliver that packet first.
 Do not assume that address discovery alone fixes port mappings. Test after
 an idle period and after the customer WAN address changes.
 

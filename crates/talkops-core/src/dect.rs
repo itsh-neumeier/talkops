@@ -7,6 +7,7 @@
 //! the registration data (IPUI, access code) of a device that is placed on
 //! the system.
 
+use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use sqlx::{FromRow, PgExecutor, PgPool};
 use uuid::Uuid;
@@ -274,6 +275,8 @@ pub struct HandsetRow {
     pub ipui: String,
     pub access_code_enc: String,
     pub registration: Registration,
+    /// Last change by the administrator; starts the registration window.
+    pub updated_at: DateTime<Utc>,
 }
 
 /// Handset data the administrator enters for a device.
@@ -333,7 +336,8 @@ pub async fn handsets<'e>(
     phone: Uuid,
 ) -> CoreResult<Vec<HandsetRow>> {
     Ok(sqlx::query_as(
-        "SELECT h.device_id, d.account_index, h.ipui, h.access_code_enc, h.registration
+        "SELECT h.device_id, d.account_index, h.ipui, h.access_code_enc, h.registration,
+                h.updated_at
          FROM dect_handsets h JOIN devices d ON d.id = h.device_id AND d.tenant_id = h.tenant_id
          WHERE h.tenant_id = $1 AND d.phone_id = $2
          ORDER BY d.account_index NULLS LAST, h.ipui",
@@ -396,7 +400,8 @@ pub async fn set_handset(
     .execute(&mut *tx)
     .await?;
     let row = sqlx::query_as(
-        "SELECT h.device_id, d.account_index, h.ipui, h.access_code_enc, h.registration
+        "SELECT h.device_id, d.account_index, h.ipui, h.access_code_enc, h.registration,
+                h.updated_at
          FROM dect_handsets h JOIN devices d ON d.id = h.device_id
          WHERE h.tenant_id = $1 AND h.device_id = $2",
     )

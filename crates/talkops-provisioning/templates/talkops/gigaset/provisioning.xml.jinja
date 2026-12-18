@@ -11,10 +11,19 @@
 {%- endif %}
   <nvm>
     <param name="Provisioning.global.ProvisioningServer" value="{{ gigaset.provisioning_server }}"/>
+    <param name="Provisioning.global.Period" value="{{ gigaset.period }}"/>
+    <param name="SystemSettings.global.CheckSyncRebootEnabled" value="1"/>
     <param name="Security.global.HTTPAuthUsername" value="{{ gigaset.http_username }}"/>
     <param name="Security.global.HTTPAuthPassword" value="{{ gigaset.http_password }}"/>
     <param name="DmGlobal.0.NtpServer" value="{{ ntp_server_primary }}"/>
     <param name="DmGlobal.0.TimeZone" value="{{ gigaset.timezone }}"/>
+    <param name="DmGlobal.0.HSIdleDisplay" value="1"/>
+    <param name="WebUI.1.Language" value="{{ gigaset.web_language }}"/>
+{%- if gigaset.tone_scheme %}
+    <param name="Telephony.0.ToneScheme" value="{{ gigaset.tone_scheme }}"/>
+{%- endif %}
+    <param name="Telephony.0.CT_ViaRKey" value="1"/>
+    <param name="Telephony.0.CT_ByOnHook" value="1"/>
     <param name="SipProvider.0.Name" value="TalkOps"/>
     <param name="SipProvider.0.Domain" value="{{ gigaset.sip_host }}"/>
     <param name="SipProvider.0.ProxyServerAddress" value="{{ gigaset.sip_host }}"/>
@@ -29,6 +38,14 @@
     <param name="SipProvider.0.DTMFTransmission" value="2"/>
 {%- if gigaset.codecs %}
     <param name="SipProvider.0.ActiveCodecs" value="{{ gigaset.codecs }}"/>
+{%- endif %}
+{%- if gigaset.sync_account %}
+    <oper name="set_sip_acc">
+      <param name="SystemSettings.global.ProviderId" value="0"/>
+      <param name="SystemSettings.global.AuthName" value="{{ gigaset.sync_account.username }}"/>
+      <param name="SystemSettings.global.AuthPassword" value="{{ gigaset.sync_account.password }}"/>
+      <param name="SystemSettings.global.UserName" value="{{ gigaset.sync_account.username }}"/>
+    </oper>
 {%- endif %}
 {%- if gigaset.directory_url %}
     <param name="XMLDir.1.ProviderName" value="TalkOps"/>
@@ -67,5 +84,12 @@
     <param name="ConfirmedBaseStations.{{ c.mac }}.ucSyncLevel" value="{{ c.sync_level }}"/>
     <param name="ConfirmedBaseStations.{{ c.mac }}.bSyncLanMaster" value="{{ c.sync_lan_master }}"/>
 {%- endfor %}
+{%- if gigaset.registration %}
+{#- Opens the DECT registration window. Gigaset requires the last position. #}
+    <oper name="update_dm" value="local">
+      <param name="RegStart" value="{{ gigaset.registration.start }}"/>
+      <param name="RegDuration" value="{{ gigaset.registration.duration }}"/>
+    </oper>
+{%- endif %}
   </nvm>
 </provisioning>

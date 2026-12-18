@@ -248,8 +248,10 @@ const de: Record<keyof typeof en, string> = {
 	'dect.active': 'Aktiv',
 	'dect.addCell': 'Basisstation hinzufügen',
 	'dect.saveCells': 'Basisstationen speichern',
-	'dect.cellsSaved':
-		'Basisstationen gespeichert. Den DECT-Manager neu synchronisieren, um sie zu übernehmen.',
+	'dect.savedOffline':
+		'Gespeichert. Die Basis ist bei TalkOps nicht angemeldet. Starte die Provisionierung einmal an der Basis. Danach erreicht TalkOps sie selbst.',
+	'dect.savedSynced':
+		'Gespeichert. Die Basis lädt jetzt ihre Konfiguration. Neue Mobilteile lassen sich 15 Minuten lang anmelden.',
 	'dect.managerMoveHint':
 		'Der DECT-Manager wechselt. TalkOps gibt dem Telefon die MAC des neuen DECT-Managers. Die Rollen an den Geräten ebenfalls ändern: den neuen DECT-Manager auf „Integrator + DECT-Manager + Basis“ zurücksetzen und den alten auf „Nur DECT-Basis“ stellen.',
 	'dect.managerMoveConfirm':
@@ -267,14 +269,14 @@ const de: Record<keyof typeof en, string> = {
 	'dect.stateRegister': 'Die Anmeldung steht in der Konfiguration.',
 	'dect.stateDeregister': 'Die Abmeldung steht in der Konfiguration.',
 	'dect.stateMissing': 'Keine IPUI: Die Basis erhält für dieses Mobilteil kein Konto.',
-	'dect.handsetSaved':
-		'Mobilteil gespeichert. Den DECT-Manager neu synchronisieren, um es zu übernehmen.',
 	'dect.handsetRemoveConfirm':
 		'Mobilteildaten von {number} entfernen? Ein angemeldetes Mobilteil bleibt an der Basis. Zuerst „Abmelden“ wählen und synchronisieren, um es von der Basis zu entfernen.',
+	'dect.roleHint':
+		'Das Mobilteil ist angemeldet, aber die Basis zeigt kein SIP-Konto? Dann läuft sie in der Rolle „All in one + internal telephony“. TalkOps braucht die Rolle „All in one“. Rolle an der Basis unter „System > Neustart und Rücksetzen“ ändern. Die Basis löscht dabei alle Einstellungen und Anmeldungen.',
 	'dect.directoryHint':
 		'Telefonbuch: Die Mobilteile zeigen das Verzeichnis TalkOps auf der Telefonbuch-Taste und der INT-Taste. Es enthält die Nebenstellen, die globalen Kontakte und die Telefonbuch-Bereiche dieses Telefons. Änderungen sind sofort sichtbar.',
 	'dect.applyHint':
-		'Gigaset-Basen laden die Konfiguration beim nächsten Provisionierungsintervall oder nach einem manuellen Start in der Weboberfläche der Basis.',
+		'TalkOps stößt die Basis nach dem Speichern an. „Resync“ lädt die Konfiguration erneut. Ohne Verbindung lädt die Basis sie einmal am Tag oder nach einem Start in ihrer Weboberfläche.',
 	'vendor.gigaset':
 		'Nicht auf Hardware getestet. Die Provisionierungs-URL des DECT-Managers auf die TalkOps-Provisionierungsadresse ohne Zugangsdaten stellen. Benutzername und Passwort der Provisionierung an der Basis unter System > Sicherheit > HTTP(S)-Authentifizierung eintragen. Die Basis lädt <MAC>.xml. Das Passwort der Weboberfläche und die Geräterollen bleiben manuell.',
 	'vendor.cisco7800':

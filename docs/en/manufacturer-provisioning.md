@@ -464,11 +464,43 @@ the role "DECT base only" and get their settings from the DM.
    certificate. Status 401: the credentials are wrong. Status 404 for
    `provisioning.xml` is normal.
 7. On each handset, start the registration and enter the access code that
-   TalkOps shows.
+   TalkOps shows. The base accepts new handsets for 15 minutes after you save
+   a handset in TalkOps.
+
+### Resync and restart
+
+After the first provisioning, the base registers its own SIP account
+`dect-<MAC>` with TalkOps. This account cannot make calls. When you save
+handsets or base stations, TalkOps tells the base to fetch its file. You can
+also select **Resync** or **Restart** on the phone page. The network must let
+SIP requests from TalkOps reach the base.
+
+If TalkOps reports that the base is not registered, start the provisioning on
+the base once. Without a resync, the base fetches the file once a day.
+
+The file also sets the web interface language, the tone scheme for the time
+zone, the display name on the handset and call transfer with the R key or by
+hanging up.
 
 The base asks for `provisioning.xml` first. TalkOps has no such file. The
 base then fetches `<MAC>.xml`. DHCP option 66 can supply the same address, also without
 credentials. The file contains the credentials for the next requests.
+
+### The base shows no SIP account
+
+The handset is registered, but **SIP accounts** on the base is empty. The
+handset list shows an internal number, for example `11`. Then the base has the
+role "All in one + internal telephony". In this role, SIP accounts are
+separate from handsets. The base does not use the accounts that TalkOps sends
+for each handset. Change the role to "All in one":
+
+1. Read the warning: the base deletes all settings and handset registrations.
+2. On the base, open **Settings > System > Reboot and reset**.
+3. Select the role **All in one - Dynamic IP address** and start the reset.
+   Alternative: hold the device key for 10 seconds until all LEDs are off.
+   Press it briefly until both LEDs are blue. Then hold it for four seconds.
+4. Do steps 5 to 7 of "Set up a single base" again. Delete the old base entry
+   on the handset first if the handset does not find the base.
 
 ### Set up a mini-multicell
 
@@ -491,8 +523,8 @@ credentials. The file contains the credentials for the next requests.
 3. Set the old DM to "DECT base only".
 4. Set the provisioning URL and credentials on the new DM.
 
-TalkOps cannot change the device role. Gigaset documents no provisioning
-parameter for it.
+TalkOps does not change the device role. A role change resets the base to
+its factory settings.
 
 ### Phone book
 
@@ -523,9 +555,9 @@ A device test of the phone book is open.
 - TalkOps sends UDP transport, RFC 2833 DTMF and MWI subscription. The codec
   list is G.722, G.711 A-law and G.711 µ-law when an account uses a codec
   profile.
-- TalkOps does not set the web interface password, the provisioning
-  interval, LDAP directories or the device role.
+- TalkOps does not set the web interface password, LDAP directories or the
+  device role.
 - The firmware section needs a version in the uploaded file name, for
   example `n670_2.71.1.bin`.
-- A device test must confirm the base-station MAC format and the handset
-  registration. Record results before you change the validation status.
+- A device test must confirm the base-station MAC format, the handset
+  registration, the SIP account of the base and the resync. Record results before you change the validation status.

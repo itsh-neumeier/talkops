@@ -483,12 +483,46 @@ Basen haben die Rolle „Nur DECT-Basis“ und erhalten ihre Einstellungen vom D
    nicht erreicht oder das TLS-Zertifikat abgelehnt. Status 401: Die
    Zugangsdaten sind falsch. Status 404 für `provisioning.xml` ist normal.
 7. Starte an jedem Mobilteil die Anmeldung und gib den Zugangscode aus
-   TalkOps ein.
+   TalkOps ein. Nach dem Speichern eines Mobilteils in TalkOps nimmt die Basis
+   15 Minuten lang neue Mobilteile an.
+
+### Resync und Neustart
+
+Nach der ersten Provisionierung meldet sich die Basis mit einem eigenen
+SIP-Konto `dect-<MAC>` bei TalkOps an. Dieses Konto kann nicht telefonieren.
+Speicherst du Mobilteile oder Basisstationen, fordert TalkOps die Basis auf,
+ihre Datei zu laden. Auf der Telefonseite gibt es außerdem **Resync** und
+**Neustarten**. Das Netzwerk muss SIP-Anfragen von TalkOps zur Basis zulassen.
+
+Meldet TalkOps, dass die Basis nicht angemeldet ist, starte die
+Provisionierung einmal an der Basis. Ohne Resync lädt die Basis die Datei
+einmal am Tag.
+
+Die Datei setzt auch die Sprache der Weboberfläche, das Tonschema zur
+Zeitzone, den Anzeigenamen am Mobilteil und das Vermitteln mit der R-Taste
+oder durch Auflegen.
 
 Die Basis fragt zuerst nach `provisioning.xml`. TalkOps hat diese Datei nicht.
 Danach lädt die Basis `<MAC>.xml`. DHCP-Option 66 kann dieselbe Adresse liefern,
 ebenfalls ohne Zugangsdaten. Die Datei enthält die Zugangsdaten für die
 nächsten Abrufe.
+
+### Die Basis zeigt kein SIP-Konto
+
+Das Mobilteil ist angemeldet, aber **SIP Konten** an der Basis ist leer. In der
+Mobilteilliste steht eine interne Nummer, zum Beispiel `11`. Dann läuft die
+Basis in der Rolle „All in one + internal telephony“. In dieser Rolle sind
+SIP-Konten von den Mobilteilen getrennt. Die Basis nutzt die Konten nicht, die
+TalkOps je Mobilteil sendet. Stelle die Rolle auf „All in one“:
+
+1. Beachte: Die Basis löscht dabei alle Einstellungen und Anmeldungen.
+2. Öffne an der Basis **Einstellungen > System > Neustart und Rücksetzen**.
+3. Wähle die Rolle **All in one - Dynamische IP-Adresse** und starte das
+   Rücksetzen. Alternative: Halte die Gerätetaste 10 Sekunden, bis alle LEDs
+   aus sind. Drücke sie kurz, bis beide LEDs blau leuchten. Halte sie dann
+   vier Sekunden.
+4. Wiederhole die Schritte 5 bis 7 von „Einzelne Basis einrichten“. Findet das
+   Mobilteil die Basis nicht, lösche dort zuerst die alte Basis.
 
 ### Mini-Multicell einrichten
 
@@ -513,8 +547,8 @@ nächsten Abrufe.
 3. Stelle den alten DM auf „Nur DECT-Basis“.
 4. Trage am neuen DM die Provisionierungs-URL und die Zugangsdaten ein.
 
-TalkOps kann die Geräterolle nicht ändern. Gigaset dokumentiert dafür keinen
-Provisionierungsparameter.
+TalkOps ändert die Geräterolle nicht. Ein Rollenwechsel setzt die Basis auf
+die Werkseinstellungen zurück.
 
 ### Telefonbuch
 
@@ -546,10 +580,10 @@ Ein Gerätetest des Telefonbuchs steht aus.
 - TalkOps sendet UDP, DTMF nach RFC 2833 und ein MWI-Abonnement. Nutzt ein
   Konto ein Codec-Profil, ist die Codec-Liste G.722, G.711 A-law und
   G.711 µ-law.
-- TalkOps setzt weder das Passwort der Weboberfläche noch das
-  Provisionierungsintervall, LDAP-Verzeichnisse oder die Geräterolle.
+- TalkOps setzt weder das Passwort der Weboberfläche noch LDAP-Verzeichnisse
+  oder die Geräterolle.
 - Der Firmware-Abschnitt braucht eine Version im Namen der hochgeladenen
   Datei, zum Beispiel `n670_2.71.1.bin`.
-- Ein Gerätetest muss das MAC-Format der Basisstationen und die Anmeldung der
-  Mobilteile bestätigen. Protokolliere die Ergebnisse, bevor du den Prüfstatus
+- Ein Gerätetest muss das MAC-Format der Basisstationen, die Anmeldung der
+  Mobilteile, das SIP-Konto der Basis und den Resync bestätigen. Protokolliere die Ergebnisse, bevor du den Prüfstatus
   änderst.

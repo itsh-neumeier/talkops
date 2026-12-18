@@ -36,6 +36,60 @@ pub struct Handset {
 pub struct DectSystem {
     pub cells: Vec<Cell>,
     pub handsets: Vec<Handset>,
+    /// SIP account of the base itself. It makes the base reachable for
+    /// `check-sync` before the first handset has a SIP account.
+    pub sync_account: Option<SyncAccount>,
+    /// UNIX time of the last handset change. The registration window of the
+    /// base opens at this time for [`REGISTRATION_WINDOW_SECS`].
+    pub registration_start: Option<i64>,
+}
+
+/// SIP account for provisioning (`set_sip_acc`).
+#[derive(Clone, Serialize)]
+pub struct SyncAccount {
+    pub username: String,
+    pub password: String,
+}
+
+impl std::fmt::Debug for SyncAccount {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SyncAccount")
+            .field("username", &self.username)
+            .finish_non_exhaustive()
+    }
+}
+
+/// The base accepts new handsets for this time after a change in TalkOps.
+const REGISTRATION_WINDOW_SECS: u32 = 900;
+
+/// The base loads its file at least once a day.
+const PERIOD_SECS: u32 = 86_400;
+
+/// Tone scheme of the country of a time zone; `None` keeps the setting.
+fn tone_scheme(timezone: &str) -> Option<&'static str> {
+    Some(match timezone {
+        "Europe/Berlin" | "Europe/Busingen" => "Germany",
+        "Europe/Vienna" => "Austria",
+        "Europe/Zurich" => "Switzerland",
+        "Europe/Brussels" => "Belgium",
+        "Europe/Prague" => "Czech",
+        "Europe/Copenhagen" => "Denmark",
+        "Europe/Helsinki" => "Finland",
+        "Europe/Paris" => "France",
+        "Europe/Athens" => "Greece",
+        "Europe/Rome" => "Italy",
+        "Europe/Amsterdam" => "Netherlands",
+        "Europe/Oslo" => "Norway",
+        "Europe/Warsaw" => "Poland",
+        "Europe/Lisbon" => "Portugal",
+        "Europe/Bratislava" => "Slovakia",
+        "Europe/Ljubljana" => "Slovenia",
+        "Europe/Madrid" => "Spain",
+        "Europe/Stockholm" => "Sweden",
+        "Europe/Istanbul" => "Turkey",
+        "Europe/London" => "UK",
+        _ => return None,
+    })
 }
 
 /// Gigaset codec IDs: G.722, G.711 A-law, G.711 µ-law. TalkOps does not
@@ -105,6 +159,7 @@ pub fn context(
     provisioning: &Provisioning,
     directory_url: &str,
     timezone: &str,
+    language: &str,
 ) -> Value {
     let empty = DectSystem::default();
     let dect = dect.unwrap_or(&empty);
@@ -143,7 +198,17 @@ pub fn context(
         .iter()
         .any(|a| a.codecs == AccountCodecs::Profiles)
         .then_some(PROFILE_CODECS);
+    // Without a handset to register the window stays closed.
+    let registration = dect
+        .registration_start
+        .filter(|_| handsets.iter().any(|h| h["register"] == true))
+        .map(|start| json!({"start": start, "duration": REGISTRATION_WINDOW_SECS}));
     json!({
+        "sync_account": dect.sync_account,
+        "registration": registration,
+        "period": PERIOD_SECS,
+        "tone_scheme": tone_scheme(timezone),
+        "web_language": if language == "de" { "de-de" } else { "en-bt" },
         "handsets": handsets,
         "cells": cells,
         "sip_host": setup.sip_host,
@@ -175,6 +240,15 @@ fn firmware(url: &str) -> Option<Value> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn sync_account_debug_hides_the_password() {
+        let account = SyncAccount {
+            username: "dect-1".into(),
+            password: "secret".into(),
+        };
+        assert!(!format!("{account:?}").contains("secret"));
+    }
 
     #[test]
     fn firmware_version_comes_from_the_file_name() {

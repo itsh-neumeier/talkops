@@ -161,6 +161,45 @@ async fn cells_manager_switch_handsets_and_provisioning_file(db: PgPool) {
         .collect();
     assert_eq!(seen, [401, 404, 404]);
 
+    // The base has its own SIP account: TalkOps can reach it for a resync
+    // before a handset registers. The account cannot call.
+    let sync_user = "dect-7c2f80000001";
+    assert!(body.contains(&format!(
+        r#"<param name="SystemSettings.global.AuthName" value="{sync_user}"/>"#
+    )));
+    let sync_password = body
+        .split(r#"SystemSettings.global.AuthPassword" value=""#)
+        .nth(1)
+        .and_then(|rest| rest.split('"').next())
+        .unwrap();
+    assert!(!after.contains(sync_password), "{after}");
+    assert!(body.contains(r#"<oper name="update_dm" value="local">"#));
+    let lookup = async |user: &str| {
+        let form = [
+            ("section", "directory"),
+            ("user", user),
+            ("domain", "talkops.local"),
+            ("action", "sip_auth"),
+        ];
+        fs_post(&router, "/fs/xml", &form).await.1
+    };
+    let found = lookup(sync_user).await;
+    assert!(found.contains(sync_password), "{found}");
+    assert!(
+        found.contains(r#"name="user_context" value="no-calls""#),
+        "{found}"
+    );
+    for unknown in ["dect-7c2f80000099", "dect-7C2F80000001", "dect-"] {
+        assert!(lookup(unknown).await.contains("not found"), "{unknown}");
+    }
+    assert_eq!(model["provisioning_capabilities"]["resync"], true);
+    // Without FreeSWITCH no registration is found, but the request is valid.
+    let (status, result) = admin
+        .post(&format!("/api/v1/phones/{id}/resync"), json!({}))
+        .await;
+    assert_eq!(status, StatusCode::OK, "{result}");
+    assert_eq!(result["notified"], 0);
+
     // Mini-multicell with three bases.
     let cells_path = format!("/api/v1/phones/{id}/dect/cells");
     let cells = json!({"cells":[

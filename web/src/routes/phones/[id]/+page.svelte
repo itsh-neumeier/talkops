@@ -2,6 +2,7 @@
 	import PhoneVendorSettings from '#lib/components/PhoneVendorSettings.svelte';
 	import PhoneNativeKeys from '#lib/components/PhoneNativeKeys.svelte';
 	import PhoneDectSystem from '#lib/components/PhoneDectSystem.svelte';
+	import PhoneGigasetSettings from '#lib/components/PhoneGigasetSettings.svelte';
 	import PhoneCloneDialog from '#lib/components/PhoneCloneDialog.svelte';
 	import PhoneProvisioningEditor from '#lib/components/PhoneProvisioningEditor.svelte';
 	import { configurationDiff } from '#lib/provisioning.ts';
@@ -534,6 +535,12 @@
 				accounts={phone.accounts}
 				disabled={saving}
 				onchanged={load}
+			/>
+			<PhoneGigasetSettings
+				phoneId={phone.id}
+				mac={phone.mac}
+				accounts={phone.accounts}
+				disabled={saving}
 			/>
 		{/if}
 

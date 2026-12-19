@@ -17,3 +17,30 @@ mod tests {
         assert!(!constant_time_eq(b"abc", b"abcd"));
     }
 }
+
+/// Resource URLs carry credentials. Keep them out of HTTP trace spans.
+pub fn trace_uri(uri: &axum::http::Uri) -> String {
+    let mut parts: Vec<_> = uri.path().split('/').collect();
+    if parts.get(1) == Some(&"provisioning")
+        && matches!(parts.get(2), Some(&"gs" | &"pb"))
+        && parts.len() > 4
+    {
+        parts[4] = "REDACTED";
+        return parts.join("/");
+    }
+    uri.to_string()
+}
+
+#[cfg(test)]
+mod trace_tests {
+    #[test]
+    fn resource_credentials_do_not_enter_traces() {
+        let uri = "/provisioning/gs/7c2f80000111/secret/assets/id?extra=secret"
+            .parse()
+            .unwrap();
+        assert_eq!(
+            super::trace_uri(&uri),
+            "/provisioning/gs/7c2f80000111/REDACTED/assets/id"
+        );
+    }
+}

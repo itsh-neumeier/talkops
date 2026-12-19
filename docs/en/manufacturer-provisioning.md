@@ -567,12 +567,147 @@ A device test of the phone book is open.
 
 ### Limits
 
-- TalkOps sends UDP transport, RFC 2833 DTMF and MWI subscription. The codec
+- The default file uses UDP transport, RFC 2833 DTMF and MWI subscription. The codec
   list is G.722, G.711 A-law and G.711 µ-law when an account uses a codec
   profile.
-- TalkOps does not set the web interface password, LDAP directories or the
-  device role.
+- Base policies can set web credentials and external service options. TalkOps
+  does not change the device role or provide LDAP, XSI, CSTA or AML servers.
+  SIP transport and media options require matching PBX support. This change
+  does not add a SIP TLS listener to TalkOps.
 - The firmware section needs a version in the uploaded file name, for
   example `n670_2.71.1.bin`.
 - A device test must confirm the base-station MAC format, the handset
   registration, the SIP account of the base and the resync. Record results before you change the validation status.
+
+
+### Configure base and handset policies
+
+Open the phone detail page and expand **Gigaset provisioning**. Existing phones
+start with an empty policy. Their SIP accounts and registration data remain the
+source for generated identities.
+
+1. Select **Base and accounts**.
+2. Enter the confirmed base firmware.
+3. Add the required parameters from the catalog.
+4. Save the settings.
+5. Open **Preview saved files**.
+6. Select **Resync base**.
+7. Check registration and one test call.
+
+The catalog covers base, provider, media, caller identity, dialing, directories,
+external services, web access, diagnostics and radio options. It also contains
+handset language, audio, ringtone, display, keys, menu visibility and keypad
+options. Native parameter identifiers stay visible beside the source link.
+Unsupported and generated identity fields cannot be entered. A blank minimum
+firmware means that the source does not establish a minimum. Hardware validation
+is still pending. Do not enable a transport or service without a matching server.
+
+**Shared defaults for all systems** changes the tenant policy. Use this scope
+for common base, account and handset options and model profiles. System and
+individual handset entries override these defaults. Remove an entry to inherit.
+**Suppress** prevents inheritance of that parameter. Empty text is a value sent
+to the device. Removing management does not reset a value already on the device.
+Use a documented reset value when the device must clear a setting.
+
+Web passwords and handset PINs stay hidden after saving. Leaving REDACTED in the
+field keeps the stored value. Enter a new value to rotate the credential. The
+base web password uses the documented lowercase SHA-1 representation. It is not
+the TalkOps login password. Verify base web access after resync. Keep the prior
+credential available for recovery until this check succeeds.
+
+### Configure a handset
+
+Register its IPUI in **DECT system** first. Then use **Handsets** in the Gigaset
+settings. Supported models are S700H, R700H, SL800H and SL850H.
+
+1. Set common values under **Shared handset settings**.
+2. Use **Set handset language to German** for German.
+3. Select a model to edit its shared profile.
+4. Select an assigned IPUI to add individual settings.
+5. Set its model and record its firmware version.
+6. Select a settings window for this handset.
+7. Save the policy and resync the base.
+
+A handset file contains the resolved values for that IPUI. It uses Gsdecthx,
+not the base format. TalkOps does not need nested file downloads for inheritance.
+Unsupported model-specific settings are refused. Record the actual handset
+firmware; TalkOps does not read it back through this delivery interface.
+
+### Settings and SUOTA schedules
+
+Base firmware 2.68 or newer is required. Add up to two settings windows and two
+SUOTA windows under **Schedules**. Set the days and the start time in the base's
+local time. SUOTA windows also need a duration in minutes and a firmware file.
+New windows start disabled. Assign each handset explicitly to the desired
+window. SUOTA firmware metadata must match its handset model.
+
+Upload original handset firmware under **Files**. Select the model and version.
+The file limit is 64 MiB. Keep an earlier vendor firmware package for the vendor's
+recovery procedure. TalkOps does not establish that a handset supports downgrade.
+A package can be deleted after all saved assignments have been removed.
+
+Settings delivery needs at least 20% handset battery outside the charger, or
+5% in the charger. SUOTA needs 50% to download and 40% to install. The base can
+cache handset files for one hour. Enable force download only when required.
+Removing a window disables it at the next resync. Firmware selection, settings
+delivery and successful installation are distinct events.
+
+### Network and certificate maintenance
+
+Keep the previous addresses, VLAN and certificate configuration before a change.
+Use **Maintenance** only when a recovery path to the base is available.
+
+1. Enter network or certificate changes.
+2. Enable **Include network and certificate maintenance in downloads**.
+3. Save and inspect the preview.
+4. Resync the base.
+5. Verify the base web interface and another provisioning download.
+6. Select **Confirm reachability and finish maintenance**.
+7. Resync again to deliver the normal policy.
+
+Instructions remain retryable until completion is confirmed. A download does
+not consume them. Disarming maintenance stops replay; it does not undo a change.
+To revert, enter the previous configuration, arm, save and resync again.
+
+Upload PEM certificates and unencrypted private keys under **Files**. The limit
+is 1 MiB per file. TalkOps parses these files and checks a client certificate
+against its key. Files are encrypted in storage and belong to this system.
+Private key content is not returned through the administrator file list.
+
+The default client certificate can be installed from the protected TalkOps URL.
+CA certificates use the documented certificate-install operation. Service TLS
+profiles require base firmware 2.70. An existing profile name changes service
+assignments. Creation of a new profile requires its files already under
+`/custom/` on the base. This path is not a TalkOps filesystem path. The documented
+service-profile command does not establish automatic URL staging to that path.
+
+### Check delivery
+
+**Delivery status** shows the desired system and tenant revisions and the last
+complete GET for each artifact. HEAD and partial downloads do not count as a
+complete download. A record confirms delivery, not successful application.
+Check the handset language, volume, display, call handling and firmware on the
+real device. The preview shows saved generated files with secrets hidden.
+Administrator-authored replacements can still override the base artifact and
+can stop dynamic updates for that file.
+
+Resource URLs contain a private system key. Do not share them. Rotating the
+provisioning credentials revokes them; resync the base to install new URLs.
+The resource key is longer than the phonebook key and cannot be replaced by it.
+
+
+### Incoming caller number and the message key
+
+Incoming SIP display names include the caller number when it is available:
+`Gertrud Zweig (030123456)`. The original name and number stay separate in call
+records. A withheld or unavailable caller number is not reconstructed from a name.
+Automatic directory lookup also includes the matched number. A contact with
+several numbers shows the matching number, not its first saved number. Manual
+directory browsing retains the separate first and last names.
+
+The Gigaset envelope key opens a combined message list. Select the network
+mailbox in that list. Hold **1** or dial **\*97** for direct mailbox access.
+TalkOps provisions the mailbox number, activation, SIP MWI subscription and
+network-mailbox message indication. The extension's mailbox must also be enabled
+in TalkOps. Resync the base after the upgrade, then test with a new voicemail.
+A real device test must confirm the envelope menu, long-1 action and playback.

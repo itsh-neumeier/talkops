@@ -384,7 +384,10 @@ async fn directory_answers_searches_and_caller_lookups(db: PgPool) {
     // The automatic lookup selected on the handset must find both data sets.
     for endpoint in [&internal_path, &contacts_path] {
         let (_, lookup) = ask(endpoint, "ln=*&fn=*&hm=01711234567&reqsrc=auto").await;
-        assert!(lookup.contains("<ln>Müller</ln><fn>Zoe</fn>"), "{lookup}");
+        assert!(
+            lookup.contains("<ln>Müller (01711234567)</ln><fn>Zoe</fn>"),
+            "{lookup}"
+        );
         let (_, lookup) = ask(endpoint, "ln=*&fn=*&hm=%2a%2a201&reqsrc=auto").await;
         assert!(lookup.contains("Reception"), "{lookup}");
         let (_, lookup) = ask(endpoint, "ln=*&fn=*&hm=%2a97&reqsrc=auto").await;
@@ -423,16 +426,19 @@ async fn directory_answers_searches_and_caller_lookups(db: PgPool) {
         "ln=%2a&fn=%2a&hm=01711234567&first=1&count=1&reqsrc=auto",
     )
     .await;
-    assert!(body.contains("<ln>Müller</ln><fn>Zoe</fn>"), "{body}");
+    assert!(
+        body.contains("<ln>Müller (01711234567)</ln><fn>Zoe</fn>"),
+        "{body}"
+    );
     let (_, body) = ask(&path, "ln=*&fn=*&hm=%2a97&in=*&reqsrc=auto").await;
     assert!(
-        body.contains(r#"total="1""#) && body.contains("<ln>Voicemail</ln>"),
+        body.contains(r#"total="1""#) && body.contains("<ln>Voicemail (*97)</ln>"),
         "{body}"
     );
     assert!(!body.contains("Erika"), "{body}");
     let (_, body) = ask(&path, "ln=*&fn=*&hm=%2a%2a197&in=*&reqsrc=auto").await;
     assert!(
-        body.contains(r#"total="1""#) && body.contains("<ln>Weber</ln><fn>Erika</fn>"),
+        body.contains(r#"total="1""#) && body.contains("<ln>Weber (**197)</ln><fn>Erika</fn>"),
         "{body}"
     );
     // A wrong key and a key for another MAC give no data.
@@ -474,4 +480,298 @@ async fn other_models_have_no_dect_system(db: PgPool) {
     // A Yealink phone gets no Gigaset file.
     let (status, _) = prov_get(&router, "/provisioning/805EC0AABBCC.xml", creds).await;
     assert_eq!(status, StatusCode::NOT_FOUND);
+}
+
+#[sqlx::test(migrator = "talkops_core::db::MIGRATOR")]
+async fn full_policy_handset_delivery_assets_and_redaction(db: PgPool) {
+    use axum::http::Method;
+    use http_body_util::BodyExt;
+    let router = router(db.clone());
+    let admin = setup_admin(&router).await;
+    let (_, phone) = admin
+        .post(
+            "/api/v1/phones",
+            json!({"mac":"7c2f80000111","name":"DECT","model":"gigaset-n670"}),
+        )
+        .await;
+    let id = phone["id"].as_str().unwrap();
+    let path = format!("/api/v1/phones/{id}/gigaset");
+    let (_, ext) = admin
+        .post(
+            "/api/v1/extensions",
+            json!({"number":"245","display_name":"Handset"}),
+        )
+        .await;
+    let (_, device) = admin
+        .post(
+            &format!("/api/v1/extensions/{}/devices", ext["id"].as_str().unwrap()),
+            json!({"name":"DECT","kind":"dect","phone_id":id}),
+        )
+        .await;
+    let (status, h) = admin
+        .put(
+            &format!(
+                "/api/v1/phones/{id}/dect/handsets/{}",
+                device["device_id"].as_str().unwrap()
+            ),
+            json!({"ipui":"029e74a599"}),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{h}");
+    let (status,defaults)=admin.put("/api/v1/gigaset/defaults",json!({"revision":0,"policy":{"handset_defaults":{"languages_value":"1","large_font_active":"1"}}})).await;
+    assert_eq!(status, StatusCode::OK, "{defaults}");
+    let (status,asset)=admin.post(&format!("{path}/assets"),json!({"name":"S700H.tar","kind":"firmware","model":"S700H","version":"12.4","content_base64":STANDARD.encode(b"0123456789")})).await;
+    assert_eq!(status, StatusCode::OK, "{asset}");
+    let asset_id = asset["id"].as_str().unwrap();
+    let (_, initial) = admin.get(&path).await;
+    assert_eq!(initial["revision"], 0);
+    let policy = json!({"base_firmware":"2.71.1","base":{"WebUIAccounts.1.Password":"local-admin-secret","SipProvider.0.RegServerRefreshTimer":"240"},"handset_defaults":{"languages_value":"0"},"handsets":{"029e74a599":{"model":"S700H","firmware":"12.4","values":{"handset_earpiece_vol_value":"60","large_font_active":null,"feature_key_pin":"1947"},"provisioning_window":1,"suota_window":1}},"windows":[{"slot":1,"enabled":true,"name":"Settings & display","start":"03:10","days":["mon","fri"]}],"update_windows":[{"slot":1,"enabled":true,"name":"SUOTA","start":"03:20","days":["sat"],"duration":120,"asset_id":asset_id}]});
+    let (status, view) = admin
+        .put(&path, json!({"revision":0,"policy":policy}))
+        .await;
+    assert_eq!(status, StatusCode::OK, "{view}");
+    assert_eq!(view["revision"], 1);
+    assert!(!view.to_string().contains("local-admin-secret"));
+    assert_eq!(
+        view["policy"]["handsets"]["029e74a599"]["values"]["feature_key_pin"],
+        "REDACTED"
+    );
+    let (status, unchanged) = admin
+        .put(&path, json!({"revision":1,"policy":view["policy"]}))
+        .await;
+    assert_eq!(status, StatusCode::OK, "{unchanged}");
+    assert_eq!(unchanged["revision"], 1);
+    let (status, _) = admin
+        .put(&path, json!({"revision":0,"policy":view["policy"]}))
+        .await;
+    assert_eq!(status, StatusCode::CONFLICT);
+    let (status, preview) = admin.post(&format!("{path}/preview"), json!({})).await;
+    assert_eq!(status, StatusCode::OK, "{preview}");
+    assert!(!preview.to_string().contains("local-admin-secret"));
+    assert!(
+        !preview
+            .to_string()
+            .contains(&talkops_core::gigaset::admin_password("local-admin-secret"))
+    );
+    assert!(
+        preview["handsets"]["029e74a599"]
+            .as_str()
+            .unwrap()
+            .contains("REDACTED")
+    );
+    let (_, info) = admin.get("/api/v1/provisioning").await;
+    let creds = (
+        info["username"].as_str().unwrap(),
+        info["password"].as_str().unwrap(),
+    );
+    let (status, xml) = prov_get(&router, "/provisioning/7c2f80000111.xml", creds).await;
+    assert_eq!(status, StatusCode::OK, "{xml}");
+    let doc = roxmltree::Document::parse(&xml).unwrap();
+    let value = |name: &str| {
+        doc.descendants()
+            .find(|n| n.attribute("name") == Some(name))
+            .and_then(|n| n.attribute("value"))
+            .unwrap()
+            .to_owned()
+    };
+    assert_eq!(value("SipProvider.0.RegServerRefreshTimer"), "240");
+    assert_eq!(
+        doc.descendants()
+            .filter(|n| n.attribute("name") == Some("SipProvider.0.RegServerRefreshTimer"))
+            .count(),
+        1
+    );
+    assert_eq!(
+        value("WebUIAccounts.1.Password"),
+        talkops_core::gigaset::admin_password("local-admin-secret")
+    );
+    assert_eq!(value("hs.029e74a599.HsProvisioningId"), "1");
+    assert_eq!(value("SipAccount.029e74a599.VoiceMailMailbox"), "*97");
+    assert_eq!(value("SipAccount.029e74a599.VoiceMailActive"), "1");
+    assert_eq!(value("hs.029e74a599.ShowMissedNetAM"), "1");
+    assert_eq!(value("SipProvider.0.MWISubscription"), "1");
+    let handset = value("HsProvisioning.1.Url").replace("%IPUI", "029e74a599");
+    let handset = url::Url::parse(&handset).unwrap().path().to_owned();
+    let res = raw(&router, Request::get(&handset).body(Body::empty()).unwrap()).await;
+    assert_eq!(res.status(), StatusCode::OK);
+    let body = body_string(res).await;
+    assert!(body.contains("Gsdecthx"));
+    assert!(body.contains(r#"name="languages_value" value="0""#));
+    assert!(body.contains(r#"name="feature_key_pin" value="1947""#));
+    assert!(!body.contains("large_font_active"));
+    let package = url::Url::parse(&value("SuotaPackage.1.Url"))
+        .unwrap()
+        .path()
+        .to_owned();
+    for (range, expected) in [
+        ("bytes=2-5", b"2345".as_slice()),
+        ("bytes=-3", b"789".as_slice()),
+        ("bytes=7-", b"789".as_slice()),
+    ] {
+        let res = raw(
+            &router,
+            Request::get(&package)
+                .header(header::RANGE, range)
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await;
+        assert_eq!(res.status(), StatusCode::PARTIAL_CONTENT);
+        assert_eq!(res.headers()[header::CACHE_CONTROL], "no-store");
+        assert_eq!(
+            res.into_body().collect().await.unwrap().to_bytes().as_ref(),
+            expected
+        );
+    }
+    let res = raw(
+        &router,
+        Request::builder()
+            .method(Method::HEAD)
+            .uri(&package)
+            .body(Body::empty())
+            .unwrap(),
+    )
+    .await;
+    assert_eq!(res.status(), StatusCode::OK);
+    assert_eq!(res.headers()[header::CONTENT_LENGTH], "10");
+    assert!(
+        res.into_body()
+            .collect()
+            .await
+            .unwrap()
+            .to_bytes()
+            .is_empty()
+    );
+    for range in ["bytes=100-", "bytes=0-1,4-5", "bytes=-0", "garbage"] {
+        let res = raw(
+            &router,
+            Request::get(&package)
+                .header(header::RANGE, range)
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await;
+        assert_eq!(res.status(), StatusCode::RANGE_NOT_SATISFIABLE);
+    }
+    let bad = handset.replace("029e74a599.xml", "029e74a598.xml");
+    assert_eq!(
+        raw(&router, Request::get(bad).body(Body::empty()).unwrap())
+            .await
+            .status(),
+        StatusCode::NOT_FOUND
+    );
+    let bad = handset.replace("/gs/7c2f80000111/", "/gs/7c2f80000112/");
+    assert_eq!(
+        raw(&router, Request::get(bad).body(Body::empty()).unwrap())
+            .await
+            .status(),
+        StatusCode::NOT_FOUND
+    );
+    let mut parts: Vec<_> = handset.split('/').collect();
+    parts[4] = "wrong-key";
+    let bad = parts.join("/");
+    assert_eq!(
+        raw(&router, Request::get(bad).body(Body::empty()).unwrap())
+            .await
+            .status(),
+        StatusCode::NOT_FOUND
+    );
+    let (status, _) = admin
+        .call("DELETE", &format!("{path}/assets/{asset_id}"), None)
+        .await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+    let (_, seen) = admin.get(&path).await;
+    assert_eq!(seen["downloaded"]["handset:029e74a599"]["revision"], 1);
+    assert!(
+        seen["downloaded"]
+            .get(format!("asset:{asset_id}"))
+            .is_none()
+    );
+    // Manual SUOTA stays enabled without an automatic update window.
+    let mut manual = seen["policy"].clone();
+    manual["update_windows"] = json!([]);
+    manual["handsets"]["029e74a599"]["suota_window"] = json!(255);
+    let (status, manual) = admin
+        .put(&path, json!({"revision":1,"policy":manual}))
+        .await;
+    assert_eq!(status, StatusCode::OK, "{manual}");
+    let (_, xml) = prov_get(&router, "/provisioning/7c2f80000111.xml", creds).await;
+    assert!(xml.contains(r#"name="DmGlobal.0.SuotaEnable" value="1""#));
+    let mut next = manual["policy"].clone();
+    next["windows"] = json!([]);
+    next["update_windows"] = json!([]);
+    next["handsets"] = json!({});
+    let (status, v) = admin.put(&path, json!({"revision":2,"policy":next})).await;
+    assert_eq!(status, StatusCode::OK, "{v}");
+    let (_, xml) = prov_get(&router, "/provisioning/7c2f80000111.xml", creds).await;
+    assert!(xml.contains(r#"name="HsProvisioning.1.Enabled" value="0""#));
+    assert!(xml.contains(r#"name="hs.029e74a599.HsProvisioningId" value="0""#));
+    let (status, _) = admin
+        .call("DELETE", &format!("{path}/assets/{asset_id}"), None)
+        .await;
+    assert_eq!(status, StatusCode::NO_CONTENT);
+}
+
+#[sqlx::test(migrator = "talkops_core::db::MIGRATOR")]
+async fn maintenance_is_explicit_and_policy_boundaries_are_checked(db: PgPool) {
+    let router = router(db.clone());
+    let admin = setup_admin(&router).await;
+    let (_, phone) = admin
+        .post(
+            "/api/v1/phones",
+            json!({"mac":"7c2f80000121","name":"Maintenance","model":"gigaset-n670"}),
+        )
+        .await;
+    let id = phone["id"].as_str().unwrap();
+    let path = format!("/api/v1/phones/{id}/gigaset");
+    let network = json!({"mode":"static","address":"192.0.2.10","netmask":"255.255.255.0","gateway":"192.0.2.1","dns":["192.0.2.1"],"vlan":40,"priority":5});
+    let policy = json!({"base_firmware":"2.71.1","network":network,"security_profiles":[{"name":"Factory certificate","certificate_path":"","key_path":"","key_password":"","services":["Sip"]}]});
+    let (status, v) = admin
+        .put(&path, json!({"revision":0,"policy":policy}))
+        .await;
+    assert_eq!(status, StatusCode::OK, "{v}");
+    let (_, preview) = admin.post(&format!("{path}/preview"), json!({})).await;
+    assert!(!preview["base"].as_str().unwrap().contains("set_uci"));
+    assert!(
+        !preview["base"]
+            .as_str()
+            .unwrap()
+            .contains("assign_security_profile")
+    );
+    let mut armed = v["policy"].clone();
+    armed["maintenance_armed"] = json!(true);
+    let (status, v) = admin.put(&path, json!({"revision":1,"policy":armed})).await;
+    assert_eq!(status, StatusCode::OK, "{v}");
+    let (_, preview) = admin.post(&format!("{path}/preview"), json!({})).await;
+    let xml = preview["base"].as_str().unwrap();
+    assert!(xml.contains("set_uci"));
+    assert!(xml.contains(r#"name="network.vlan.vid" value="40""#));
+    assert!(xml.contains("assign_security_profile"));
+    let mut done = v["policy"].clone();
+    done["maintenance_armed"] = json!(false);
+    let (status, v) = admin.put(&path, json!({"revision":2,"policy":done})).await;
+    assert_eq!(status, StatusCode::OK, "{v}");
+    for input in [
+        json!({"base":{"SipAccount.{ipui}.AuthPassword":"injected"}}),
+        json!({"handsets":{"029e74a599":{"model":"S700H"}}}),
+        json!({"base_firmware":"2.67","windows":[{"slot":1,"enabled":true,"name":"too old","start":"03:00","days":["mon"]}]}),
+        json!({"base_firmware":"2.68","security_profiles":[{"name":"too old","certificate_path":"","key_path":"","services":["Sip"]}]}),
+        json!({"ca_certificates":[uuid::Uuid::new_v4()]}),
+    ] {
+        let (status, error) = admin.put(&path, json!({"revision":3,"policy":input})).await;
+        assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{error}");
+    }
+    let (status, error) = admin
+        .put(
+            "/api/v1/gigaset/defaults",
+            json!({"revision":0,"policy":{"network":network}}),
+        )
+        .await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{error}");
+    let (status,error)=admin.post(&format!("{path}/assets"),json!({"name":"bad.pem","kind":"certificate","model":"","version":"","content_base64":STANDARD.encode(b"-----BEGIN CERTIFICATE-----\nZHVtbXk=\n-----END CERTIFICATE-----")})).await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{error}");
+    let res = raw(&router, Request::get(&path).body(Body::empty()).unwrap()).await;
+    assert_eq!(res.status(), StatusCode::UNAUTHORIZED);
+    let log:String=sqlx::query_scalar("SELECT COALESCE(string_agg(details::text, ' '),'') FROM audit_log WHERE entity_type='gigaset_policy'").fetch_one(&db).await.unwrap();
+    assert!(!log.contains("192.0.2.10"));
 }

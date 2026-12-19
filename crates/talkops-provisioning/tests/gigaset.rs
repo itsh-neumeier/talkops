@@ -144,6 +144,9 @@ fn single_cell_file_has_provider_and_registered_handsets() {
     assert_eq!(p["SipAccount.029e74a599.AuthPassword"], "secret-1&<x>");
     assert_eq!(p["SipAccount.029e74a599.DisplayName"], "User 1 & <name>");
     assert_eq!(p["SipAccount.029e74a599.VoiceMailMailbox"], "*97");
+    assert_eq!(p["SipAccount.029e74a599.VoiceMailActive"], "1");
+    assert_eq!(p["hs.029e74a599.ShowMissedNetAM"], "1");
+    assert_eq!(p["SipProvider.0.MWISubscription"], "1");
     assert_eq!(p["hs.029e74a599.DECT_AC"], "4711");
     // Both directory slots are private TalkOps endpoints. The key opens the
     // directory chooser; INT opens internal destinations. Caller lookup is shared.

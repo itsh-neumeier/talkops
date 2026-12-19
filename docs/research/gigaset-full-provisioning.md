@@ -5,6 +5,17 @@ separation from the current task. Target: TalkOps with an N670 IP PRO and
 supported Gigaset PRO handsets. This document proposes further development.
 Only the directory separation is implemented by this task.
 
+## Implementation update
+
+The follow-up implementation adds the base and handset policy interface,
+settings and SUOTA schedules, sealed assets, protected delivery, previews,
+download observations and explicitly armed network/certificate maintenance.
+See [ADR 0058](../adr/0058-gigaset-policy-and-handset-provisioning.md) and the
+[operator instructions](../en/manufacturer-provisioning.md#configure-base-and-handset-policies).
+The sections below retain the original research baseline. Hardware acceptance,
+service prerequisites and the documented local-file prerequisite for new
+service TLS profiles remain separate from software implementation.
+
 ## Result
 
 A complete TalkOps solution needs two configuration paths: the DECT system

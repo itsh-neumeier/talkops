@@ -504,6 +504,20 @@ async fn render_phone_config_inner(
             &overrides.parameters,
         )
         .map_err(ApiError::BadRequest)?;
+        let body = if model.vendor == "gigaset" {
+            super::gigaset::apply(
+                state,
+                tenant,
+                phone,
+                &body,
+                &prov.base_url,
+                &directory_token,
+                redacted,
+            )
+            .await?
+        } else {
+            body
+        };
         // Hash again: parameter overrides change the file after rendering.
         return Ok(
             if talkops_provisioning::vendors::cisco_enterprise(&model.id)
@@ -726,6 +740,11 @@ async fn serve_inner(
     if state.limiter.blocked(&limiter_key) {
         return ApiError::TooManyRequests.into_response();
     }
+    if let Some(rest) = path.strip_prefix("gs/") {
+        return super::gigaset::native(&state, rest, headers, &parts.method, &limiter_key)
+            .await
+            .unwrap_or_else(|err| err.into_response());
+    }
     // Cisco Enterprise phones send no credentials; a per-phone token admits them.
     if let Some(rest) = path.strip_prefix("cisco/directory/") {
         return cisco_directory(&state, rest, &query, headers, &limiter_key)
@@ -831,7 +850,7 @@ async fn serve_inner(
         p if p.starts_with("firmware/") => return firmware(&state, p).await,
         p if gigaset_root_file(p).is_some() => {
             let mac = gigaset_root_file(p).unwrap_or_default();
-            gigaset_file(&state, &mac, headers, ip.as_deref()).await
+            gigaset_file(&state, &mac, headers, ip.as_deref(), &parts.method).await
         }
         p => match p.strip_suffix(".cfg").and_then(normalize_mac) {
             Some(mac) if p.len() == 16 => {
@@ -896,6 +915,7 @@ async fn gigaset_file(
     mac: &str,
     headers: &HeaderMap,
     ip: Option<&str>,
+    method: &axum::http::Method,
 ) -> ApiResult<Response> {
     let (tenant, phone) = phones::find_by_mac(&state.db, mac)
         .await?
@@ -907,7 +927,20 @@ async fn gigaset_file(
     if tenant != TenantId::DEFAULT || model.vendor != "gigaset" {
         return Err(ApiError::NotFound);
     }
-    native_artifact(state, &format!("devices/{mac}/{mac}.xml"), headers, ip).await
+    let (_, revision, defaults_revision, _) = super::gigaset::load(state, tenant, phone.id).await?;
+    let response = native_artifact(state, &format!("devices/{mac}/{mac}.xml"), headers, ip).await?;
+    if response.status() == StatusCode::OK && method == axum::http::Method::GET {
+        talkops_core::gigaset::record_download(
+            &state.db,
+            tenant,
+            phone.id,
+            "base",
+            revision,
+            defaults_revision,
+        )
+        .await?;
+    }
+    Ok(response)
 }
 
 /// Cells and handsets of a Gigaset system for its provisioning file. A

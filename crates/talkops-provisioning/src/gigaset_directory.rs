@@ -223,6 +223,7 @@ pub fn respond(
         .iter()
         .filter(|row| {
             !no_data
+                && (!exact || !numbers.is_empty())
                 && !row.numbers.is_empty()
                 && names.iter().all(|(key, p)| name_matches(p, row.field(key)))
                 && numbers.iter().all(|p| {
@@ -264,7 +265,25 @@ pub fn respond(
     let wants = |key: &str| query.iter().any(|(k, _)| k == key);
     let render = |row: &Row| {
         let mut out = String::from("<entry>");
-        out.push_str(&format!("<ln>{}</ln>", esc(row.field("ln"))));
+        // Gigaset replaces the visible caller number with a resolved directory
+        // name. Include the matched number in automatic lookup only. Manual
+        // browsing keeps the separate first/last-name fields unchanged.
+        let matched = exact
+            .then(|| {
+                numbers.iter().find_map(|pattern| {
+                    row.numbers
+                        .iter()
+                        .find(|n| number_matches(pattern, n, normalize, true))
+                })
+            })
+            .flatten();
+        let last_name = match matched {
+            Some(number) if !row.name.contains(&number.dial) => {
+                format!("{} ({})", row.field("ln"), number.dial)
+            }
+            _ => row.field("ln").to_owned(),
+        };
+        out.push_str(&format!("<ln>{}</ln>", esc(&last_name)));
         if wants("fn") {
             out.push_str(&format!("<fn>{}</fn>", esc(row.field("fn"))));
         }
@@ -421,7 +440,7 @@ mod tests {
         assert!(names(&ask("fn=Mu*")).is_empty());
         assert_eq!(names(&ask("cpn=Mu*")), ["Müller"]);
         let lookup = ask("ln=*&fn=*&hm=0171&reqsrc=auto");
-        assert!(lookup.contains("<ln>Müller</ln><fn>Zoe</fn>"));
+        assert!(lookup.contains("<ln>Müller (0171)</ln><fn>Zoe</fn>"));
     }
 
     #[test]
@@ -447,10 +466,10 @@ mod tests {
             let body = ask(&format!(
                 "ln=%2a&fn=%2a&hm={number}&mb=%2a&in=%2a&bp=%2a&first=1&count=1&reqsrc=auto"
             ));
-            assert_eq!(names(&body), ["Zoe Müller"], "{number}");
+            assert_eq!(names(&body), ["Zoe Müller (01711234567)"], "{number}");
         }
         let body = ask("ln=%2a&hm=201&mb=%2a&in=%2a&bp=%2a&first=1&count=1&reqsrc=auto");
-        assert_eq!(names(&body), ["Reception"]);
+        assert_eq!(names(&body), ["Reception (**201)"]);
         // 089 201 is an outside number, not extension 201.
         let body = ask("ln=%2a&hm=089201&mb=%2a&in=%2a&bp=%2a&first=1&count=1&reqsrc=auto");
         assert!(names(&body).is_empty());
@@ -474,10 +493,47 @@ mod tests {
                 &normalize,
             )
         };
-        assert_eq!(names(&ask("%2a97")), ["Voicemail"]);
-        assert_eq!(names(&ask("%2a%2a97")), ["Erika Muster"]);
-        assert_eq!(names(&ask("97")), ["Erika Muster"]);
+        assert_eq!(names(&ask("%2a97")), ["Voicemail (*97)"]);
+        assert_eq!(names(&ask("%2a%2a97")), ["Erika Muster (**97)"]);
+        assert_eq!(names(&ask("97")), ["Erika Muster (**97)"]);
         assert!(names(&ask("%2a98")).is_empty());
+    }
+
+    #[test]
+    fn caller_number_is_visible_without_changing_manual_names_or_dial_targets() {
+        let rows = vec![Row {
+            name: "Gertrud Zweig".into(),
+            first_name: "Gertrud".into(),
+            last_name: "Zweig".into(),
+            company: String::new(),
+            numbers: vec![
+                Number {
+                    key: "bp",
+                    dial: "040123456".into(),
+                },
+                Number {
+                    key: "mb",
+                    dial: "01711234567".into(),
+                },
+            ],
+        }];
+        let ask = |query: &str| {
+            respond(
+                &parse_query(&format!("command=get_list&type=pb&ln=*&fn=*&bp=*&{query}")),
+                &rows,
+                &normalize,
+            )
+        };
+        let incoming = ask("hm=01711234567&reqsrc=auto");
+        assert!(
+            incoming.contains("<ln>Zweig (01711234567)</ln><fn>Gertrud</fn>"),
+            "{incoming}"
+        );
+        assert!(!incoming.contains("Zweig (040123456)"));
+        let manual = ask("hm=*&mb=*");
+        assert!(manual.contains("<ln>Zweig</ln><fn>Gertrud</fn>"));
+        assert!(manual.contains("<bp>040123456</bp><mb>01711234567</mb>"));
+        assert!(ask("hm=*&mb=*&reqsrc=auto").contains("total=\"0\""));
     }
 
     #[test]

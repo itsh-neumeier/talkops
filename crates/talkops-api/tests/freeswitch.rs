@@ -435,8 +435,12 @@ async fn inbound_routing(db: PgPool) {
             has(&a, "set", "effective_caller_id_number=030999888"),
             "{a:?}"
         );
-        assert!(has(&a, "set", "effective_caller_id_name=Müller x"), "{a:?}");
+        assert!(
+            has(&a, "set", "effective_caller_id_name=Müller x (030999888)"),
+            "{a:?}"
+        );
         assert!(has(&a, "set", "talkops_direction=inbound"));
+        assert!(has(&a, "set", "talkops_caller_name=Müller x"));
         // Phones get a codec choice, not just the trunk codec (AX86R: 488).
         assert!(
             has(
@@ -775,7 +779,11 @@ async fn ring_group_routing(db: PgPool) {
     .await;
     let a = actions(&xml);
     assert!(
-        has(&a, "set", "effective_caller_id_name=Support: Anna"),
+        has(
+            &a,
+            "set",
+            "effective_caller_id_name=Support: Anna (030999888)"
+        ),
         "{a:?}"
     );
     assert!(has(&a, "set", "talkops_direction=inbound"));

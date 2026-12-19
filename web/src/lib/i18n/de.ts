@@ -274,7 +274,7 @@ const de: Record<keyof typeof en, string> = {
 	'dect.roleHint':
 		'Das Mobilteil ist angemeldet, aber die Basis zeigt kein SIP-Konto? Dann läuft sie in der Rolle „All in one + internal telephony“. TalkOps braucht die Rolle „All in one“. Rolle an der Basis unter „System > Neustart und Rücksetzen“ ändern. Die Basis löscht dabei alle Einstellungen und Anmeldungen.',
 	'dect.directoryHint':
-		'Telefonbuch: Die Mobilteile zeigen das Verzeichnis TalkOps auf der Telefonbuch-Taste und der INT-Taste. Es enthält die Nebenstellen, die globalen Kontakte und die Telefonbuch-Bereiche dieses Telefons. Änderungen sind sofort sichtbar.',
+		'Nach einem Resync öffnet langes Drücken der Telefonbuchtaste die Auswahl „Intern“ und „Kontakte“. INT öffnet Nebenstellen und Voicemail. „Kontakte“ enthält globale Kontakte und die zugewiesenen Telefonbuch-Bereiche. Die Anruferkennung durchsucht beide Verzeichnisse. Spätere Kontaktänderungen brauchen keinen Resync.',
 	'dect.applyHint':
 		'TalkOps stößt die Basis nach dem Speichern an. „Resync“ lädt die Konfiguration erneut. Ohne Verbindung lädt die Basis sie einmal am Tag oder nach einem Start in ihrer Weboberfläche.',
 	'vendor.gigaset':

@@ -528,12 +528,14 @@ its factory settings.
 
 ### Phone book
 
-The file adds the corporate XML directory **TalkOps** to the base. The
-directory key and the INT key of each handset open it. The base also uses it
-to find the name for a caller number.
+The file adds two selectable XML directories: **Internal** and **Contacts**.
+Hold the directory key to open the chooser. The INT key opens **Internal**.
+The German labels are **Intern** and **Kontakte**. This is a directory list;
+TalkOps does not expose a tree of nested folders through this protocol.
 
-- The directory contains the enabled extensions, the global contacts and the
-  contacts of the phone book sections of this phone.
+- **Internal** contains enabled TalkOps extensions and the voicemail codes.
+- **Contacts** contains global contacts and contacts in this phone's assigned
+  sections. Automatic caller lookup searches both directories.
 - The base asks TalkOps for each search. Contact changes need no new
   provisioning.
 - The directory sends first and last names separately. Each search field
@@ -549,7 +551,11 @@ to find the name for a caller number.
 - The directory URL contains a key for this base. Keep the URL private. If you
   regenerate the provisioning credentials, the key changes. Then start the
   provisioning on the base again.
-- The file replaces a corporate XML directory that you set on the base.
+- The file manages both the public and corporate XML provider slots. It
+  replaces manual settings in these two slots. The public slot still uses
+  the private TalkOps endpoint; it does not publish contact data.
+- After the upgrade, start **Resync** once to install the new directory
+  assignments on the base. Later contact edits need no resync.
 
 A device test of the phone book is open.
 

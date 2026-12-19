@@ -552,12 +552,15 @@ die Werkseinstellungen zurück.
 
 ### Telefonbuch
 
-Die Datei richtet an der Basis das XML-Firmenverzeichnis **TalkOps** ein. Die
-Telefonbuch-Taste und die INT-Taste jedes Mobilteils öffnen es. Die Basis
-sucht darin auch den Namen zur Nummer eines Anrufers.
+Die Datei richtet zwei auswählbare XML-Verzeichnisse ein: **Intern** und
+**Kontakte**. Halte die Telefonbuchtaste für die Auswahl gedrückt. Die INT-Taste
+öffnet **Intern**. Dies ist eine Verzeichnisliste; TalkOps bildet darüber
+keinen Baum mit verschachtelten Unterordnern ab.
 
-- Das Verzeichnis enthält die aktiven Nebenstellen, die globalen Kontakte und
-  die Kontakte der Telefonbuch-Bereiche dieses Telefons.
+- **Intern** enthält aktive TalkOps-Nebenstellen und die Voicemail-Codes.
+- **Kontakte** enthält globale Kontakte sowie Kontakte aus den zugewiesenen
+  Bereichen dieses Telefons. Die automatische Anruferkennung durchsucht beide
+  Verzeichnisse.
 - Die Basis fragt TalkOps bei jeder Suche. Geänderte Kontakte brauchen keine
   neue Provisionierung.
 - Das Verzeichnis überträgt Vor- und Nachname getrennt. Jedes Suchfeld sucht
@@ -574,8 +577,12 @@ sucht darin auch den Namen zur Nummer eines Anrufers.
 - Die Adresse des Verzeichnisses enthält einen Schlüssel für diese Basis. Gib
   sie nicht weiter. Erzeugst du die Provisionierungs-Zugangsdaten neu, ändert
   sich der Schlüssel. Starte dann die Provisionierung an der Basis erneut.
-- Die Datei ersetzt ein XML-Firmenverzeichnis, das du an der Basis eingetragen
-  hast.
+- Die Datei verwaltet den öffentlichen und den Firmen-XML-Verzeichnisplatz.
+  Manuelle Einstellungen in diesen beiden Plätzen werden ersetzt. Auch der
+  öffentliche Platz nutzt den geschützten TalkOps-Endpunkt; er veröffentlicht
+  keine Kontakte.
+- Starte nach dem Update einmal **Resync**, damit die Basis die neue
+  Verzeichniszuordnung erhält. Spätere Kontaktänderungen brauchen keinen Resync.
 
 Ein Gerätetest des Telefonbuchs steht aus.
 

@@ -109,8 +109,13 @@ language is German. Verify the connected-party display on a real handset.
 
 ## Not used
 
-These parameter names appear only in a summary of the truncated parameter
-page. TalkOps does not send them: `WebUIAccounts.1.Password`,
-`FwUpdateUrl`, `FwUpdateStart` and the
-syslog parameters. The section "Internal telephony" gives the parameter
-for the role that TalkOps does not send.
+Research update of 2026-12-19: The official admin-password page now gives
+the supported representation. Do not treat the old password-format gap as
+current evidence. The template still does not emit that password. See the
+[complete provisioning research](gigaset-full-provisioning.md) for verified
+configuration paths, current coverage and the implementation proposal.
+
+The current template does not emit the administrator password, syslog
+settings or an update schedule. This is a TalkOps implementation gap, not
+evidence that Gigaset cannot provision them. The section "Internal telephony"
+gives the role parameter that TalkOps does not send.

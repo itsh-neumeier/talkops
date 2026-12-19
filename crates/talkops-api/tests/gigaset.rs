@@ -348,6 +348,10 @@ async fn directory_answers_searches_and_caller_lookups(db: PgPool) {
         .and_then(|url| url.split_once("/provisioning/").map(|p| p.1.to_owned()))
         .unwrap();
     assert!(path.starts_with("pb/7c2f80000001/"), "{path}");
+    let contacts_path = path.clone();
+    let path = path.strip_suffix("/c").unwrap().to_owned();
+    let internal_path = format!("{path}/i");
+    assert!(file.contains("XMLDir.0.ServerURL"));
     let ask = async |path: &str, query: &str| {
         // The base sends no credentials: the key in the URL admits it.
         let uri = format!("/provisioning/{path}?command=get%5flist&type=pb&{query}");
@@ -355,6 +359,46 @@ async fn directory_answers_searches_and_caller_lookups(db: PgPool) {
         (res.status(), body_string(res).await)
     };
     let all = "fn=%2a&hm=%2a&mb=%2a&in=%2a&bp=%2a&first=1&count=16";
+    let (_, contacts) = ask(&contacts_path, &format!("ln=*&{all}")).await;
+    assert!(contacts.contains(r#"total="2""#), "{contacts}");
+    assert!(
+        contacts.contains("Supplier") && contacts.contains("Müller"),
+        "{contacts}"
+    );
+    assert!(
+        !contacts.contains("Reception")
+            && !contacts.contains("Voicemail")
+            && !contacts.contains("Hidden"),
+        "{contacts}"
+    );
+    let (_, internal) = ask(&internal_path, &format!("ln=*&{all}")).await;
+    assert!(internal.contains(r#"total="4""#), "{internal}");
+    assert!(
+        internal.contains("Reception") && internal.contains("Voicemail"),
+        "{internal}"
+    );
+    assert!(
+        !internal.contains("Müller") && !internal.contains("Supplier"),
+        "{internal}"
+    );
+    // The automatic lookup selected on the handset must find both data sets.
+    for endpoint in [&internal_path, &contacts_path] {
+        let (_, lookup) = ask(endpoint, "ln=*&fn=*&hm=01711234567&reqsrc=auto").await;
+        assert!(lookup.contains("<ln>Müller</ln><fn>Zoe</fn>"), "{lookup}");
+        let (_, lookup) = ask(endpoint, "ln=*&fn=*&hm=%2a%2a201&reqsrc=auto").await;
+        assert!(lookup.contains("Reception"), "{lookup}");
+        let (_, lookup) = ask(endpoint, "ln=*&fn=*&hm=%2a97&reqsrc=auto").await;
+        assert!(
+            lookup.contains("Voicemail") && !lookup.contains("Erika"),
+            "{lookup}"
+        );
+        let (_, lookup) = ask(endpoint, "ln=*&fn=*&hm=089555999&reqsrc=auto").await;
+        assert!(lookup.contains(r#"total="0""#), "{lookup}");
+    }
+    assert_eq!(
+        ask(&format!("{path}/unknown"), "ln=*").await.0,
+        StatusCode::NOT_FOUND
+    );
     let (status, body) = ask(&path, &format!("ln=%2a&{all}")).await;
     assert_eq!(status, StatusCode::OK, "{body}");
     assert!(body.contains(r#"total="6""#), "{body}");

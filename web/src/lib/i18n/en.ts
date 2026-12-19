@@ -270,7 +270,7 @@ export default {
 	'dect.roleHint':
 		'The handset is registered but the base shows no SIP account? Then the base has the role "All in one + internal telephony". TalkOps needs the role "All in one". Change the role on the base under "System > Reboot and reset". The base then deletes all settings and registrations.',
 	'dect.directoryHint':
-		'Phone book: the handsets show the directory TalkOps on the directory key and the INT key. It contains the extensions, the global contacts and the phone book sections of this phone. Changes are visible immediately.',
+		'After a resync, holding the directory key opens the choice of Internal and Contacts. INT opens extensions and voicemail. Contacts contains global contacts and assigned phone book sections. Caller lookup searches both directories. Later contact edits need no resync.',
 	'dect.applyHint':
 		'TalkOps notifies the base after you save. "Resync" loads the configuration again. Without a connection, the base fetches it once a day or after a start in its web interface.',
 	'vendor.gigaset':

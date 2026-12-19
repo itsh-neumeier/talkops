@@ -145,14 +145,26 @@ fn single_cell_file_has_provider_and_registered_handsets() {
     assert_eq!(p["SipAccount.029e74a599.DisplayName"], "User 1 & <name>");
     assert_eq!(p["SipAccount.029e74a599.VoiceMailMailbox"], "*97");
     assert_eq!(p["hs.029e74a599.DECT_AC"], "4711");
-    // Corporate XML directory on the directory key, the INT key and for callers.
+    // Both directory slots are private TalkOps endpoints. The key opens the
+    // directory chooser; INT opens internal destinations. Caller lookup is shared.
     assert_eq!(
         p["XMLDir.1.ServerURL"],
-        "https://pbx.invalid/provisioning/pb/7c2f80000001/key"
+        "https://pbx.invalid/provisioning/pb/7c2f80000001/key/c"
     );
+    assert_eq!(
+        p["XMLDir.0.ServerURL"],
+        "https://pbx.invalid/provisioning/pb/7c2f80000001/key/i"
+    );
+    assert_eq!(p["XMLDir.0.WhitePagesDirName"], "Intern");
+    assert_eq!(p["XMLDir.1.WhitePagesDirName"], "Kontakte");
+    assert_eq!(p["Netdir.4.Activated"], "1");
     assert_eq!(p["Netdir.1.Activated"], "1");
-    for key in ["DirectAccessDir", "IntKeyDir", "AutoLookupDir"] {
-        assert_eq!(p[&format!("hs.029e74a599.{key}")], "20");
+    for (key, value) in [
+        ("DirectAccessDir", "3"),
+        ("IntKeyDir", "40"),
+        ("AutoLookupDir", "20"),
+    ] {
+        assert_eq!(p[&format!("hs.029e74a599.{key}")], value);
     }
     assert_eq!(p["hs.02b6ec8aa5.RegStatus"], "ToDeReg");
     assert!(!p.contains_key("SipAccount.02b6ec8aa5.AuthName"));

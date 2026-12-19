@@ -1211,8 +1211,8 @@ fn gigaset_key(token: &str) -> &str {
     token.get(..16).unwrap_or(token)
 }
 
-/// `pb/<mac>/<key>`: the corporate XML directory of a Gigaset base with the
-/// extensions, the global contacts and the contacts of the phone's sections.
+/// Gigaset directories: `/i` lists internal destinations, `/c` lists contacts.
+/// The legacy URL and automatic caller lookup search both sets of entries.
 async fn gigaset_directory(
     state: &AppState,
     rest: &str,
@@ -1221,6 +1221,15 @@ async fn gigaset_directory(
 ) -> ApiResult<Response> {
     use talkops_provisioning::gigaset_directory::{Number, Row, parse_query, respond};
     let (mac, key) = rest.split_once('/').ok_or(ApiError::NotFound)?;
+    let (key, scope) = match key.split_once('/') {
+        None => (key, "all"),
+        Some((key, scope @ ("i" | "c"))) => (key, scope),
+        Some(_) => return Err(ApiError::NotFound),
+    };
+    let query = parse_query(raw_query);
+    let lookup = query
+        .iter()
+        .any(|(key, value)| key == "reqsrc" && value.trim() == "auto");
     let mac = normalize_mac(mac).ok_or(ApiError::NotFound)?;
     let tenant = TenantId::DEFAULT;
     let secrets = phones::provisioning_secrets(&state.db, tenant, &state.secrets, false).await?;
@@ -1290,7 +1299,13 @@ async fn gigaset_directory(
             }],
         });
     }
+    if scope == "c" && !lookup {
+        rows.clear();
+    }
     for c in phones::list_contacts(&state.db, tenant).await? {
+        if scope == "i" && !lookup {
+            break;
+        }
         if c.section_id
             .is_some_and(|id| !phone.phonebook_sections.contains(&id))
         {
@@ -1317,9 +1332,7 @@ async fn gigaset_directory(
     }
     Ok(text(
         "text/xml; charset=utf-8",
-        respond(&parse_query(raw_query), &rows, &|n| {
-            plan.normalize_incoming(n)
-        }),
+        respond(&query, &rows, &|n| plan.normalize_incoming(n)),
     ))
 }
 

@@ -1226,6 +1226,8 @@ export default {
 	'contacts.none': 'The phonebook is empty.',
 	'contacts.hint':
 		'Shared phonebook, shown on all provisioned phones next to the internal directory.',
+	'contacts.firstName': 'First name',
+	'contacts.lastName': 'Last name',
 	'contacts.company': 'Company',
 	'contacts.work': 'Work',
 	'contacts.mobile': 'Mobile',

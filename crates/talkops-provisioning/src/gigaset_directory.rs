@@ -20,7 +20,22 @@ const MAX_COUNT: usize = 100;
 #[derive(Debug, Clone)]
 pub struct Row {
     pub name: String,
+    pub first_name: String,
+    pub last_name: String,
+    pub company: String,
     pub numbers: Vec<Number>,
+}
+
+impl Row {
+    fn field(&self, key: &str) -> &str {
+        match key {
+            "fn" => &self.first_name,
+            "ln" if self.first_name.is_empty() && self.last_name.is_empty() => &self.name,
+            "ln" => &self.last_name,
+            "cpn" => &self.company,
+            _ => &self.name,
+        }
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -105,7 +120,7 @@ fn glob(pattern: &str, text: &str) -> bool {
     p[pi..].iter().all(|c| *c == '*')
 }
 
-/// `Mei*` matches `Meier` and also `Max Meier`: TalkOps has one name field.
+/// `Mei*` also matches a word in a compound surname, such as `von Meier`.
 fn name_matches(pattern: &str, name: &str) -> bool {
     let name = fold(name);
     let mut start = true;
@@ -120,6 +135,7 @@ fn number_matches(
     pattern: &str,
     number: &Number,
     normalize: &dyn Fn(&str) -> Option<String>,
+    exact: bool,
 ) -> bool {
     let pattern: String = pattern
         .chars()
@@ -128,8 +144,25 @@ fn number_matches(
     if pattern.is_empty() {
         return false;
     }
+    // Caller lookup is an exact number, not a wildcard search. In particular,
+    // voicemail *97 must never match extension **97 (or any number ending 97).
+    if exact && (pattern.contains('*') || pattern.contains('#')) {
+        return pattern == number.dial;
+    }
     if let Some(extension) = number.dial.strip_prefix("**") {
+        if exact {
+            return pattern == extension;
+        }
+        if let Some(pattern) = pattern.strip_prefix("**") {
+            return glob(pattern, extension);
+        }
         return glob(&pattern, extension) || pattern == number.dial;
+    }
+    if exact {
+        return pattern == number.dial
+            || normalize(&pattern)
+                .zip(normalize(&number.dial))
+                .is_some_and(|(a, b)| a == b);
     }
     if glob(&pattern, &number.dial) {
         return true;
@@ -178,24 +211,34 @@ pub fn respond(
             .filter(|v| v.chars().any(|c| c != '*'))
             .map(|v| fold(&v.chars().take(64).collect::<String>()))
     };
-    let names: Vec<String> = NAME_KEYS.iter().filter_map(|k| criterion(k)).collect();
+    let names: Vec<(&str, String)> = NAME_KEYS
+        .iter()
+        .filter_map(|k| criterion(k).map(|p| (*k, p)))
+        .collect();
     let numbers: Vec<String> = NUMBER_KEYS.iter().filter_map(|k| criterion(k)).collect();
     let no_data = OTHER_KEYS.iter().any(|k| criterion(k).is_some());
+    let exact = get("reqsrc") == Some("auto");
 
     let mut found: Vec<&Row> = rows
         .iter()
         .filter(|row| {
             !no_data
                 && !row.numbers.is_empty()
-                && names.iter().all(|p| name_matches(p, &row.name))
-                && numbers
-                    .iter()
-                    .all(|p| row.numbers.iter().any(|n| number_matches(p, n, normalize)))
+                && names.iter().all(|(key, p)| name_matches(p, row.field(key)))
+                && numbers.iter().all(|p| {
+                    row.numbers
+                        .iter()
+                        .any(|n| number_matches(p, n, normalize, exact))
+                })
         })
         .collect();
-    found.sort_by(|a, b| match fold(&a.name).cmp(&fold(&b.name)) {
-        Ordering::Equal => a.name.cmp(&b.name),
-        order => order,
+    found.sort_by(|a, b| {
+        match (fold(a.field("ln")), fold(a.field("fn")))
+            .cmp(&(fold(b.field("ln")), fold(b.field("fn"))))
+        {
+            Ordering::Equal => a.name.cmp(&b.name),
+            order => order,
+        }
     });
 
     let total = found.len();
@@ -221,7 +264,13 @@ pub fn respond(
     let wants = |key: &str| query.iter().any(|(k, _)| k == key);
     let render = |row: &Row| {
         let mut out = String::from("<entry>");
-        out.push_str(&format!("<ln>{}</ln>", esc(&row.name)));
+        out.push_str(&format!("<ln>{}</ln>", esc(row.field("ln"))));
+        if wants("fn") {
+            out.push_str(&format!("<fn>{}</fn>", esc(row.field("fn"))));
+        }
+        if wants("cpn") {
+            out.push_str(&format!("<cpn>{}</cpn>", esc(row.field("cpn"))));
+        }
         for n in row.numbers.iter().filter(|n| wants(n.key)) {
             out.push_str(&format!("<{0}>{1}</{0}>", n.key, esc(&n.dial)));
         }
@@ -264,6 +313,9 @@ mod tests {
     fn row(name: &str, numbers: &[(&'static str, &str)]) -> Row {
         Row {
             name: name.into(),
+            first_name: String::new(),
+            last_name: String::new(),
+            company: String::new(),
             numbers: numbers
                 .iter()
                 .map(|(key, dial)| Number {
@@ -331,6 +383,48 @@ mod tests {
     }
 
     #[test]
+    fn separates_name_searches_and_sorts_by_surname() {
+        let rows = vec![
+            Row {
+                name: "Zoe Müller".into(),
+                first_name: "Zoe".into(),
+                last_name: "Müller".into(),
+                company: "Müller & <Co>".into(),
+                numbers: vec![Number {
+                    key: "mb",
+                    dial: "0171".into(),
+                }],
+            },
+            Row {
+                name: "Anna Zweig".into(),
+                first_name: "Anna".into(),
+                last_name: "Zweig".into(),
+                company: String::new(),
+                numbers: vec![Number {
+                    key: "bp",
+                    dial: "089".into(),
+                }],
+            },
+        ];
+        let ask = |q: &str| {
+            respond(
+                &parse_query(&format!("command=get_list&type=pb&{q}")),
+                &rows,
+                &normalize,
+            )
+        };
+        let body = ask("ln=*&fn=*&cpn=*&mb=*&bp=*");
+        assert_eq!(names(&body), ["Müller", "Zweig"]);
+        assert!(body.contains("<ln>Müller</ln><fn>Zoe</fn><cpn>Müller &amp; &lt;Co&gt;</cpn>"));
+        assert_eq!(names(&ask("ln=Mu*&fn=Zo*")), ["Müller"]);
+        assert!(names(&ask("ln=Zo*")).is_empty());
+        assert!(names(&ask("fn=Mu*")).is_empty());
+        assert_eq!(names(&ask("cpn=Mu*")), ["Müller"]);
+        let lookup = ask("ln=*&fn=*&hm=0171&reqsrc=auto");
+        assert!(lookup.contains("<ln>Müller</ln><fn>Zoe</fn>"));
+    }
+
+    #[test]
     fn searches_names_in_latin1_and_utf8() {
         // M%FC = "Mü" in ISO-8859-1, M%C3%BC in UTF-8.
         for pattern in ["M%FC%2a", "M%C3%BC%2a", "mu%2a", "M%fcller", "zoe%2a"] {
@@ -362,6 +456,28 @@ mod tests {
         assert!(names(&body).is_empty());
         let body = ask("ln=%2a&hm=%2a&mb=0171%2a&in=%2a&bp=%2a&first=1&count=5");
         assert_eq!(names(&body), ["Zoe Müller"]);
+    }
+
+    #[test]
+    fn caller_lookup_keeps_feature_codes_distinct_from_extensions() {
+        let rows = vec![
+            row("Erika Muster", &[("in", "**97")]),
+            row("Another extension", &[("in", "**197")]),
+            row("Voicemail", &[("in", "*97")]),
+        ];
+        let ask = |number: &str| {
+            respond(
+                &parse_query(&format!(
+                    "command=get_list&type=pb&ln=*&fn=*&hm={number}&reqsrc=auto"
+                )),
+                &rows,
+                &normalize,
+            )
+        };
+        assert_eq!(names(&ask("%2a97")), ["Voicemail"]);
+        assert_eq!(names(&ask("%2a%2a97")), ["Erika Muster"]);
+        assert_eq!(names(&ask("97")), ["Erika Muster"]);
+        assert!(names(&ask("%2a98")).is_empty());
     }
 
     #[test]

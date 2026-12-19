@@ -319,6 +319,13 @@ async fn directory_answers_searches_and_caller_lookups(db: PgPool) {
             json!({"number":"201","display_name":"Reception"}),
         )
         .await;
+    let (status, extension) = admin
+        .post(
+            "/api/v1/extensions",
+            json!({"number":"197","display_name":"Erika Weber"}),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{extension}");
     for contact in [
         json!({"name":"Zoe Müller","phone_mobile":"+491711234567"}),
         json!({"name":"Supplier","phone_work":"+4989555123","section_id":sections[0]}),
@@ -350,19 +357,40 @@ async fn directory_answers_searches_and_caller_lookups(db: PgPool) {
     let all = "fn=%2a&hm=%2a&mb=%2a&in=%2a&bp=%2a&first=1&count=16";
     let (status, body) = ask(&path, &format!("ln=%2a&{all}")).await;
     assert_eq!(status, StatusCode::OK, "{body}");
-    assert!(body.contains(r#"total="3""#), "{body}");
-    assert!(body.contains("<ln>Reception</ln><in>**201</in>"), "{body}");
+    assert!(body.contains(r#"total="6""#), "{body}");
+    assert!(
+        body.contains("<ln>Reception</ln><fn></fn><in>**201</in>"),
+        "{body}"
+    );
     assert!(body.contains("<ln>Supplier</ln>"), "{body}");
     assert!(!body.contains("Hidden"), "{body}");
     // ISO-8859-1 request and caller lookup.
     let (_, body) = ask(&path, &format!("ln=M%FC%2a&{all}")).await;
-    assert!(body.contains(r#"total="1""#) && body.contains("Zoe Müller"));
+    assert!(
+        body.contains(r#"total="1""#) && body.contains("<ln>Müller</ln><fn>Zoe</fn>"),
+        "{body}"
+    );
+    let (_, body) = ask(&path, "ln=*&fn=Zo%2a&first=1&count=16").await;
+    assert!(body.contains(r#"total="1""#), "{body}");
+    let (_, body) = ask(&path, "ln=Zo%2a&fn=*&first=1&count=16").await;
+    assert!(body.contains(r#"total="0""#), "{body}");
     let (_, body) = ask(
         &path,
         "ln=%2a&fn=%2a&hm=01711234567&first=1&count=1&reqsrc=auto",
     )
     .await;
-    assert!(body.contains("<ln>Zoe Müller</ln>"), "{body}");
+    assert!(body.contains("<ln>Müller</ln><fn>Zoe</fn>"), "{body}");
+    let (_, body) = ask(&path, "ln=*&fn=*&hm=%2a97&in=*&reqsrc=auto").await;
+    assert!(
+        body.contains(r#"total="1""#) && body.contains("<ln>Voicemail</ln>"),
+        "{body}"
+    );
+    assert!(!body.contains("Erika"), "{body}");
+    let (_, body) = ask(&path, "ln=*&fn=*&hm=%2a%2a197&in=*&reqsrc=auto").await;
+    assert!(
+        body.contains(r#"total="1""#) && body.contains("<ln>Weber</ln><fn>Erika</fn>"),
+        "{body}"
+    );
     // A wrong key and a key for another MAC give no data.
     let (status, _) = ask("pb/7c2f80000001/0000000000000000", "ln=%2a").await;
     assert_eq!(status, StatusCode::NOT_FOUND);

@@ -266,9 +266,37 @@ async fn internal_routing(db: PgPool) {
     );
     // National number via LEONET: national format, caller id without '+'.
     let a = internal_call(&router, &f.ext20, "030 123456").await;
+    assert!(
+        has(
+            &a,
+            "export",
+            "nolocal:origination_callee_id_name=Ausgehender Anruf"
+        ),
+        "{a:?}"
+    );
     assert!(has(&a, "bridge", &format!("{gw}/030123456")), "{a:?}");
     assert!(has(&a, "set", "effective_caller_id_number=49891234567"));
     assert!(has(&a, "set", "talkops_destination=+4930123456"));
+    let (_, mut settings) = f.admin.get("/api/v1/settings").await;
+    settings["default_language"] = json!("en");
+    assert_eq!(
+        f.admin.put("/api/v1/settings", settings.clone()).await.0,
+        StatusCode::OK
+    );
+    let english = internal_call(&router, &f.ext20, "030123456").await;
+    assert!(
+        has(
+            &english,
+            "export",
+            "nolocal:origination_callee_id_name=Outbound Call"
+        ),
+        "{english:?}"
+    );
+    settings["default_language"] = json!("de");
+    assert_eq!(
+        f.admin.put("/api/v1/settings", settings).await.0,
+        StatusCode::OK
+    );
     // Local number gets the area code.
     let a = internal_call(&router, &f.ext20, "555123").await;
     assert!(has(&a, "bridge", &format!("{gw}/089555123")), "{a:?}");

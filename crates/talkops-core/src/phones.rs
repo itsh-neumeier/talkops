@@ -896,6 +896,8 @@ pub async fn delete_section(pool: &PgPool, tenant: TenantId, id: Uuid) -> CoreRe
 pub struct Contact {
     pub id: Uuid,
     pub name: String,
+    pub first_name: String,
+    pub last_name: String,
     pub company: String,
     pub phone_work: String,
     pub phone_mobile: String,
@@ -907,17 +909,24 @@ pub struct Contact {
 impl Contact {
     /// The same label used by the shared phonebook and live call overview.
     pub fn display_name(&self) -> String {
-        if self.company.is_empty() || self.name.is_empty() {
-            format!("{}{}", self.name, self.company)
+        let name = combined_name(&self.first_name, &self.last_name, &self.name);
+        if self.company.is_empty() || name.is_empty() {
+            format!("{}{}", name, self.company)
         } else {
-            format!("{} ({})", self.name, self.company)
+            format!("{} ({})", name, self.company)
         }
     }
 }
 
 #[derive(Debug, Clone, Deserialize, utoipa::ToSchema)]
 pub struct ContactInput {
+    /// Legacy combined name. Used when separate names are omitted.
+    #[serde(default)]
     pub name: String,
+    #[serde(default)]
+    pub first_name: Option<String>,
+    #[serde(default)]
+    pub last_name: Option<String>,
     #[serde(default)]
     pub company: String,
     #[serde(default)]
@@ -931,7 +940,59 @@ pub struct ContactInput {
 }
 
 const CONTACT_COLUMNS: &str =
-    "id, name, company, phone_work, phone_mobile, phone_other, section_id";
+    "id, name, first_name, last_name, company, phone_work, phone_mobile, phone_other, section_id";
+
+/// Best-effort conversion of old labels. A comma explicitly means last, first.
+/// Without a comma, the first word is the given name and the rest the surname.
+/// Single labels stay in the surname field. The migration uses the same rules.
+pub fn split_contact_name(name: &str) -> (String, String) {
+    let name = name.split_whitespace().collect::<Vec<_>>().join(" ");
+    if let Some((last, first)) = name.split_once(',') {
+        return (first.trim().to_owned(), last.trim().to_owned());
+    }
+    match name.split_once(' ') {
+        Some((first, last)) => (first.to_owned(), last.to_owned()),
+        None => (String::new(), name),
+    }
+}
+
+fn combined_name(first: &str, last: &str, fallback: &str) -> String {
+    let name = [first.trim(), last.trim()]
+        .into_iter()
+        .filter(|s| !s.is_empty())
+        .collect::<Vec<_>>()
+        .join(" ");
+    if name.is_empty() {
+        fallback.trim().to_owned()
+    } else {
+        name
+    }
+}
+
+impl ContactInput {
+    pub(crate) fn names(&self) -> (String, String, String) {
+        if self.first_name.is_some() || self.last_name.is_some() {
+            let first = self
+                .first_name
+                .as_deref()
+                .unwrap_or_default()
+                .trim()
+                .to_owned();
+            let last = self
+                .last_name
+                .as_deref()
+                .unwrap_or_default()
+                .trim()
+                .to_owned();
+            // Explicit empty fields must not resurrect the old label on an edit.
+            let name = combined_name(&first, &last, "");
+            (name, first, last)
+        } else {
+            let (first, last) = split_contact_name(&self.name);
+            (self.name.trim().to_owned(), first, last)
+        }
+    }
+}
 
 fn clean_number(n: &str) -> CoreResult<String> {
     let n = n.trim();
@@ -958,10 +1019,14 @@ fn clean_number(n: &str) -> CoreResult<String> {
 }
 
 pub(crate) fn validate_contact(c: &ContactInput) -> CoreResult<[String; 3]> {
-    if c.name.trim().is_empty() {
+    let (name, first, last) = c.names();
+    if name.is_empty() {
         return Err(CoreError::Validation("name is required".into()));
     }
-    if c.name.trim().chars().count() > 100 || c.company.trim().chars().count() > 100 {
+    if [&name, &first, &last, &c.company]
+        .iter()
+        .any(|s| s.trim().chars().count() > 100)
+    {
         return Err(CoreError::Validation(
             "name and company: at most 100 characters".into(),
         ));
@@ -1062,17 +1127,20 @@ pub(crate) async fn insert_contact<'e>(
     [work, mobile, other]: &[String; 3],
 ) -> CoreResult<Contact> {
     let sql = format!(
-        "INSERT INTO contacts (tenant_id, name, company, phone_work, phone_mobile, phone_other, section_id)
-         VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING {CONTACT_COLUMNS}"
+        "INSERT INTO contacts (tenant_id, name, company, phone_work, phone_mobile, phone_other, section_id, first_name, last_name)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING {CONTACT_COLUMNS}"
     );
+    let (name, first, last) = c.names();
     Ok(sqlx::query_as(&sql)
         .bind(tenant)
-        .bind(c.name.trim())
+        .bind(name)
         .bind(c.company.trim())
         .bind(work)
         .bind(mobile)
         .bind(other)
         .bind(c.section_id)
+        .bind(first)
+        .bind(last)
         .fetch_one(db)
         .await?)
 }
@@ -1087,18 +1155,21 @@ pub(crate) async fn write_contact<'e>(
 ) -> CoreResult<Contact> {
     let sql = format!(
         "UPDATE contacts SET name = $3, company = $4, phone_work = $5, phone_mobile = $6, phone_other = $7,
-             section_id = $8, updated_at = now()
+             section_id = $8, first_name = $9, last_name = $10, updated_at = now()
          WHERE tenant_id = $1 AND id = $2 RETURNING {CONTACT_COLUMNS}"
     );
+    let (name, first, last) = c.names();
     Ok(sqlx::query_as(&sql)
         .bind(tenant)
         .bind(id)
-        .bind(c.name.trim())
+        .bind(name)
         .bind(c.company.trim())
         .bind(work)
         .bind(mobile)
         .bind(other)
         .bind(c.section_id)
+        .bind(first)
+        .bind(last)
         .fetch_one(db)
         .await?)
 }
@@ -1113,7 +1184,9 @@ pub(crate) async fn find_contact<'e>(
 ) -> CoreResult<Option<Contact>> {
     let sql = format!(
         "SELECT {CONTACT_COLUMNS} FROM contacts
-         WHERE tenant_id = $1 AND lower(name) = lower($2) AND section_id IS NOT DISTINCT FROM $3
+         WHERE tenant_id = $1
+             AND (lower(name) = lower($2) OR lower(concat_ws(' ', nullif(first_name, ''), nullif(last_name, ''))) = lower($2))
+             AND section_id IS NOT DISTINCT FROM $3
          ORDER BY id LIMIT 1"
     );
     Ok(sqlx::query_as(&sql)

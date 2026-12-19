@@ -1240,6 +1240,8 @@ const de: Record<keyof typeof en, string> = {
 	'contacts.none': 'Das Telefonbuch ist leer.',
 	'contacts.hint':
 		'Gemeinsames Telefonbuch, auf allen provisionierten Telefonen neben dem internen Verzeichnis sichtbar.',
+	'contacts.firstName': 'Vorname',
+	'contacts.lastName': 'Nachname',
 	'contacts.company': 'Firma',
 	'contacts.work': 'Geschäftlich',
 	'contacts.mobile': 'Mobil',

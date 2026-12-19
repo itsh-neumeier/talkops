@@ -851,6 +851,8 @@ export interface Firmware {
 export interface Contact {
 	id: string;
 	name: string;
+	first_name: string;
+	last_name: string;
 	company: string;
 	phone_work: string;
 	phone_mobile: string;

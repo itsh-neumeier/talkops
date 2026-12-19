@@ -536,7 +536,16 @@ to find the name for a caller number.
   contacts of the phone book sections of this phone.
 - The base asks TalkOps for each search. Contact changes need no new
   provisioning.
-- The search finds the start of each word in a name. `Mei` finds `Max Meier`.
+- The directory sends first and last names separately. Each search field
+  matches its own name part. A surname search for `Mei` finds `Max Meier`.
+- The entries are sorted by last name, then first name. Contact names can be
+  corrected in [Phone book](yealink.md#5-phonebook).
+- `*97` and `*98` have voicemail labels. Caller lookup compares these codes
+  exactly. It does not confuse `*97` with extension `**97`.
+- For outgoing calls, TalkOps sends the fallback label "Ausgehender Anruf"
+  when the system language is German. English systems keep "Outbound Call".
+  A connected-party update can replace this fallback with the actual name.
+  The display on a handset still needs a device test.
 - The directory URL contains a key for this base. Keep the URL private. If you
   regenerate the provisioning credentials, the key changes. Then start the
   provisioning on the base again.

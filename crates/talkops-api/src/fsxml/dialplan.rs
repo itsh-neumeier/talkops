@@ -589,6 +589,7 @@ async fn plan_internal(r: &Routing<'_>, req: &CallRequest) -> CoreResult<Vec<Act
             ));
             return Ok(actions);
         }
+        actions.push(outbound_display(&settings.default_language));
         actions.extend(
             plan_sip_address(
                 r,
@@ -719,6 +720,7 @@ async fn plan_internal(r: &Routing<'_>, req: &CallRequest) -> CoreResult<Vec<Act
     }
 
     actions.push(set("talkops_direction", "outbound"));
+    actions.push(outbound_display(&settings.default_language));
     actions.extend(outbound_actions(
         catalog,
         &dial_plan,
@@ -1342,6 +1344,23 @@ fn codec_string(codecs: &[String]) -> String {
         })
         .collect::<Vec<_>>()
         .join(",")
+}
+
+/// FreeSWITCH otherwise sends the fixed English label "Outbound Call".
+/// Set only the called leg's default; a later connected-party update can
+/// still provide the actual destination name.
+fn outbound_display(language: &str) -> Action {
+    (
+        "export",
+        format!(
+            "nolocal:origination_callee_id_name={}",
+            if language == "de" {
+                "Ausgehender Anruf"
+            } else {
+                "Outbound Call"
+            }
+        ),
+    )
 }
 
 pub(crate) fn outbound_actions(

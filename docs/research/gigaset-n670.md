@@ -94,6 +94,19 @@ Verify on a device: HTTPS URL in `ServerURL`, the URL length limit of the
 N670, dialing of an `in` number with the prefix `**`, umlauts, list mode and
 paging, caller lookup.
 
+## Name fields and caller lookup (2026-12-19)
+
+The [XML Phonebooks FAQ](https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20XML%20Phonebooks/)
+defines `fn` as first name, `ln` as surname and `cpn` as company name. TalkOps
+now stores separate contact names and searches each requested field separately.
+Caller lookup (`reqsrc=auto`) uses exact numbers. Stars in a feature code are
+literal characters for caller lookup. Manual searches still accept wildcards.
+
+The FreeSWITCH [channel variables reference](https://developer.signalwire.com/freeswitch/reference/channel-variables/)
+defines `origination_callee_id_name` for the called leg. TalkOps sets this
+fallback to "Ausgehender Anruf" for outgoing device calls when the system
+language is German. Verify the connected-party display on a real handset.
+
 ## Not used
 
 These parameter names appear only in a summary of the truncated parameter

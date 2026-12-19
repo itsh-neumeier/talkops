@@ -51,6 +51,8 @@ const accounts: PhoneAccount[] = [
 ];
 const key: LineKey = { key: 2, type: 'speed_dial', value: '**103', label: 'Workshop', account: 1 };
 const contact = (id: string, section_id: string | null, extra: Partial<Contact> = {}): Contact => ({
+	first_name: '',
+	last_name: '',
 	id,
 	name: id,
 	company: '',

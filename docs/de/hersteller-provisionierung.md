@@ -560,7 +560,17 @@ sucht darin auch den Namen zur Nummer eines Anrufers.
   die Kontakte der Telefonbuch-Bereiche dieses Telefons.
 - Die Basis fragt TalkOps bei jeder Suche. Geänderte Kontakte brauchen keine
   neue Provisionierung.
-- Die Suche findet den Anfang jedes Wortes im Namen. `Mei` findet `Max Meier`.
+- Das Verzeichnis überträgt Vor- und Nachname getrennt. Jedes Suchfeld sucht
+  im zugehörigen Namensteil. Die Nachnamensuche `Mei` findet `Max Meier`.
+- Die Sortierung erfolgt nach Nachname, dann Vorname. Namen kannst du im
+  [Telefonbuch](yealink.md#5-telefonbuch) korrigieren.
+- `*97` und `*98` haben Voicemail-Bezeichnungen. Die automatische
+  Rufnummernsuche vergleicht die Codes exakt und verwechselt `*97` nicht
+  mit der Nebenstelle `**97`.
+- Bei ausgehenden Anrufen sendet TalkOps bei deutscher Systemsprache als
+  Ersatzbezeichnung „Ausgehender Anruf“. Bei Englisch bleibt „Outbound Call“.
+  Eine spätere Namensmeldung der Gegenstelle kann diesen Text ersetzen.
+  Die Anzeige auf dem Mobilteil muss noch am Gerät geprüft werden.
 - Die Adresse des Verzeichnisses enthält einen Schlüssel für diese Basis. Gib
   sie nicht weiter. Erzeugst du die Provisionierungs-Zugangsdaten neu, ändert
   sich der Schlüssel. Starte dann die Provisionierung an der Basis erneut.

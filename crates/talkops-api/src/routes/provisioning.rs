@@ -1244,23 +1244,52 @@ async fn gigaset_directory(
     {
         return Err(ApiError::NotFound);
     }
-    let plan = settings::get(&state.db, tenant).await?.dial_plan();
+    let settings = settings::get(&state.db, tenant).await?;
+    let plan = settings.dial_plan();
     let mut rows: Vec<Row> = extensions::list(&state.db, tenant)
         .await?
         .into_iter()
         .filter(|e| e.enabled)
-        .map(|e| Row {
-            numbers: vec![Number {
-                key: "in",
-                dial: format!("**{}", e.number),
-            }],
-            name: if e.display_name.is_empty() {
-                e.number
-            } else {
-                e.display_name
-            },
+        .map(|e| {
+            let (first_name, last_name) = phones::split_contact_name(&e.display_name);
+            Row {
+                first_name,
+                last_name,
+                company: String::new(),
+                numbers: vec![Number {
+                    key: "in",
+                    dial: format!("**{}", e.number),
+                }],
+                name: if e.display_name.is_empty() {
+                    e.number
+                } else {
+                    e.display_name
+                },
+            }
         })
         .collect();
+    for (number, name) in [
+        ("*97", "Voicemail"),
+        (
+            "*98",
+            if settings.default_language == "de" {
+                "Voicemail mit PIN"
+            } else {
+                "Voicemail with PIN"
+            },
+        ),
+    ] {
+        rows.push(Row {
+            name: name.into(),
+            first_name: String::new(),
+            last_name: name.into(),
+            company: String::new(),
+            numbers: vec![Number {
+                key: "in",
+                dial: number.into(),
+            }],
+        });
+    }
     for c in phones::list_contacts(&state.db, tenant).await? {
         if c.section_id
             .is_some_and(|id| !phone.phonebook_sections.contains(&id))
@@ -1269,6 +1298,9 @@ async fn gigaset_directory(
         }
         rows.push(Row {
             name: c.display_name(),
+            first_name: c.first_name,
+            last_name: c.last_name,
+            company: c.company,
             numbers: [
                 ("bp", &c.phone_work),
                 ("mb", &c.phone_mobile),

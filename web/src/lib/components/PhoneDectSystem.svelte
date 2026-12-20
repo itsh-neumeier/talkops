@@ -125,6 +125,29 @@
 		}
 	}
 
+	/** Records the role that the base has; the device itself does not change. */
+	async function saveRole(select: HTMLSelectElement) {
+		busy = true;
+		error = '';
+		message = '';
+		try {
+			const next = await api.put<DectSystem>(`/phones/${phoneId}/dect/role`, {
+				internal_telephony: select.value === 'internal'
+			});
+			// Unsaved input in the lists below stays.
+			if (system) {
+				system.internal_telephony = next.internal_telephony;
+				system.max_handsets = next.max_handsets;
+			}
+			message = await applyOnBase();
+		} catch (e) {
+			error = errorMessage(e);
+		} finally {
+			select.value = system?.internal_telephony ? 'internal' : 'standard';
+			busy = false;
+		}
+	}
+
 	async function saveHandset(account: PhoneAccount) {
 		const h = handsets[account.device_id] ?? blankHandset(account.device_id, account.account_index);
 		busy = true;
@@ -180,6 +203,24 @@
 	<ErrorBox {error} />
 	{#if message}<p class="text-sm text-emerald-700 dark:text-emerald-400">{message}</p>{/if}
 	{#if system}
+		<div class="max-w-md">
+			<label for="dect-role">{t('dect.role')}</label>
+			<select
+				id="dect-role"
+				class="input"
+				disabled={disabled || busy}
+				value={system.internal_telephony ? 'internal' : 'standard'}
+				onchange={(e) => saveRole(e.currentTarget)}
+			>
+				<option value="standard">{t('dect.roleStandard')}</option>
+				<option value="internal">{t('dect.roleInternal')}</option>
+			</select>
+		</div>
+		<p class="hint">{t('dect.roleHint')}</p>
+		{#if system.internal_telephony}<p class="hint">
+				{t('dect.roleInternalHint', { n: system.max_handsets })}
+			</p>{/if}
+
 		<h3>{t('dect.cells')}</h3>
 		<p class="hint">{t('dect.cellsHint', { n: system.max_cells })}</p>
 		{#if cells.length === 0}
@@ -299,7 +340,6 @@
 
 		<h3>{t('dect.handsets')}</h3>
 		<p class="hint">{t('dect.handsetsHint')}</p>
-		<p class="hint">{t('dect.roleHint')}</p>
 		{#if accounts.length === 0}
 			<p class="text-sm text-slate-500">{t('phones.noAccountsYet')}</p>
 		{:else}

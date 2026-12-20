@@ -386,10 +386,15 @@ export default {
 	'dect.stateMissing': 'No IPUI: the base gets no account for this handset.',
 	'dect.handsetRemoveConfirm':
 		'Remove the handset data of {number}? A registered handset stays on the base. Set "Deregister" and resync first to remove it from the base.',
+	'dect.role': 'Role of the base',
+	'dect.roleStandard': 'All in one',
+	'dect.roleInternal': 'All in one + internal telephony',
 	'dect.roleHint':
-		'The handset is registered but the base shows no SIP account? Then the base has the role "All in one + internal telephony". TalkOps needs the role "All in one". Change the role on the base under "System > Reboot and reset". The base then deletes all settings and registrations.',
+		'Select the role that is set on the base. If the base shows the menu "SIP accounts" and internal numbers such as 11, the role is "internal telephony". TalkOps does not change the role on the base.',
+	'dect.roleInternalHint':
+		'Each handset gets its own SIP account (trunk_0000 to trunk_0007), which also has the voicemail settings. Up to {n} handsets and only one base station are possible. If a handset was registered before, check its account on the base under "SIP accounts > Assignments". Automatic assignment needs a new registration and firmware 2.70 or later.',
 	'dect.directoryHint':
-		'After a resync, the base downloads the TalkOps phone book every day as its central phone book (up to 2000 entries). All handsets use it for the directory key, the INT key and caller names. It contains extensions, voicemail, global contacts and assigned phone book sections. For contact changes before the next download, click "Refresh now" in the base.',
+		'Directory key: central phone book with the global contacts and the assigned phone book sections (up to 2000 entries). The base downloads it every day and uses it for caller names. For contact changes before the next download, click "Refresh now" in the base. INT key: list "Internal" with extensions and voicemail. It comes directly from TalkOps and is always up to date.',
 	'dect.applyHint':
 		'TalkOps notifies the base after you save. "Resync" loads the configuration again. Without a connection, the base fetches it once a day or after a start in its web interface.',
 	'vendor.gigaset':

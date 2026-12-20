@@ -119,6 +119,7 @@ fn single_cell_file_has_provider_and_registered_handsets() {
             password: "sync&secret".into(),
         }),
         registration_start: Some(1_797_600_000),
+        internal_telephony: false,
     };
     let body = render(&s, Some(&dect)).unwrap();
     let doc = roxmltree::Document::parse(&body).unwrap();

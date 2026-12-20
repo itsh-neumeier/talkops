@@ -8,7 +8,7 @@
 - Status: Completed; device test open
 - Branch: claude/gigaset-internal-telephony
 - Base commit: 202f4fe68224b981ba61a7b3785049d507278ea9
-- Related commits or PR: Pending
+- Related commits or PR: [#134](https://github.com/itsh-neumeier/talkops/pull/134)
 
 ## Goal
 
@@ -43,7 +43,8 @@ phone book contains contacts only. The INT key opens the list "Internal".
 
 ## Checks
 
-- Local results and CI results: see the PR.
+- First CI run: one existing test did not set the new field (corrected). The web
+  job failed because a Microsoft package server returned 403.
 - Not run locally: Rust checks and the web build. Cargo and npm are not
   installed and Docker is stopped.
 - Not run: device test on an N670.
@@ -52,11 +53,11 @@ phone book contains contacts only. The INT key opens the list "Internal".
 ## Dependencies and open work
 
 - Device test: role selection, mailbox, assignment, INT key and lists.
-- The change is not released.
+- Release 1.9.2: see `20261220-claude-release-1.9.2.md`.
 
 ## Next action
 
-Review the PR. Release only after a request from the user.
+Do the device test after the server update.
 
 ## References
 

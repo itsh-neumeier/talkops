@@ -148,27 +148,29 @@ fn single_cell_file_has_provider_and_registered_handsets() {
     assert_eq!(p["hs.029e74a599.ShowMissedNetAM"], "1");
     assert_eq!(p["SipProvider.0.MWISubscription"], "1");
     assert_eq!(p["hs.029e74a599.DECT_AC"], "4711");
-    // Both directory slots are private TalkOps endpoints. The key opens the
-    // directory chooser; INT opens internal destinations. Caller lookup is shared.
-    assert_eq!(
-        p["XMLDir.1.ServerURL"],
-        "https://pbx.invalid/provisioning/pb/7c2f80000001/key/c"
-    );
-    assert_eq!(
-        p["XMLDir.0.ServerURL"],
-        "https://pbx.invalid/provisioning/pb/7c2f80000001/key/i"
-    );
-    assert_eq!(p["XMLDir.0.WhitePagesDirName"], "Intern");
-    assert_eq!(p["XMLDir.1.WhitePagesDirName"], "Kontakte");
-    assert_eq!(p["Netdir.4.Activated"], "1");
-    assert_eq!(p["Netdir.1.Activated"], "1");
-    for (key, value) in [
-        ("DirectAccessDir", "3"),
-        ("IntKeyDir", "40"),
-        ("AutoLookupDir", "20"),
+    // The central phone book (number 30) serves both keys and caller lookup.
+    // The XML directories of earlier versions are switched off.
+    for (name, value) in [
+        (
+            "CentralBook.0.ServerURL",
+            "https://pbx.invalid/provisioning/pb/7c2f80000001/key/phonebook.xml",
+        ),
+        ("CentralBook.0.Name", "Telefonbuch"),
+        ("CentralBook.0.DownloadTime", "03:00"),
+        ("CentralBook.0.MaxSearchResult", "99"),
+        ("CentralBook.0.StartWithList", "1"),
+        ("CentralBook.0.SortBy", "surname"),
+        ("CentralBook.0.SearchAnywhereInName", "1"),
+        ("Netdir.21.Activated", "1"),
+        ("Netdir.1.Activated", "0"),
+        ("Netdir.4.Activated", "0"),
+        ("hs.029e74a599.DirectAccessDir", "30"),
+        ("hs.029e74a599.IntKeyDir", "30"),
+        ("hs.029e74a599.AutoLookupDir", "30"),
     ] {
-        assert_eq!(p[&format!("hs.029e74a599.{key}")], value);
+        assert_eq!(p[name], value, "{name}");
     }
+    assert!(!body.contains("XMLDir."));
     assert_eq!(p["hs.02b6ec8aa5.RegStatus"], "ToDeReg");
     assert!(!p.contains_key("SipAccount.02b6ec8aa5.AuthName"));
     assert!(!body.contains("0200000003"));

@@ -193,6 +193,9 @@ mapping for them.
 
 ## Directory separation implemented in this task
 
+[ADR 0059](../adr/0059-gigaset-central-phone-book.md) replaced these
+assignments with the central phone book on 2026-12-20.
+
 Gigaset documents two XML provider slots and directory selection by number.
 TalkOps uses the white-page protocol in each slot:
 

@@ -43,6 +43,8 @@ uses an account index only. TalkOps has no data for base stations.
 
 ## Addition of 2026-12-17: phone book
 
+[ADR 0059](0059-gigaset-central-phone-book.md) supersedes this section.
+
 The base reads the TalkOps phone book as corporate XML directory
 (`XMLDir.1.*`, Gigaset Phonebook Search protocol). The protocol document
 allows only HTTP Digest authentication. TalkOps has only Basic

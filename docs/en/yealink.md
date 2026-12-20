@@ -252,6 +252,19 @@ Robust. Wi-Fi handsets use HD by default. See
 
 ## 5. Phonebook
 
+Store **First name** and **Last name** separately in the phone book. At least
+one name field is required. For a company or group, use the last name field.
+Yealink receives the combined first and last name. Gigaset receives separate
+first and last name fields, with separate search criteria.
+
+The upgrade splits existing labels automatically. A comma means "Last name,
+First name". Without a comma, the first word becomes the first name and the
+remaining words become the last name. A single word stays in the last name.
+The database keeps the original label until you edit the entry. Check names
+with several given names, titles, companies or groups and correct the fields.
+CSV columns for first and last names take precedence over a combined name.
+
+
 Every phone shows **Internal** (all enabled extensions) and **Contacts** (the
 global phone book: all contacts without a section). The internal directory
 uses `**101` to call extension `101`. TalkOps does not add a country code or
@@ -323,9 +336,9 @@ stores anything. The dialog offers the **sample file** for download
 (`phonebook-sample.csv`):
 
 ```csv
-Name,Company,Work,Mobile,Other,Section
-Erika Mustermann,Musterfirma GmbH,030 23125 101,0171 3920001,,
-Max Mustermann,,,0171 3920002,030 23125 102,Family
+Name,Company,Work,Mobile,Other,Section,First Name,Last Name
+Erika Mustermann,Musterfirma GmbH,030 23125 101,0171 3920001,,,Erika,Mustermann
+Max Mustermann,,,0171 3920002,030 23125 102,Family,Max,Mustermann
 ```
 
 - **Delimiter** semicolon, comma or tab; encoding UTF-8 or Windows (Excel

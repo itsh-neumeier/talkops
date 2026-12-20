@@ -668,6 +668,8 @@ mod tests {
             devices: vec![],
             numbers: vec![],
             contacts: vec![Contact {
+                first_name: Default::default(),
+                last_name: Default::default(),
                 id: Uuid::new_v4(),
                 name: "Family Vollmeier (Maria)".into(),
                 company: "".into(),
@@ -747,6 +749,8 @@ mod tests {
             name: "Familie Zweig".into(),
         };
         let entry = |name: &str, company: &str, section: Option<Uuid>| Contact {
+            first_name: Default::default(),
+            last_name: Default::default(),
             id: Uuid::new_v4(),
             name: name.into(),
             company: company.into(),

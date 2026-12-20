@@ -504,6 +504,20 @@ async fn render_phone_config_inner(
             &overrides.parameters,
         )
         .map_err(ApiError::BadRequest)?;
+        let body = if model.vendor == "gigaset" {
+            super::gigaset::apply(
+                state,
+                tenant,
+                phone,
+                &body,
+                &prov.base_url,
+                &directory_token,
+                redacted,
+            )
+            .await?
+        } else {
+            body
+        };
         // Hash again: parameter overrides change the file after rendering.
         return Ok(
             if talkops_provisioning::vendors::cisco_enterprise(&model.id)
@@ -726,6 +740,11 @@ async fn serve_inner(
     if state.limiter.blocked(&limiter_key) {
         return ApiError::TooManyRequests.into_response();
     }
+    if let Some(rest) = path.strip_prefix("gs/") {
+        return super::gigaset::native(&state, rest, headers, &parts.method, &limiter_key)
+            .await
+            .unwrap_or_else(|err| err.into_response());
+    }
     // Cisco Enterprise phones send no credentials; a per-phone token admits them.
     if let Some(rest) = path.strip_prefix("cisco/directory/") {
         return cisco_directory(&state, rest, &query, headers, &limiter_key)
@@ -831,7 +850,7 @@ async fn serve_inner(
         p if p.starts_with("firmware/") => return firmware(&state, p).await,
         p if gigaset_root_file(p).is_some() => {
             let mac = gigaset_root_file(p).unwrap_or_default();
-            gigaset_file(&state, &mac, headers, ip.as_deref()).await
+            gigaset_file(&state, &mac, headers, ip.as_deref(), &parts.method).await
         }
         p => match p.strip_suffix(".cfg").and_then(normalize_mac) {
             Some(mac) if p.len() == 16 => {
@@ -896,6 +915,7 @@ async fn gigaset_file(
     mac: &str,
     headers: &HeaderMap,
     ip: Option<&str>,
+    method: &axum::http::Method,
 ) -> ApiResult<Response> {
     let (tenant, phone) = phones::find_by_mac(&state.db, mac)
         .await?
@@ -907,7 +927,20 @@ async fn gigaset_file(
     if tenant != TenantId::DEFAULT || model.vendor != "gigaset" {
         return Err(ApiError::NotFound);
     }
-    native_artifact(state, &format!("devices/{mac}/{mac}.xml"), headers, ip).await
+    let (_, revision, defaults_revision, _) = super::gigaset::load(state, tenant, phone.id).await?;
+    let response = native_artifact(state, &format!("devices/{mac}/{mac}.xml"), headers, ip).await?;
+    if response.status() == StatusCode::OK && method == axum::http::Method::GET {
+        talkops_core::gigaset::record_download(
+            &state.db,
+            tenant,
+            phone.id,
+            "base",
+            revision,
+            defaults_revision,
+        )
+        .await?;
+    }
+    Ok(response)
 }
 
 /// Cells and handsets of a Gigaset system for its provisioning file. A
@@ -1211,8 +1244,8 @@ fn gigaset_key(token: &str) -> &str {
     token.get(..16).unwrap_or(token)
 }
 
-/// `pb/<mac>/<key>`: the corporate XML directory of a Gigaset base with the
-/// extensions, the global contacts and the contacts of the phone's sections.
+/// Gigaset directories: `/i` lists internal destinations, `/c` lists contacts.
+/// The legacy URL and automatic caller lookup search both sets of entries.
 async fn gigaset_directory(
     state: &AppState,
     rest: &str,
@@ -1221,6 +1254,15 @@ async fn gigaset_directory(
 ) -> ApiResult<Response> {
     use talkops_provisioning::gigaset_directory::{Number, Row, parse_query, respond};
     let (mac, key) = rest.split_once('/').ok_or(ApiError::NotFound)?;
+    let (key, scope) = match key.split_once('/') {
+        None => (key, "all"),
+        Some((key, scope @ ("i" | "c"))) => (key, scope),
+        Some(_) => return Err(ApiError::NotFound),
+    };
+    let query = parse_query(raw_query);
+    let lookup = query
+        .iter()
+        .any(|(key, value)| key == "reqsrc" && value.trim() == "auto");
     let mac = normalize_mac(mac).ok_or(ApiError::NotFound)?;
     let tenant = TenantId::DEFAULT;
     let secrets = phones::provisioning_secrets(&state.db, tenant, &state.secrets, false).await?;
@@ -1244,24 +1286,59 @@ async fn gigaset_directory(
     {
         return Err(ApiError::NotFound);
     }
-    let plan = settings::get(&state.db, tenant).await?.dial_plan();
+    let settings = settings::get(&state.db, tenant).await?;
+    let plan = settings.dial_plan();
     let mut rows: Vec<Row> = extensions::list(&state.db, tenant)
         .await?
         .into_iter()
         .filter(|e| e.enabled)
-        .map(|e| Row {
-            numbers: vec![Number {
-                key: "in",
-                dial: format!("**{}", e.number),
-            }],
-            name: if e.display_name.is_empty() {
-                e.number
-            } else {
-                e.display_name
-            },
+        .map(|e| {
+            let (first_name, last_name) = phones::split_contact_name(&e.display_name);
+            Row {
+                first_name,
+                last_name,
+                company: String::new(),
+                numbers: vec![Number {
+                    key: "in",
+                    dial: format!("**{}", e.number),
+                }],
+                name: if e.display_name.is_empty() {
+                    e.number
+                } else {
+                    e.display_name
+                },
+            }
         })
         .collect();
+    for (number, name) in [
+        ("*97", "Voicemail"),
+        (
+            "*98",
+            if settings.default_language == "de" {
+                "Voicemail mit PIN"
+            } else {
+                "Voicemail with PIN"
+            },
+        ),
+    ] {
+        rows.push(Row {
+            name: name.into(),
+            first_name: String::new(),
+            last_name: name.into(),
+            company: String::new(),
+            numbers: vec![Number {
+                key: "in",
+                dial: number.into(),
+            }],
+        });
+    }
+    if scope == "c" && !lookup {
+        rows.clear();
+    }
     for c in phones::list_contacts(&state.db, tenant).await? {
+        if scope == "i" && !lookup {
+            break;
+        }
         if c.section_id
             .is_some_and(|id| !phone.phonebook_sections.contains(&id))
         {
@@ -1269,6 +1346,9 @@ async fn gigaset_directory(
         }
         rows.push(Row {
             name: c.display_name(),
+            first_name: c.first_name,
+            last_name: c.last_name,
+            company: c.company,
             numbers: [
                 ("bp", &c.phone_work),
                 ("mb", &c.phone_mobile),
@@ -1285,9 +1365,7 @@ async fn gigaset_directory(
     }
     Ok(text(
         "text/xml; charset=utf-8",
-        respond(&parse_query(raw_query), &rows, &|n| {
-            plan.normalize_incoming(n)
-        }),
+        respond(&query, &rows, &|n| plan.normalize_incoming(n)),
     ))
 }
 

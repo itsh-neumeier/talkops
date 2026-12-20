@@ -62,6 +62,7 @@ nächste freie Nummer; überholte ADRs werden nicht gelöscht, sondern auf
 | [0055](0055-cuda-gpu-speech-recognition.md) | Speech recognition on NVIDIA GPUs (`cuda-stt`) | Proposed |
 | [0056](0056-coral-model-upload.md) | Coral model library and upload by the administrator | Proposed |
 | [0057](0057-trunk-over-vpn-network-service.md) | Trunk over VPN: Sofia profile per VPN and a host network service | Accepted |
+| [0058](0058-gigaset-policy-and-handset-provisioning.md) | Gigaset policies and handset provisioning | Accepted |
 
 Vorlage: [`template.md`](template.md)
 

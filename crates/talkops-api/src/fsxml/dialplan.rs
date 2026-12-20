@@ -589,6 +589,7 @@ async fn plan_internal(r: &Routing<'_>, req: &CallRequest) -> CoreResult<Vec<Act
             ));
             return Ok(actions);
         }
+        actions.push(outbound_display(&settings.default_language));
         actions.extend(
             plan_sip_address(
                 r,
@@ -719,6 +720,7 @@ async fn plan_internal(r: &Routing<'_>, req: &CallRequest) -> CoreResult<Vec<Act
     }
 
     actions.push(set("talkops_direction", "outbound"));
+    actions.push(outbound_display(&settings.default_language));
     actions.extend(outbound_actions(
         catalog,
         &dial_plan,
@@ -1344,6 +1346,47 @@ fn codec_string(codecs: &[String]) -> String {
         .join(",")
 }
 
+/// FreeSWITCH otherwise sends the fixed English label "Outbound Call".
+/// Set only the called leg's default; a later connected-party update can
+/// still provide the actual destination name.
+fn outbound_display(language: &str) -> Action {
+    (
+        "export",
+        format!(
+            "nolocal:origination_callee_id_name={}",
+            if language == "de" {
+                "Ausgehender Anruf"
+            } else {
+                "Outbound Call"
+            }
+        ),
+    )
+}
+
+/// Some handsets render only the SIP display name. Keep the public caller
+/// number there as well, while call records retain the original name/number.
+fn incoming_display_name(
+    plan: &DialPlanSettings,
+    caller: Option<&str>,
+    name: &str,
+    display: &str,
+) -> String {
+    let numeric_name = name
+        .chars()
+        .all(|c| c.is_ascii_digit() || matches!(c, '+' | ' ' | '-' | '(' | ')' | '.'));
+    if caller.is_none()
+        || name == display
+        || numeric_name && plan.normalize_incoming(name).as_deref() == caller
+    {
+        return display.to_owned();
+    }
+    if name.contains(display) {
+        name.to_owned()
+    } else {
+        format!("{name} ({display})")
+    }
+}
+
 pub(crate) fn outbound_actions(
     catalog: &PresetCatalog,
     dial_plan: &DialPlanSettings,
@@ -1532,6 +1575,7 @@ async fn plan_public(r: &Routing<'_>, req: &CallRequest) -> CoreResult<Vec<Actio
         .filter(|n| !n.is_empty() && *n != req.caller_number)
         .unwrap_or_else(|| display.clone());
 
+    let caller_display = incoming_display_name(&dial_plan, caller_e164.as_deref(), &name, &display);
     let mut actions = vec![
         ("export", format!("talkops_tenant_id={tenant}")),
         (
@@ -1552,7 +1596,7 @@ async fn plan_public(r: &Routing<'_>, req: &CallRequest) -> CoreResult<Vec<Actio
         ),
         set("talkops_caller_name", name.clone()),
         set("effective_caller_id_number", display),
-        set("effective_caller_id_name", name.clone()),
+        set("effective_caller_id_name", caller_display.clone()),
         (
             "export",
             format!(
@@ -1622,7 +1666,17 @@ async fn plan_public(r: &Routing<'_>, req: &CallRequest) -> CoreResult<Vec<Actio
         (NumberDestination::Extension, Some(main)) if !extra_extensions.is_empty() => {
             ring_extensions(r, tenant, main, &extra_extensions).await?
         }
-        _ => route_to(r, tenant, destination_type, destination_id, &name, 0).await?,
+        _ => {
+            route_to(
+                r,
+                tenant,
+                destination_type,
+                destination_id,
+                &caller_display,
+                0,
+            )
+            .await?
+        }
     };
     // A bare rejection needs no call variables.
     if routed.first().is_some_and(|(app, _)| *app == "respond") {
@@ -2354,6 +2408,32 @@ mod tests {
             codec_profile: profile,
             video: None,
         }
+    }
+
+    #[test]
+    fn incoming_display_retains_the_number_and_does_not_duplicate_numeric_names() {
+        let plan = DialPlanSettings::default();
+        assert_eq!(
+            incoming_display_name(&plan, Some("+4930999888"), "Gertrud Zweig", "030999888"),
+            "Gertrud Zweig (030999888)"
+        );
+        assert_eq!(
+            incoming_display_name(&plan, Some("+4930999888"), "+4930999888", "030999888"),
+            "030999888"
+        );
+        assert_eq!(
+            incoming_display_name(
+                &plan,
+                Some("+4930999888"),
+                "Gertrud (030999888)",
+                "030999888"
+            ),
+            "Gertrud (030999888)"
+        );
+        assert_eq!(
+            incoming_display_name(&plan, None, "Private caller name", "anonymous"),
+            "anonymous"
+        );
     }
 
     #[test]

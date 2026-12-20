@@ -59,7 +59,7 @@ pub fn valid_path(transport: Transport, path: &str) -> bool {
     match transport {
         Transport::Http => {
             path.len() <= 200
-                && !["firmware/", "media/", "cisco/", "events"]
+                && !["firmware/", "media/", "cisco/", "gs/", "pb/", "events"]
                     .iter()
                     .any(|p| path.starts_with(p))
                 && path.split('/').count() <= 4

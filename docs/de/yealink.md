@@ -260,6 +260,19 @@ oder Robust. WLAN-Handsets nutzen standardmäßig HD. Siehe
 
 ## 5. Telefonbuch
 
+Speichere **Vorname** und **Nachname** im Telefonbuch getrennt. Mindestens
+eines der Felder muss ausgefüllt sein. Firmen und Gruppen können vollständig
+im Nachnamenfeld stehen. Yealink erhält Vor- und Nachname zusammengeführt.
+Gigaset erhält beide Felder getrennt und sucht passend zum jeweiligen Feld.
+
+Das Update teilt bestehende Namen automatisch auf: Ein Komma bedeutet
+„Nachname, Vorname“. Ohne Komma wird das erste Wort zum Vornamen, der Rest
+zum Nachnamen. Einzelne Wörter bleiben im Nachnamenfeld. Der ursprüngliche
+Name bleibt in der Datenbank bis zur Bearbeitung erhalten. Prüfe Einträge mit
+mehreren Vornamen, Titeln, Firmen oder Gruppen und korrigiere die Felder.
+Getrennte Namensspalten in CSV-Dateien haben Vorrang vor dem Gesamtnamen.
+
+
 Jedes Telefon zeigt **Intern** (alle aktiven Nebenstellen) und **Kontakte**
 (das globale Telefonbuch: alle Kontakte ohne Bereich). Im internen Telefonbuch
 steht `**101` für einen Anruf der Nebenstelle `101`. TalkOps ergänzt dabei keine
@@ -335,9 +348,9 @@ Vorschau (neu / unverändert / fehlerhafte Zeilen mit Zeilennummer), erst
 Herunterladen (`telefonbuch-beispiel.csv`):
 
 ```csv
-Name;Firma;Geschäftlich;Mobil;Privat;Bereich
-Erika Mustermann;Musterfirma GmbH;030 23125 101;0171 3920001;;
-Max Mustermann;;;0171 3920002;030 23125 102;Familie
+Name;Firma;Geschäftlich;Mobil;Privat;Bereich;Vorname;Nachname
+Erika Mustermann;Musterfirma GmbH;030 23125 101;0171 3920001;;;Erika;Mustermann
+Max Mustermann;;;0171 3920002;030 23125 102;Familie;Max;Mustermann
 ```
 
 - **Trennzeichen** Semikolon, Komma oder Tab, Kodierung UTF-8 oder Windows

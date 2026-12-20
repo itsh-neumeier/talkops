@@ -14,6 +14,61 @@ use common::*;
 const UA: &str = "Yealink SIP-T54W 96.86.0.100 80:5e:c0:aa:bb:cc";
 
 #[sqlx::test(migrator = "talkops_core::db::MIGRATOR")]
+async fn structured_contact_names_reach_yealink_and_csv_updates(db: PgPool) {
+    let router = router(db);
+    let admin = setup_admin(&router).await;
+    let (status, contact) = admin
+        .post(
+            "/api/v1/contacts",
+            json!({
+                "first_name": "Hans Peter", "last_name": "Müller", "phone_work": "089123",
+                "company": "Example & Co"
+            }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{contact}");
+    assert_eq!(contact["name"], "Hans Peter Müller");
+    assert_eq!(contact["first_name"], "Hans Peter");
+    assert_eq!(contact["last_name"], "Müller");
+    let (_, info) = admin.get("/api/v1/provisioning").await;
+    let creds = (
+        info["username"].as_str().unwrap(),
+        info["password"].as_str().unwrap(),
+    );
+    let (status, xml) =
+        prov_get(&router, "/provisioning/phonebook/contacts.xml", Some(creds)).await;
+    assert_eq!(status, StatusCode::OK, "{xml}");
+    assert!(
+        xml.contains("<Name>Hans Peter Müller (Example &amp; Co)</Name>"),
+        "{xml}"
+    );
+    // Same combined name, different allocation of the name parts: must update.
+    let (_, report) = admin
+        .post(
+            "/api/v1/contacts/import",
+            json!({
+                "csv": "Vorname;Nachname;Firma;Telefon\nHans;Peter Müller;Example & Co;089123\n",
+                "update_existing": true
+            }),
+        )
+        .await;
+    assert_eq!(report["updated"], 1, "{report}");
+    assert_eq!(report["created"], 0, "{report}");
+    let (_, contacts) = admin.get("/api/v1/contacts").await;
+    assert_eq!(contacts[0]["first_name"], "Hans");
+    assert_eq!(contacts[0]["last_name"], "Peter Müller");
+    let (_, report) = admin
+        .post(
+            "/api/v1/contacts/import",
+            json!({
+                "csv": "Vorname;Nachname;Firma;Telefon\nHans;Peter Müller;Example & Co;089123\n"
+            }),
+        )
+        .await;
+    assert_eq!(report["unchanged"], 1, "{report}");
+}
+
+#[sqlx::test(migrator = "talkops_core::db::MIGRATOR")]
 async fn desk_model_catalog_and_extended_common_configs(db: PgPool) {
     let router = router(db);
     let admin = setup_admin(&router).await;

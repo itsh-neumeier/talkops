@@ -698,6 +698,8 @@ async fn custom_keys_texts_and_caller_announcement(pool: PgPool) {
         &pool,
         T,
         &talkops_core::phones::ContactInput {
+            first_name: Default::default(),
+            last_name: Default::default(),
             name: "Anna Müller".into(),
             company: String::new(),
             phone_work: "030 123456".into(),

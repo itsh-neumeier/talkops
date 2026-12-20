@@ -1,7 +1,7 @@
-﻿Name;Firma;Geschäftlich;Mobil;Privat;Bereich
-Erika Mustermann;Musterfirma GmbH;030 23125 101;0171 3920001;;
-Max Mustermann;;;0171 3920002;030 23125 102;Familie
-Oma und Opa;;;;+49 (0)89 99998 103;Familie
-Pizzeria Bella;;040 66969 104;;;
-Steuerbüro Beispiel;"Schmidt; Partner";069 90009 105;;;Büro
-Hausarzt Dr. Muster;;0221 4710 106;;;
+﻿Name;Firma;Geschäftlich;Mobil;Privat;Bereich;Vorname;Nachname
+Erika Mustermann;Musterfirma GmbH;030 23125 101;0171 3920001;;;Erika;Mustermann
+Max Mustermann;;;0171 3920002;030 23125 102;Familie;Max;Mustermann
+Oma und Opa;;;;+49 (0)89 99998 103;Familie;;Oma und Opa
+Pizzeria Bella;;040 66969 104;;;;;Pizzeria Bella
+Steuerbüro Beispiel;"Schmidt; Partner";069 90009 105;;;Büro;;Steuerbüro Beispiel
+Hausarzt Dr. Muster;;0221 4710 106;;;;;Hausarzt Dr. Muster

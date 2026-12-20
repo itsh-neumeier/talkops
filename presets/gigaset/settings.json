@@ -1,0 +1,5514 @@
+{
+  "version": 1,
+  "parameters": [
+    {
+      "scope": "base",
+      "name": "WebUI.1.Language",
+      "group": "WebUI",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "options": [
+        "cs-cz",
+        "de-de",
+        "el-gr",
+        "en-bt",
+        "es-es",
+        "fr-fr",
+        "it-it",
+        "nl-nl",
+        "pt-pt",
+        "ru-ru",
+        "sk-sk",
+        "tr-tr",
+        "pl-pl"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "SipProvider.{index}.PhoneSystem",
+      "group": "SipProvider",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "index_min": 0,
+      "index_max": 19,
+      "options": [
+        "0",
+        "1",
+        "6",
+        "10",
+        "11"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "SipProvider.{index}.RegServerRefreshTimer",
+      "group": "SipProvider",
+      "kind": "integer",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "index_min": 0,
+      "index_max": 19,
+      "min": 1,
+      "max": 99999
+    },
+    {
+      "scope": "base",
+      "name": "SipProvider.{index}.TransportProtocol",
+      "group": "SipProvider",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "index_min": 0,
+      "index_max": 19,
+      "options": [
+        "1",
+        "2",
+        "3"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "SipProvider.{index}.UseSIPS",
+      "group": "SipProvider",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "index_min": 0,
+      "index_max": 19,
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "SipProvider.{index}.SRTP_Enabled",
+      "group": "SipProvider",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "index_min": 0,
+      "index_max": 19,
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "SipProvider.{index}.AcceptNonSRTPCalls",
+      "group": "SipProvider",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "index_min": 0,
+      "index_max": 19,
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "SipProvider.{index}.WithDeregOnHsNotReachable",
+      "group": "SipProvider",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "index_min": 0,
+      "index_max": 19,
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "SipProvider.{index}.DnsQuery",
+      "group": "SipProvider",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "index_min": 0,
+      "index_max": 19,
+      "options": [
+        "0",
+        "1",
+        "2"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "SipProvider.{index}.FailoverServerEnabled",
+      "group": "SipProvider",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "index_min": 0,
+      "index_max": 19,
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "SipProvider.{index}.FailoverServerAddress",
+      "group": "SipProvider",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "index_min": 0,
+      "index_max": 19
+    },
+    {
+      "scope": "base",
+      "name": "SipProvider.{index}.FailoverServerPort",
+      "group": "SipProvider",
+      "kind": "integer",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "index_min": 0,
+      "index_max": 19,
+      "min": 1,
+      "max": 65535
+    },
+    {
+      "scope": "base",
+      "name": "SipProvider.{index}.UDPKeepAliveTimerValue",
+      "group": "SipProvider",
+      "kind": "integer",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "index_min": 0,
+      "index_max": 19,
+      "options": [
+        "0",
+        "20"
+      ],
+      "min": 0,
+      "max": 65535
+    },
+    {
+      "scope": "base",
+      "name": "SipProvider.{index}.OutboundProxyMode",
+      "group": "SipProvider",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "index_min": 0,
+      "index_max": 19,
+      "options": [
+        "0",
+        "2"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "SipProvider.{index}.OutboundProxyAddress",
+      "group": "SipProvider",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "index_min": 0,
+      "index_max": 19
+    },
+    {
+      "scope": "base",
+      "name": "SipProvider.{index}.OutboundProxyPort",
+      "group": "SipProvider",
+      "kind": "integer",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "index_min": 0,
+      "index_max": 19,
+      "min": 1,
+      "max": 65535
+    },
+    {
+      "scope": "base",
+      "name": "SipProvider.{index}.MWISubscription",
+      "group": "SipProvider",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "index_min": 0,
+      "index_max": 19,
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "SipProvider.{index}.DTMFTransmission",
+      "group": "SipProvider",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "index_min": 0,
+      "index_max": 19,
+      "options": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "129"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "SipRingtones.{index}.RingInfo0",
+      "group": "SipRingtones",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "index_min": 0,
+      "index_max": 19
+    },
+    {
+      "scope": "base",
+      "name": "SipRingtones.{index}.RingToneName1",
+      "group": "SipRingtones",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "index_min": 0,
+      "index_max": 19
+    },
+    {
+      "scope": "base",
+      "name": "SipRingtones.{index}.RingInfo1",
+      "group": "SipRingtones",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "index_min": 0,
+      "index_max": 19
+    },
+    {
+      "scope": "base",
+      "name": "SipRingtones.{index}.RingToneName2",
+      "group": "SipRingtones",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "index_min": 0,
+      "index_max": 19
+    },
+    {
+      "scope": "base",
+      "name": "SipRingtones.{index}.RingInfo2",
+      "group": "SipRingtones",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "index_min": 0,
+      "index_max": 19
+    },
+    {
+      "scope": "base",
+      "name": "SipRingtones.{index}.RingToneName3",
+      "group": "SipRingtones",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "index_min": 0,
+      "index_max": 19
+    },
+    {
+      "scope": "base",
+      "name": "SipRingtones.{index}.RingInfo3",
+      "group": "SipRingtones",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "index_min": 0,
+      "index_max": 19
+    },
+    {
+      "scope": "base",
+      "name": "SipRingtones.{index}.RingToneName4",
+      "group": "SipRingtones",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "index_min": 0,
+      "index_max": 19
+    },
+    {
+      "scope": "base",
+      "name": "SipRingtones.{index}.RingInfo4",
+      "group": "SipRingtones",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "index_min": 0,
+      "index_max": 19
+    },
+    {
+      "scope": "base",
+      "name": "SipRingtones.{index}.RingToneName5",
+      "group": "SipRingtones",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "index_min": 0,
+      "index_max": 19
+    },
+    {
+      "scope": "base",
+      "name": "SipRingtones.{index}.RingInfo5",
+      "group": "SipRingtones",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "index_min": 0,
+      "index_max": 19
+    },
+    {
+      "scope": "base",
+      "name": "DmGlobal.0.SupportSipRingtones",
+      "group": "DmGlobal",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "SipRingtones.0.DefaultTone",
+      "group": "SipRingtones",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "options": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "SipProvider.{index}.ActiveCodecs",
+      "group": "SipProvider",
+      "kind": "codecs",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "index_min": 0,
+      "index_max": 19,
+      "options": [
+        "0",
+        "8",
+        "9",
+        "18"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "SipProvider.{index}.RTPPtime",
+      "group": "SipProvider",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "index_min": 0,
+      "index_max": 19,
+      "options": [
+        "10",
+        "20",
+        "30"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "SipProvider.{index}.HoldType",
+      "group": "SipProvider",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "index_min": 0,
+      "index_max": 19,
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "SipProvider.{index}.CT_HoldTT_Attended",
+      "group": "SipProvider",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "index_min": 0,
+      "index_max": 19,
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "SipProvider.{index}.CLIPSource",
+      "group": "SipProvider",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "index_min": 0,
+      "index_max": 19,
+      "options": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "SipProvider.{index}.EnableHistoryHeaders",
+      "group": "SipProvider",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "index_min": 0,
+      "index_max": 19,
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "SipProvider.{index}.ServiceCode_CC_On",
+      "group": "SipProvider",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "index_min": 0,
+      "index_max": 19
+    },
+    {
+      "scope": "base",
+      "name": "SipProvider.{index}.ServiceCode_CC_Off",
+      "group": "SipProvider",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "index_min": 0,
+      "index_max": 19
+    },
+    {
+      "scope": "base",
+      "name": "SipProvider.{index}.CSTA_IsActive",
+      "group": "SipProvider",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "index_min": 0,
+      "index_max": 19,
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "SipProvider.{index}.CSTA_IsExternal",
+      "group": "SipProvider",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "index_min": 0,
+      "index_max": 19,
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "SipProvider.{index}.CSTA_Address",
+      "group": "SipProvider",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "index_min": 0,
+      "index_max": 19
+    },
+    {
+      "scope": "base",
+      "name": "SipProvider.{index}.CSTA_Port",
+      "group": "SipProvider",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "index_min": 0,
+      "index_max": 19
+    },
+    {
+      "scope": "base",
+      "name": "SipProvider.{index}.CSTA_RegServerRefreshTimer",
+      "group": "SipProvider",
+      "kind": "integer",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "index_min": 0,
+      "index_max": 19,
+      "min": 1,
+      "max": 99999
+    },
+    {
+      "scope": "base",
+      "name": "SipProvider.{index}.CSTA_DnsQuery",
+      "group": "SipProvider",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "index_min": 0,
+      "index_max": 19,
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "SipProvider.{index}.CSTA_TransportProtocol",
+      "group": "SipProvider",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "index_min": 0,
+      "index_max": 19,
+      "options": [
+        "1",
+        "2",
+        "3"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "DmGlobal.0.HSIdleDisplay",
+      "group": "DmGlobal",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "DmGlobal.0.CNIPOverAutolookup",
+      "group": "DmGlobal",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "account",
+      "name": "hs.{ipui}.DirectAccessDir",
+      "group": "hs",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "account",
+      "name": "hs.{ipui}.IntKeyDir",
+      "group": "hs",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "account",
+      "name": "hs.{ipui}.AutoLookupDir",
+      "group": "hs",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "account",
+      "name": "hs.{ipui}.LDAPId",
+      "group": "hs",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "options": [
+        "255",
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "account",
+      "name": "hs.{ipui}.LDAPShowProviders",
+      "group": "hs",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "account",
+      "name": "hs.{ipui}.LDAPAuthType",
+      "group": "hs",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "options": [
+        "0",
+        "1",
+        "2"
+      ]
+    },
+    {
+      "scope": "account",
+      "name": "hs.{ipui}.LDAPUsername",
+      "group": "hs",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "account",
+      "name": "hs.{ipui}.LDAPPassword",
+      "group": "hs",
+      "kind": "text",
+      "secret": true,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "account",
+      "name": "SipAccount.{ipui}.VoiceMailMailbox",
+      "group": "SipAccount",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "account",
+      "name": "SipAccount.{ipui}.VoiceMailActive",
+      "group": "SipAccount",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "account",
+      "name": "SipAccount.{ipui}.OpenScapeGroupPickupAddress",
+      "group": "SipAccount",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "account",
+      "name": "SipAccount.{ipui}.OpenScapeGroupPickupActive",
+      "group": "SipAccount",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "DmGlobal.0.CallPickUpAlertCall",
+      "group": "DmGlobal",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "account",
+      "name": "hs.{ipui}.CallManagerCallsVia",
+      "group": "hs",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "account",
+      "name": "hs.{ipui}.SaveMissedCalls",
+      "group": "hs",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "account",
+      "name": "hs.{ipui}.SaveAcceptedCalls",
+      "group": "hs",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "account",
+      "name": "hs.{ipui}.ShowMissedCalls",
+      "group": "hs",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "account",
+      "name": "hs.{ipui}.ShowMissedAlarms",
+      "group": "hs",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "account",
+      "name": "hs.{ipui}.ShowMissedNetAM",
+      "group": "hs",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "account",
+      "name": "SipAccount.{ipui}.CallWaiting",
+      "group": "SipAccount",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "account",
+      "name": "SipAccount.{ipui}.CSTA_Username",
+      "group": "SipAccount",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "account",
+      "name": "SipAccount.{ipui}.CSTA_AuthName",
+      "group": "SipAccount",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "account",
+      "name": "SipAccount.{ipui}.CSTA_AuthPassword",
+      "group": "SipAccount",
+      "kind": "text",
+      "secret": true,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "account",
+      "name": "hs.{ipui}.XsiSip",
+      "group": "hs",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "account",
+      "name": "hs.{ipui}.XsiUsername",
+      "group": "hs",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "account",
+      "name": "hs.{ipui}.XsiPassword",
+      "group": "hs",
+      "kind": "text",
+      "secret": true,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "account",
+      "name": "SipAccount.{ipui}.FeatureKeySyncActive",
+      "group": "SipAccount",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "DmGlobal.0.WidebandEnabled",
+      "group": "DmGlobal",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "Telephony.0.CT_ViaRKey",
+      "group": "Telephony",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "Telephony.0.CT_ByOnHook",
+      "group": "Telephony",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "Telephony.0.CT_DeriveTargetAddress",
+      "group": "Telephony",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "Telephony.0.DirectDialEmergencyNumbers",
+      "group": "Telephony",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "Telephony.0.IntNumberMaxLen",
+      "group": "Telephony",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "Telephony.0.EmergencyNumbers",
+      "group": "Telephony",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "Telephony.0.AccessCode",
+      "group": "Telephony",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "Telephony.0.AccessCodeFor",
+      "group": "Telephony",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "AreaCodes.0.Country",
+      "group": "AreaCodes",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "AreaCodes.0.Int_Prefix",
+      "group": "AreaCodes",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "AreaCodes.0.Int_Code",
+      "group": "AreaCodes",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "AreaCodes.0.Local_Prefix",
+      "group": "AreaCodes",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "AreaCodes.0.Local_Code",
+      "group": "AreaCodes",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "AreaCodes.0.UseAreaCode",
+      "group": "AreaCodes",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "options": [
+        "0",
+        "1",
+        "2"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "Telephony.0.ToneScheme",
+      "group": "Telephony",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "DmGlobal.0.Port",
+      "group": "DmGlobal",
+      "kind": "integer",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "min": 1,
+      "max": 65535
+    },
+    {
+      "scope": "base",
+      "name": "DmGlobal.0.TLS_Port",
+      "group": "DmGlobal",
+      "kind": "integer",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "min": 1,
+      "max": 65535
+    },
+    {
+      "scope": "base",
+      "name": "dm.local.RtpBasePort",
+      "group": "dm",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "DmGlobal.0.Timers_T1",
+      "group": "DmGlobal",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "DmGlobal.0.Timers_Session",
+      "group": "DmGlobal",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "DmGlobal.0.Timers_FailedRegistration",
+      "group": "DmGlobal",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "DmGlobal.0.Timers_Subscription",
+      "group": "DmGlobal",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "DmGlobal.0.PRACK",
+      "group": "DmGlobal",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "DmGlobal.0.QoS_SIP_DSCP",
+      "group": "DmGlobal",
+      "kind": "integer",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "min": 0,
+      "max": 63
+    },
+    {
+      "scope": "base",
+      "name": "DmGlobal.0.QoS_RTP_DSCP",
+      "group": "DmGlobal",
+      "kind": "integer",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "min": 0,
+      "max": 63
+    },
+    {
+      "scope": "base",
+      "name": "XSIDir.1.ServerURL",
+      "group": "XSIDir",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "DmGlobal.0.XSINetdirs",
+      "group": "DmGlobal",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "DmGlobal.0.XSICallLogs",
+      "group": "DmGlobal",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "XSIDir.1.Api",
+      "group": "XSIDir",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "LDAPDir.0.DirName",
+      "group": "LDAPDir",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "Netdir.{index}.Activated",
+      "group": "Netdir",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "index_min": 0,
+      "index_max": 21,
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "LDAPDir.0.ServerURL",
+      "group": "LDAPDir",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "LDAPDir.0.ServerPort",
+      "group": "LDAPDir",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "LDAPDir.0.BaseDN",
+      "group": "LDAPDir",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "LDAPDir.0.Username",
+      "group": "LDAPDir",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "LDAPDir.0.Password",
+      "group": "LDAPDir",
+      "kind": "text",
+      "secret": true,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "LDAPDir.0.TlsMode",
+      "group": "LDAPDir",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "LDAPDir.0.StartWithList",
+      "group": "LDAPDir",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "LDAPDir.0.NameFilter",
+      "group": "LDAPDir",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "LDAPDir.0.NumberFilter",
+      "group": "LDAPDir",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "LDAPDir.0.AdditionalFilter1Name",
+      "group": "LDAPDir",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "LDAPDir.0.AdditionalFilter1",
+      "group": "LDAPDir",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "LDAPDir.0.AdditionalFilter2Name",
+      "group": "LDAPDir",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "LDAPDir.0.AdditionalFilter2",
+      "group": "LDAPDir",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "LDAPDir.0.DisplayName",
+      "group": "LDAPDir",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "LDAPDir.0.MaxNrOfSearchEntries",
+      "group": "LDAPDir",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "LDAPDir.0.ItemFN",
+      "group": "LDAPDir",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "LDAPDir.0.ItemLN",
+      "group": "LDAPDir",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "LDAPDir.0.ItemPH",
+      "group": "LDAPDir",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "LDAPDir.0.ItemPO",
+      "group": "LDAPDir",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "LDAPDir.0.ItemPM",
+      "group": "LDAPDir",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "LDAPDir.0.ItemEM",
+      "group": "LDAPDir",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "LDAPDir.0.ItemFX",
+      "group": "LDAPDir",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "LDAPDir.0.ItemCP",
+      "group": "LDAPDir",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "LDAPDir.0.ItemST",
+      "group": "LDAPDir",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "LDAPDir.0.ItemCT",
+      "group": "LDAPDir",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "LDAPDir.0.ItemZP",
+      "group": "LDAPDir",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "LDAPDir.0.ItemCO",
+      "group": "LDAPDir",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "LDAPDir.0.ItemAA",
+      "group": "LDAPDir",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "LDAPDir.0.IsAdditionalAttributeDialable",
+      "group": "LDAPDir",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "XMLDir.0.ProviderName",
+      "group": "XMLDir",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "XMLDir.0.EntCount",
+      "group": "XMLDir",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "XMLDir.0.NumbFilter",
+      "group": "XMLDir",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "XMLDir.0.HsHasFilter",
+      "group": "XMLDir",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "XMLDir.0.WhitePagesDirName",
+      "group": "XMLDir",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "XMLDir.0.StartWithListWP",
+      "group": "XMLDir",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "Netdir.5.Activated",
+      "group": "Netdir",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "XMLDir.0.YellowPagesDirName",
+      "group": "XMLDir",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "XMLDir.0.StartWithListYP",
+      "group": "XMLDir",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "Netdir.6.Activated",
+      "group": "Netdir",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "XMLDir.0.PrivatePagesDirName",
+      "group": "XMLDir",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "XMLDir.0.StartWithListPP",
+      "group": "XMLDir",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "XMLDir.1.ProviderName",
+      "group": "XMLDir",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "XMLDir.1.EntCount",
+      "group": "XMLDir",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "XMLDir.1.NumbFilter",
+      "group": "XMLDir",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "XMLDir.1.HsHasFilter",
+      "group": "XMLDir",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "XMLDir.1.WhitePagesDirName",
+      "group": "XMLDir",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "XMLDir.1.StartWithListWP",
+      "group": "XMLDir",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "Netdir.2.Activated",
+      "group": "Netdir",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "XMLDir.1.YellowPagesDirName",
+      "group": "XMLDir",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "XMLDir.1.StartWithListYP",
+      "group": "XMLDir",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "Netdir.3.Activated",
+      "group": "Netdir",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "XMLDir.1.PrivatePagesDirName",
+      "group": "XMLDir",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "XMLDir.1.StartWithListPP",
+      "group": "XMLDir",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "XSIDir.1.StartWithList",
+      "group": "XSIDir",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "Netdir.20.Activated",
+      "group": "Netdir",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "XSIDir.1.PDirName",
+      "group": "XSIDir",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "Netdir.18.Activated",
+      "group": "Netdir",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "XSIDir.1.GDirName",
+      "group": "XSIDir",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "Netdir.19.Activated",
+      "group": "Netdir",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "XSIDir.1.GCDirName",
+      "group": "XSIDir",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "Netdir.16.Activated",
+      "group": "Netdir",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "XSIDir.1.EDirName",
+      "group": "XSIDir",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "Netdir.17.Activated",
+      "group": "Netdir",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "XSIDir.1.ECDirName",
+      "group": "XSIDir",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "Netdir.21.Activated",
+      "group": "Netdir",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "CentralBook.0.Name",
+      "group": "CentralBook",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "CentralBook.0.ServerURL",
+      "group": "CentralBook",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "CentralBook.0.DownloadTime",
+      "group": "CentralBook",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "CentralBook.0.MaxSearchResult",
+      "group": "CentralBook",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "CentralBook.0.StartWithList",
+      "group": "CentralBook",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "CentralBook.0.SortBy",
+      "group": "CentralBook",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "CentralBook.0.SearchAnywhereInName",
+      "group": "CentralBook",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "DmGlobal.0.AddSipId",
+      "group": "DmGlobal",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "WebUIAccounts.1.Password",
+      "group": "WebUIAccounts",
+      "kind": "text",
+      "secret": true,
+      "max_length": 74,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "min_length": 8
+    },
+    {
+      "scope": "base",
+      "name": "DmGlobal.0.CliPassword",
+      "group": "DmGlobal",
+      "kind": "text",
+      "secret": true,
+      "max_length": 74,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "min_length": 8
+    },
+    {
+      "scope": "base",
+      "name": "WebUIAccounts.2.Active",
+      "group": "WebUIAccounts",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "WebUIAccounts.2.Password",
+      "group": "WebUIAccounts",
+      "kind": "text",
+      "secret": true,
+      "max_length": 74,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "min_length": 8
+    },
+    {
+      "scope": "base",
+      "name": "Provisioning.global.Period",
+      "group": "Provisioning",
+      "kind": "integer",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "min": 0,
+      "max": 604800
+    },
+    {
+      "scope": "base",
+      "name": "dm.local.SysLogServer",
+      "group": "dm",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "dm.local.SysLogServerPort",
+      "group": "dm",
+      "kind": "integer",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "min": 1,
+      "max": 65535
+    },
+    {
+      "scope": "base",
+      "name": "dm.local.SysLogProtocol",
+      "group": "dm",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "options": [
+        "udp",
+        "tcp"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "dm.local.SysLogTlsEnable",
+      "group": "dm",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "SystemSettings.global.DebugLevelMask",
+      "group": "SystemSettings",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "DmGlobal.0.NtpServer",
+      "group": "DmGlobal",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "DmGlobal.0.TimeZone",
+      "group": "DmGlobal",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "DmGlobal.0.DECTEcoMode",
+      "group": "DmGlobal",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "DmGlobal.0.DECTEnhancedEncryption",
+      "group": "DmGlobal",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "options": [
+        "1"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "DmGlobal.0.SystemRegDomain",
+      "group": "DmGlobal",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "DmGlobal.0.bLedSignallingActive",
+      "group": "DmGlobal",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "DmGlobal.EnableDFFlagForSipPackets",
+      "group": "DmGlobal",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "base",
+      "name": "Netdir.{index}.CachingType",
+      "group": "Netdir",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "index_min": 0,
+      "index_max": 21
+    },
+    {
+      "scope": "base",
+      "name": "SipProvider.{index}.RenewConnectionAfterTimeout",
+      "group": "SipProvider",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "index_min": 0,
+      "index_max": 19
+    },
+    {
+      "scope": "base",
+      "name": "SipProvider.{index}.ConnectionTimeoutAction",
+      "group": "SipProvider",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "index_min": 0,
+      "index_max": 19,
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "dm.local.ScheduledRebootDays",
+      "group": "dm",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/",
+      "options": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6"
+      ]
+    },
+    {
+      "scope": "base",
+      "name": "dm.local.ScheduledRebootTime",
+      "group": "dm",
+      "kind": "text",
+      "secret": false,
+      "max_length": 254,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "handset",
+      "name": "acoustic_profiles_visible",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "additional_features_visible",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "advisory_tones_visible",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "alarm_clock_active",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "alarm_clock_melody",
+      "group": "handset",
+      "kind": "integer",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "min": 1,
+      "max": 38
+    },
+    {
+      "scope": "handset",
+      "name": "alarm_clock_occurrence",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "daily",
+        "monday-friday",
+        "saturday-thursday",
+        "once"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "alarm_clock_time",
+      "group": "handset",
+      "kind": "text",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/"
+    },
+    {
+      "scope": "handset",
+      "name": "alarm_clock_visible",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "alarm_clock_volume",
+      "group": "handset",
+      "kind": "integer",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "scope": "handset",
+      "name": "all_key_tones_active",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "anynom_call_silencing_active",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "anynom_call_silencing_visible",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "area_codes_visible",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "audio_settings_visible",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "auto_answer_active",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "auto_answer_visible",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "auto_keypadlock_active",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "auto_keypadlock_visible",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "backlight_in_charger_active",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "backlight_in_talk_state_active",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "backlight_out_of_charger_active",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "calendar_visible",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "colour_scheme_value",
+      "group": "handset",
+      "kind": "integer",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "scope": "handset",
+      "name": "colour_schemes_visible",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "confirmation_tones_active",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "corded_hdst_boost_value",
+      "group": "handset",
+      "kind": "integer",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "scope": "handset",
+      "name": "corded_hdst_boost_visible",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "country_select_visible",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "date_time_visible",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "display_and_keypad_visible",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "display_backlight_visible",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "earpiece_profile_value",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "low",
+        "high"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "earpiece_profiles_visible",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "email_visible",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "emergency_numbers_visible",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "erase_handset_visible",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "feature_key_active",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [
+        "S700H",
+        "R700H"
+      ],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "feature_key_alerting_led_active",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [
+        "S700H",
+        "R700H"
+      ],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "feature_key_alerting_lp_active",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [
+        "S700H",
+        "R700H"
+      ],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "feature_key_alerting_lp_melody",
+      "group": "handset",
+      "kind": "integer",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [
+        "S700H",
+        "R700H"
+      ],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "min": 1,
+      "max": 38
+    },
+    {
+      "scope": "handset",
+      "name": "feature_key_alerting_lp_number",
+      "group": "handset",
+      "kind": "text",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [
+        "S700H",
+        "R700H"
+      ],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/"
+    },
+    {
+      "scope": "handset",
+      "name": "feature_key_alerting_lp_prealarm_time",
+      "group": "handset",
+      "kind": "integer",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [
+        "S700H",
+        "R700H"
+      ],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "min": 0,
+      "max": 4
+    },
+    {
+      "scope": "handset",
+      "name": "feature_key_alerting_lp_volume",
+      "group": "handset",
+      "kind": "integer",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [
+        "S700H",
+        "R700H"
+      ],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "scope": "handset",
+      "name": "feature_key_alerting_sp_active",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [
+        "S700H",
+        "R700H"
+      ],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "feature_key_alerting_sp_melody",
+      "group": "handset",
+      "kind": "integer",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [
+        "S700H",
+        "R700H"
+      ],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "min": 1,
+      "max": 38
+    },
+    {
+      "scope": "handset",
+      "name": "feature_key_alerting_sp_number",
+      "group": "handset",
+      "kind": "text",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [
+        "S700H",
+        "R700H"
+      ],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/"
+    },
+    {
+      "scope": "handset",
+      "name": "feature_key_alerting_sp_prealarm_time",
+      "group": "handset",
+      "kind": "integer",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [
+        "S700H",
+        "R700H"
+      ],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "min": 0,
+      "max": 4
+    },
+    {
+      "scope": "handset",
+      "name": "feature_key_alerting_sp_volume",
+      "group": "handset",
+      "kind": "integer",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [
+        "S700H",
+        "R700H"
+      ],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "scope": "handset",
+      "name": "feature_key_mode",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [
+        "S700H",
+        "R700H"
+      ],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "send key",
+        "quickdial",
+        "alert key",
+        "led torch",
+        "system action",
+        "base function",
+        "configuration"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "feature_key_pin",
+      "group": "handset",
+      "kind": "text",
+      "secret": true,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [
+        "S700H",
+        "R700H"
+      ],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/"
+    },
+    {
+      "scope": "handset",
+      "name": "feature_key_quickdial_number",
+      "group": "handset",
+      "kind": "text",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [
+        "S700H",
+        "R700H"
+      ],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/"
+    },
+    {
+      "scope": "handset",
+      "name": "feature_key_quickdial_speechpath",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [
+        "S700H",
+        "R700H"
+      ],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "earphone",
+        "Handsfree"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "feature_key_visible",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [
+        "S700H",
+        "R700H"
+      ],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "feature_key_when_keypad_locked",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [
+        "S700H",
+        "R700H"
+      ],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "unlocked",
+        "locked"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "handset_corded_hdst_vol_value",
+      "group": "handset",
+      "kind": "integer",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "scope": "handset",
+      "name": "handset_earpiece_vol_value",
+      "group": "handset",
+      "kind": "integer",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "scope": "handset",
+      "name": "handset_pin_visible",
+      "group": "handset",
+      "kind": "enum",
+      "secret": true,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "handset_reset_visible",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "handset_speaker_vol_value",
+      "group": "handset",
+      "kind": "integer",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "scope": "handset",
+      "name": "handset_update_visible",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "handset_volume_visible",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "handsfree_profiles_value",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "standard",
+        "reduced echo"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "handsfree_profiles_visible",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "internal_calls_ringer_melody",
+      "group": "handset",
+      "kind": "integer",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "min": 1,
+      "max": 38
+    },
+    {
+      "scope": "handset",
+      "name": "internal_calls_ringer_volume",
+      "group": "handset",
+      "kind": "integer",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "scope": "handset",
+      "name": "key_illumination_brightness",
+      "group": "handset",
+      "kind": "integer",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "scope": "handset",
+      "name": "key_illumination_visible",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "languages_value",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19",
+        "20",
+        "21",
+        "22",
+        "23",
+        "25",
+        "26",
+        "27",
+        "28",
+        "29",
+        "30",
+        "31"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "languages_visible",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "large_font_active",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "large_font_visible",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "led_call_signal_active",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [
+        "R700H"
+      ],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "led_call_signal_visible",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [
+        "R700H"
+      ],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "led_torch_visible",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [
+        "R700H"
+      ],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "low_battery_advisory_tones_active",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "messaging_visible",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "mic_sensitivity_corded_headset_value",
+      "group": "handset",
+      "kind": "integer",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "scope": "handset",
+      "name": "mic_sensitivity_earpiece_value",
+      "group": "handset",
+      "kind": "integer",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "scope": "handset",
+      "name": "mic_sensitivity_visible",
+      "group": "handset",
+      "kind": "integer",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ],
+      "min": 1,
+      "max": 100
+    },
+    {
+      "scope": "handset",
+      "name": "missed_appts_visible",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "one_touch_call_visible",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "organizer_visible",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "out_of_range_tones_active",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "provisioning_time_frame_begin",
+      "group": "handset",
+      "kind": "text",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/"
+    },
+    {
+      "scope": "handset",
+      "name": "provisioning_time_frame_end",
+      "group": "handset",
+      "kind": "text",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/"
+    },
+    {
+      "scope": "handset",
+      "name": "registration_visible",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "resource_directory_visible",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "ringer_melody_line_1",
+      "group": "handset",
+      "kind": "integer",
+      "min": 1,
+      "max": 38,
+      "secret": false,
+      "max_length": 3,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/"
+    },
+    {
+      "scope": "handset",
+      "name": "ringer_melody_line_10",
+      "group": "handset",
+      "kind": "integer",
+      "min": 1,
+      "max": 38,
+      "secret": false,
+      "max_length": 3,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/"
+    },
+    {
+      "scope": "handset",
+      "name": "ringer_melody_line_11",
+      "group": "handset",
+      "kind": "integer",
+      "min": 1,
+      "max": 38,
+      "secret": false,
+      "max_length": 3,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/"
+    },
+    {
+      "scope": "handset",
+      "name": "ringer_melody_line_2",
+      "group": "handset",
+      "kind": "integer",
+      "min": 1,
+      "max": 38,
+      "secret": false,
+      "max_length": 3,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/"
+    },
+    {
+      "scope": "handset",
+      "name": "ringer_melody_line_3",
+      "group": "handset",
+      "kind": "integer",
+      "min": 1,
+      "max": 38,
+      "secret": false,
+      "max_length": 3,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/"
+    },
+    {
+      "scope": "handset",
+      "name": "ringer_melody_line_4",
+      "group": "handset",
+      "kind": "integer",
+      "min": 1,
+      "max": 38,
+      "secret": false,
+      "max_length": 3,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/"
+    },
+    {
+      "scope": "handset",
+      "name": "ringer_melody_line_5",
+      "group": "handset",
+      "kind": "integer",
+      "min": 1,
+      "max": 38,
+      "secret": false,
+      "max_length": 3,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/"
+    },
+    {
+      "scope": "handset",
+      "name": "ringer_melody_line_9",
+      "group": "handset",
+      "kind": "integer",
+      "min": 1,
+      "max": 38,
+      "secret": false,
+      "max_length": 3,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/"
+    },
+    {
+      "scope": "handset",
+      "name": "ringer_volume_line_1",
+      "group": "handset",
+      "kind": "integer",
+      "min": 1,
+      "max": 100,
+      "secret": false,
+      "max_length": 3,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/"
+    },
+    {
+      "scope": "handset",
+      "name": "ringer_volume_line_10",
+      "group": "handset",
+      "kind": "integer",
+      "min": 1,
+      "max": 100,
+      "secret": false,
+      "max_length": 3,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/"
+    },
+    {
+      "scope": "handset",
+      "name": "ringer_volume_line_11",
+      "group": "handset",
+      "kind": "integer",
+      "min": 1,
+      "max": 100,
+      "secret": false,
+      "max_length": 3,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/"
+    },
+    {
+      "scope": "handset",
+      "name": "ringer_volume_line_12",
+      "group": "handset",
+      "kind": "integer",
+      "min": 1,
+      "max": 100,
+      "secret": false,
+      "max_length": 3,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/"
+    },
+    {
+      "scope": "handset",
+      "name": "ringer_volume_line_2",
+      "group": "handset",
+      "kind": "integer",
+      "min": 1,
+      "max": 100,
+      "secret": false,
+      "max_length": 3,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/"
+    },
+    {
+      "scope": "handset",
+      "name": "ringer_volume_line_3",
+      "group": "handset",
+      "kind": "integer",
+      "min": 1,
+      "max": 100,
+      "secret": false,
+      "max_length": 3,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/"
+    },
+    {
+      "scope": "handset",
+      "name": "ringer_volume_line_4",
+      "group": "handset",
+      "kind": "integer",
+      "min": 1,
+      "max": 100,
+      "secret": false,
+      "max_length": 3,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/"
+    },
+    {
+      "scope": "handset",
+      "name": "ringer_volume_line_5",
+      "group": "handset",
+      "kind": "integer",
+      "min": 1,
+      "max": 100,
+      "secret": false,
+      "max_length": 3,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/"
+    },
+    {
+      "scope": "handset",
+      "name": "ringer_volume_line_9",
+      "group": "handset",
+      "kind": "integer",
+      "min": 1,
+      "max": 100,
+      "secret": false,
+      "max_length": 3,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/"
+    },
+    {
+      "scope": "handset",
+      "name": "ringtones_handset_visible",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "ringtones_handset_volume_visible",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "ringtones_melodies_visible",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "screensaver_active",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "screensaver_selection",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "digital clock",
+        "analog clock",
+        "info services",
+        "live ticker",
+        "slide show"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "screensaver_visible",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "settings_visible",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "silent_charging_active",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "silent_charging_visible",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "smart_earpiece_volume_active",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "smart_earpiece_volume_sensitivity",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "very low",
+        "low",
+        "medium",
+        "high",
+        "very high"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "smart_earpiece_volume_visible",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "smart_ringtone_volume_active",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "smart_ringtone_volume_sensitivity",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "very low",
+        "low",
+        "medium",
+        "high",
+        "very high"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "smart_ringtone_volume_visible",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "smart_volume_visible",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "system_visible",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "telephony_visible",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "time_control_active",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "time_control_suspend_start",
+      "group": "handset",
+      "kind": "text",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/"
+    },
+    {
+      "scope": "handset",
+      "name": "time_control_suspend_stop",
+      "group": "handset",
+      "kind": "text",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/"
+    },
+    {
+      "scope": "handset",
+      "name": "time_control_visible",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "timer_visible",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "vibration_active",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "vibration_visible",
+      "group": "handset",
+      "kind": "enum",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "scope": "handset",
+      "name": "ringer_volume_line_6",
+      "group": "handset",
+      "kind": "integer",
+      "min": 1,
+      "max": 100,
+      "secret": false,
+      "max_length": 3,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/"
+    },
+    {
+      "scope": "handset",
+      "name": "ringer_volume_line_7",
+      "group": "handset",
+      "kind": "integer",
+      "min": 1,
+      "max": 100,
+      "secret": false,
+      "max_length": 3,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/"
+    },
+    {
+      "scope": "handset",
+      "name": "ringer_volume_line_8",
+      "group": "handset",
+      "kind": "integer",
+      "min": 1,
+      "max": 100,
+      "secret": false,
+      "max_length": 3,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/"
+    },
+    {
+      "scope": "handset",
+      "name": "ringer_volume_line_13",
+      "group": "handset",
+      "kind": "integer",
+      "min": 1,
+      "max": 100,
+      "secret": false,
+      "max_length": 3,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/"
+    },
+    {
+      "scope": "handset",
+      "name": "ringer_volume_line_14",
+      "group": "handset",
+      "kind": "integer",
+      "min": 1,
+      "max": 100,
+      "secret": false,
+      "max_length": 3,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/"
+    },
+    {
+      "scope": "handset",
+      "name": "ringer_volume_line_15",
+      "group": "handset",
+      "kind": "integer",
+      "min": 1,
+      "max": 100,
+      "secret": false,
+      "max_length": 3,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/"
+    },
+    {
+      "scope": "handset",
+      "name": "ringer_volume_line_16",
+      "group": "handset",
+      "kind": "integer",
+      "min": 1,
+      "max": 100,
+      "secret": false,
+      "max_length": 3,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/"
+    },
+    {
+      "scope": "handset",
+      "name": "ringer_volume_line_17",
+      "group": "handset",
+      "kind": "integer",
+      "min": 1,
+      "max": 100,
+      "secret": false,
+      "max_length": 3,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/"
+    },
+    {
+      "scope": "handset",
+      "name": "ringer_volume_line_18",
+      "group": "handset",
+      "kind": "integer",
+      "min": 1,
+      "max": 100,
+      "secret": false,
+      "max_length": 3,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/"
+    },
+    {
+      "scope": "handset",
+      "name": "ringer_volume_line_19",
+      "group": "handset",
+      "kind": "integer",
+      "min": 1,
+      "max": 100,
+      "secret": false,
+      "max_length": 3,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/"
+    },
+    {
+      "scope": "handset",
+      "name": "ringer_volume_line_20",
+      "group": "handset",
+      "kind": "integer",
+      "min": 1,
+      "max": 100,
+      "secret": false,
+      "max_length": 3,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/"
+    },
+    {
+      "scope": "handset",
+      "name": "ringer_volume_line_21",
+      "group": "handset",
+      "kind": "integer",
+      "min": 1,
+      "max": 100,
+      "secret": false,
+      "max_length": 3,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/"
+    },
+    {
+      "scope": "handset",
+      "name": "ringer_volume_line_22",
+      "group": "handset",
+      "kind": "integer",
+      "min": 1,
+      "max": 100,
+      "secret": false,
+      "max_length": 3,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/"
+    },
+    {
+      "scope": "handset",
+      "name": "ringer_volume_line_23",
+      "group": "handset",
+      "kind": "integer",
+      "min": 1,
+      "max": 100,
+      "secret": false,
+      "max_length": 3,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/"
+    },
+    {
+      "scope": "handset",
+      "name": "ringer_volume_line_24",
+      "group": "handset",
+      "kind": "integer",
+      "min": 1,
+      "max": 100,
+      "secret": false,
+      "max_length": 3,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/"
+    },
+    {
+      "scope": "handset",
+      "name": "ringer_volume_line_25",
+      "group": "handset",
+      "kind": "integer",
+      "min": 1,
+      "max": 100,
+      "secret": false,
+      "max_length": 3,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/"
+    },
+    {
+      "scope": "handset",
+      "name": "ringer_melody_line_6",
+      "group": "handset",
+      "kind": "integer",
+      "min": 1,
+      "max": 38,
+      "secret": false,
+      "max_length": 3,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/"
+    },
+    {
+      "scope": "handset",
+      "name": "ringer_melody_line_7",
+      "group": "handset",
+      "kind": "integer",
+      "min": 1,
+      "max": 38,
+      "secret": false,
+      "max_length": 3,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/"
+    },
+    {
+      "scope": "handset",
+      "name": "ringer_melody_line_8",
+      "group": "handset",
+      "kind": "integer",
+      "min": 1,
+      "max": 38,
+      "secret": false,
+      "max_length": 3,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/"
+    },
+    {
+      "scope": "handset",
+      "name": "ringer_melody_line_12",
+      "group": "handset",
+      "kind": "integer",
+      "min": 1,
+      "max": 38,
+      "secret": false,
+      "max_length": 3,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/"
+    },
+    {
+      "scope": "handset",
+      "name": "ringer_melody_line_13",
+      "group": "handset",
+      "kind": "integer",
+      "min": 1,
+      "max": 38,
+      "secret": false,
+      "max_length": 3,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/"
+    },
+    {
+      "scope": "handset",
+      "name": "ringer_melody_line_14",
+      "group": "handset",
+      "kind": "integer",
+      "min": 1,
+      "max": 38,
+      "secret": false,
+      "max_length": 3,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/"
+    },
+    {
+      "scope": "handset",
+      "name": "ringer_melody_line_15",
+      "group": "handset",
+      "kind": "integer",
+      "min": 1,
+      "max": 38,
+      "secret": false,
+      "max_length": 3,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/"
+    },
+    {
+      "scope": "handset",
+      "name": "ringer_melody_line_16",
+      "group": "handset",
+      "kind": "integer",
+      "min": 1,
+      "max": 38,
+      "secret": false,
+      "max_length": 3,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/"
+    },
+    {
+      "scope": "handset",
+      "name": "ringer_melody_line_17",
+      "group": "handset",
+      "kind": "integer",
+      "min": 1,
+      "max": 38,
+      "secret": false,
+      "max_length": 3,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/"
+    },
+    {
+      "scope": "handset",
+      "name": "ringer_melody_line_18",
+      "group": "handset",
+      "kind": "integer",
+      "min": 1,
+      "max": 38,
+      "secret": false,
+      "max_length": 3,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/"
+    },
+    {
+      "scope": "handset",
+      "name": "ringer_melody_line_19",
+      "group": "handset",
+      "kind": "integer",
+      "min": 1,
+      "max": 38,
+      "secret": false,
+      "max_length": 3,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/"
+    },
+    {
+      "scope": "handset",
+      "name": "ringer_melody_line_20",
+      "group": "handset",
+      "kind": "integer",
+      "min": 1,
+      "max": 38,
+      "secret": false,
+      "max_length": 3,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/"
+    },
+    {
+      "scope": "handset",
+      "name": "ringer_melody_line_21",
+      "group": "handset",
+      "kind": "integer",
+      "min": 1,
+      "max": 38,
+      "secret": false,
+      "max_length": 3,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/"
+    },
+    {
+      "scope": "handset",
+      "name": "ringer_melody_line_22",
+      "group": "handset",
+      "kind": "integer",
+      "min": 1,
+      "max": 38,
+      "secret": false,
+      "max_length": 3,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/"
+    },
+    {
+      "scope": "handset",
+      "name": "ringer_melody_line_23",
+      "group": "handset",
+      "kind": "integer",
+      "min": 1,
+      "max": 38,
+      "secret": false,
+      "max_length": 3,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/"
+    },
+    {
+      "scope": "handset",
+      "name": "ringer_melody_line_24",
+      "group": "handset",
+      "kind": "integer",
+      "min": 1,
+      "max": 38,
+      "secret": false,
+      "max_length": 3,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/"
+    },
+    {
+      "scope": "handset",
+      "name": "ringer_melody_line_25",
+      "group": "handset",
+      "kind": "integer",
+      "min": 1,
+      "max": 38,
+      "secret": false,
+      "max_length": 3,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/"
+    },
+    {
+      "scope": "cell",
+      "name": "ucTxPower",
+      "group": "DECT",
+      "kind": "enum",
+      "options": [
+        "0",
+        "1"
+      ],
+      "secret": false,
+      "max_length": 1,
+      "min_base": "",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Auto%20provisioning/FAQ%20-%20Auto%20provisioning%3A%20Parameters/"
+    },
+    {
+      "scope": "handset",
+      "name": "country_select",
+      "group": "handset",
+      "kind": "integer",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": [],
+      "min": 0,
+      "max": 31
+    },
+    {
+      "scope": "handset",
+      "name": "handset_pin_code",
+      "group": "handset",
+      "kind": "text",
+      "secret": true,
+      "max_length": 4,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": []
+    },
+    {
+      "scope": "handset",
+      "name": "provisioning_selected_days",
+      "group": "handset",
+      "kind": "text",
+      "secret": false,
+      "max_length": 128,
+      "min_base": "2.68",
+      "models": [],
+      "tested": false,
+      "source": "https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/SL800H%20PRO/FAQ%20SL800H%20%20S700H%20%20R700H/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning/FAQ%20SL850H%20%20SL800H%20%20S700H%20%20R700H%20-%20Auto%20provisioning:%20Parameter%20list/",
+      "options": []
+    }
+  ]
+}

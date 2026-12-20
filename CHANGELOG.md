@@ -6,6 +6,45 @@ All notable changes to TalkOps. The format follows
 
 ## [Unreleased]
 
+## [1.9.0] – 2026-12-20
+
+### Added
+
+- Configure Gigaset N670 bases and supported PRO handsets from TalkOps with
+  shared, model and handset policies, settings, schedules, firmware assets
+  and explicit network/certificate maintenance. Settings and SUOTA need
+  confirmed base firmware 2.68 or later; service TLS profiles need 2.70 or later.
+- Store separate contact first and last names. Migrate existing entries with
+  editable name detection while keeping contact IDs, numbers and the original
+  label. Legacy combined-name input remains accepted. Yealink keeps a combined
+  display name; Gigaset receives separate fields and selectable directories.
+- Keep incoming caller numbers visible with contact matches. Add explicit
+  handset network-mailbox indication. The envelope key remains a message-list
+  selector; use long-1 or *97 for direct mailbox access.
+
+### Fixed
+
+- Play SIP-trunk announcements, menus and voicemail greetings without waiting
+  for the provider's first audio packet. They could stay silent behind NAT.
+  Disable the RTP timer during a bridge to preserve bridged-call timing.
+
+### Upgrade notes
+
+- Includes Claude Code PR129 and Codex PR130, with their histories preserved.
+- Back up before updating. New migrations are 20261219000001_contact_names and
+  20261219000002_gigaset_policies. Name detection is a heuristic; review and
+  correct migrated first/last names. All released migrations remain unchanged.
+- Unbridged trunk calls in announcements, menus, queues, voicemail or conferences
+  now end with MEDIA_TIMEOUT after 300 seconds without received RTP. Calls
+  bridged between two parties keep their previous behavior.
+- Update server and worker together and reload the UI. No automatic base resync,
+  factory reset or device-role change is performed by this release. Resync one
+  base first, then verify registration, caller display, mailbox playback/MWI,
+  handset settings and update windows before wider device rollout.
+- Device acceptance remains pending. Firmware metadata is operator supplied,
+  not vendor signature verification. Service TLS profiles require certificate
+  and key files already under /custom/ on the base. This adds no SIP TLS listener.
+
 ## [1.8.26] – 2026-12-18
 
 ### Added

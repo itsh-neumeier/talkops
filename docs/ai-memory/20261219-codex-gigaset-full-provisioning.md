@@ -4,10 +4,11 @@
 
 - Date: 2026-12-19
 - Tool: Codex
-- Status: Completed locally; hardware acceptance remains open
+- Status: Published for code review; hardware acceptance remains open
 - Branch: codex/phonebook-structured-names
 - Base commit: f81833b6ce1c397f030b513fefcf7299c8b7a451
-- Related PR: Pending. No deployment or push.
+- Related PR: [#130](https://github.com/itsh-neumeier/talkops/pull/130).
+- Branch pushed on 2026-12-20 at the user's request. No deployment or merge.
 
 ## Goal and result
 
@@ -55,7 +56,7 @@ to the existing *97 mailbox, VoiceMailActive and MWI subscription parameters.
 - Passed: web check (0 errors/warnings), lint, 94 tests and production build.
 - Passed: documentation tests 13; Wiki check 75 pages / 700 links.
 - Not run: real base/handset acceptance, live SIP capture or Linux Docker/SIPp
-  stack. No deployment, device resync or public publication occurred.
+  stack. No deployment or device resync occurred.
 - Full STE standard unavailable; language review pending.
 
 ## Environment
@@ -81,3 +82,13 @@ on the base. The role and hardware validation status remain unchanged.
 The UI includes the manager of a single-cell system and stored target IDs,
 so operators can remove policies after an IPUI or cell assignment changes.
 The task-owned private PostgreSQL server was stopped after verification.
+
+
+## PR publication
+
+PR #130 targets main and includes the structured-name, directory and full
+Gigaset implementation commits. The implementation head is
+`e5f14a346efb5e868ddc71ddde7dddb657030bd7`. The verified target at publication
+is `e7a95c26b272e408a08eaced258dc4cf913c7542`. This handoff update changes
+documentation only. GitHub CI results are separate from the local checks above.
+Review, integration, release and hardware acceptance remain with the next task.

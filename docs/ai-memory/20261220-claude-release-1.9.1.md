@@ -19,7 +19,7 @@ publication of version 1.9.1.
 
 | PR | Contributor | Source branch | Head |
 | --- | --- | --- | --- |
-| 132 | Claude Code | claude/gigaset-central-phonebook | 0b5791a |
+| 132 | Claude Code | claude/gigaset-central-phonebook | f38423a |
 
 Integrated without conflicts. Publication is pending.
 

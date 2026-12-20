@@ -256,6 +256,13 @@ pub fn render(settings: &ProfileSettings, gateways: &[GatewaySpec]) -> String {
     w.param("rfc2833-pt", "101");
     w.param("rtp-timeout-sec", "300");
     w.param("rtp-hold-timeout-sec", "1800");
+    // Without a timer FreeSWITCH sends playback audio only after it receives
+    // RTP. Behind NAT the provider's RTP arrives only after our first packets,
+    // so announcements, menus and voicemail greetings would stay silent.
+    // Bridged calls are clocked by the other leg: a timer there only adds
+    // delay and ends calls on a silent hold.
+    w.param("rtp-timer-name", "soft");
+    w.param("rtp-notimer-during-bridge", "true");
     // Session timers (RFC 4028): calls are refreshed every few minutes, so
     // a provider ends a call itself if TalkOps disappears without a BYE
     // (crash, power loss) instead of counting it as busy for hours.
@@ -335,5 +342,28 @@ mod tests {
             .filter_map(|n| n.attribute("value"))
             .collect();
         assert_eq!(acls, ["localnet.auto", "rfc1918.auto", "wan.auto"]);
+    }
+
+    /// Announcements on trunks must not wait for the provider's first packet.
+    #[test]
+    fn external_profile_sends_audio_without_received_rtp() {
+        let xml = render(&ProfileSettings::default(), &[]);
+        let doc = roxmltree::Document::parse(&xml).unwrap();
+        let param = |profile: &str, name: &str| {
+            doc.descendants()
+                .find(|n| n.has_tag_name("profile") && n.attribute("name") == Some(profile))
+                .unwrap()
+                .descendants()
+                .find(|n| n.has_tag_name("param") && n.attribute("name") == Some(name))
+                .and_then(|n| n.attribute("value"))
+                .map(str::to_owned)
+        };
+        assert_eq!(param("external", "rtp-timer-name").as_deref(), Some("soft"));
+        assert_eq!(
+            param("external", "rtp-notimer-during-bridge").as_deref(),
+            Some("true")
+        );
+        // The profile for devices keeps its timing.
+        assert_eq!(param("internal", "rtp-timer-name"), None);
     }
 }

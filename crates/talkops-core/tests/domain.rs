@@ -1281,6 +1281,8 @@ async fn phones_accounts_firmware_contacts(pool: PgPool) {
         &pool,
         T,
         &ContactInput {
+            first_name: Default::default(),
+            last_name: Default::default(),
             name: "Taxi".into(),
             company: String::new(),
             phone_work: "089 / 12 34-5".into(),
@@ -1297,6 +1299,8 @@ async fn phones_accounts_firmware_contacts(pool: PgPool) {
             &pool,
             T,
             &ContactInput {
+                first_name: Default::default(),
+                last_name: Default::default(),
                 name: "X".into(),
                 company: String::new(),
                 phone_work: String::new(),
@@ -1313,6 +1317,8 @@ async fn phones_accounts_firmware_contacts(pool: PgPool) {
             &pool,
             T,
             &ContactInput {
+                first_name: Default::default(),
+                last_name: Default::default(),
                 name: "X".into(),
                 company: String::new(),
                 phone_work: "abc".into(),
@@ -1465,6 +1471,8 @@ async fn phone_media_and_phonebook_sections(pool: PgPool) {
     );
 
     let contact = |name: &str, section: Option<Uuid>| ContactInput {
+        first_name: Default::default(),
+        last_name: Default::default(),
         name: name.into(),
         company: String::new(),
         phone_work: "0301234".into(),
@@ -2198,4 +2206,79 @@ async fn directory_groups_select_own_roles(pool: PgPool) {
             .unwrap()
             .is_all()
     );
+}
+
+#[sqlx::test(migrator = "talkops_core::db::MIGRATOR")]
+async fn contact_names_migrate_and_can_be_corrected(pool: PgPool) {
+    // Recreate the released contacts schema, with rows before the new migration.
+    sqlx::raw_sql("ALTER TABLE contacts DROP COLUMN first_name, DROP COLUMN last_name")
+        .execute(&pool)
+        .await
+        .unwrap();
+    let examples = [
+        ("Erika Mustermann", "Erika", "Mustermann"),
+        ("Müller, Hans Peter", "Hans Peter", "Müller"),
+        ("Anna von der Leyen", "Anna", "von der Leyen"),
+        ("Taxi", "", "Taxi"),
+        ("  Erika   Muster  ", "Erika", "Muster"),
+    ];
+    for (name, _, _) in examples {
+        sqlx::query("INSERT INTO contacts (tenant_id, name, company, phone_work) VALUES ($1, $2, 'Company', '089123')")
+            .bind(T).bind(name).execute(&pool).await.unwrap();
+    }
+    sqlx::raw_sql(include_str!(
+        "../../../migrations/20261219000001_contact_names.sql"
+    ))
+    .execute(&pool)
+    .await
+    .unwrap();
+    let contacts = phones::list_contacts(&pool, T).await.unwrap();
+    for (original, first, last) in examples {
+        let c = contacts.iter().find(|c| c.name == original).unwrap();
+        assert_eq!((&*c.first_name, &*c.last_name), (first, last));
+        assert_eq!(
+            phones::split_contact_name(original),
+            (first.into(), last.into())
+        );
+        assert_eq!(c.phone_work, "089123");
+        assert_eq!(c.company, "Company");
+    }
+    let report = talkops_core::contact_import::import(
+        &pool,
+        T,
+        &serde_json::from_value(
+            json!({"csv": "Vorname;Nachname;Firma;Telefon\nHans Peter;Müller;Company;089123\n"}),
+        )
+        .unwrap(),
+    )
+    .await
+    .unwrap();
+    assert_eq!(
+        report.created, 0,
+        "a migrated comma name must not create a duplicate"
+    );
+    assert_eq!(report.unchanged, 1);
+    let mut input: ContactInput = serde_json::from_value(json!({
+        "name": "Ignored legacy label", "first_name": " Hans Peter ", "last_name": " Müller ",
+        "phone_work": "089 123"
+    }))
+    .unwrap();
+    let c = phones::create_contact(&pool, T, &input).await.unwrap();
+    assert_eq!(c.name, "Hans Peter Müller");
+    assert_eq!(c.display_name(), "Hans Peter Müller");
+    input.first_name = Some(String::new());
+    input.last_name = Some("Müller GmbH".into());
+    let c = phones::update_contact(&pool, T, c.id, &input)
+        .await
+        .unwrap();
+    assert_eq!(c.name, "Müller GmbH");
+    assert_eq!(c.first_name, "");
+    assert_eq!(c.last_name, "Müller GmbH");
+    input.last_name = Some(String::new());
+    assert!(
+        phones::update_contact(&pool, T, c.id, &input)
+            .await
+            .is_err()
+    );
+    phones::delete_contact(&pool, T, c.id).await.unwrap();
 }

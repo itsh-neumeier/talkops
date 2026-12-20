@@ -552,20 +552,37 @@ die Werkseinstellungen zurück.
 
 ### Telefonbuch
 
-Die Datei richtet an der Basis das XML-Firmenverzeichnis **TalkOps** ein. Die
-Telefonbuch-Taste und die INT-Taste jedes Mobilteils öffnen es. Die Basis
-sucht darin auch den Namen zur Nummer eines Anrufers.
+Die Datei richtet zwei auswählbare XML-Verzeichnisse ein: **Intern** und
+**Kontakte**. Halte die Telefonbuchtaste für die Auswahl gedrückt. Die INT-Taste
+öffnet **Intern**. Dies ist eine Verzeichnisliste; TalkOps bildet darüber
+keinen Baum mit verschachtelten Unterordnern ab.
 
-- Das Verzeichnis enthält die aktiven Nebenstellen, die globalen Kontakte und
-  die Kontakte der Telefonbuch-Bereiche dieses Telefons.
+- **Intern** enthält aktive TalkOps-Nebenstellen und die Voicemail-Codes.
+- **Kontakte** enthält globale Kontakte sowie Kontakte aus den zugewiesenen
+  Bereichen dieses Telefons. Die automatische Anruferkennung durchsucht beide
+  Verzeichnisse.
 - Die Basis fragt TalkOps bei jeder Suche. Geänderte Kontakte brauchen keine
   neue Provisionierung.
-- Die Suche findet den Anfang jedes Wortes im Namen. `Mei` findet `Max Meier`.
+- Das Verzeichnis überträgt Vor- und Nachname getrennt. Jedes Suchfeld sucht
+  im zugehörigen Namensteil. Die Nachnamensuche `Mei` findet `Max Meier`.
+- Die Sortierung erfolgt nach Nachname, dann Vorname. Namen kannst du im
+  [Telefonbuch](yealink.md#5-telefonbuch) korrigieren.
+- `*97` und `*98` haben Voicemail-Bezeichnungen. Die automatische
+  Rufnummernsuche vergleicht die Codes exakt und verwechselt `*97` nicht
+  mit der Nebenstelle `**97`.
+- Bei ausgehenden Anrufen sendet TalkOps bei deutscher Systemsprache als
+  Ersatzbezeichnung „Ausgehender Anruf“. Bei Englisch bleibt „Outbound Call“.
+  Eine spätere Namensmeldung der Gegenstelle kann diesen Text ersetzen.
+  Die Anzeige auf dem Mobilteil muss noch am Gerät geprüft werden.
 - Die Adresse des Verzeichnisses enthält einen Schlüssel für diese Basis. Gib
   sie nicht weiter. Erzeugst du die Provisionierungs-Zugangsdaten neu, ändert
   sich der Schlüssel. Starte dann die Provisionierung an der Basis erneut.
-- Die Datei ersetzt ein XML-Firmenverzeichnis, das du an der Basis eingetragen
-  hast.
+- Die Datei verwaltet den öffentlichen und den Firmen-XML-Verzeichnisplatz.
+  Manuelle Einstellungen in diesen beiden Plätzen werden ersetzt. Auch der
+  öffentliche Platz nutzt den geschützten TalkOps-Endpunkt; er veröffentlicht
+  keine Kontakte.
+- Starte nach dem Update einmal **Resync**, damit die Basis die neue
+  Verzeichniszuordnung erhält. Spätere Kontaktänderungen brauchen keinen Resync.
 
 Ein Gerätetest des Telefonbuchs steht aus.
 
@@ -577,13 +594,153 @@ Ein Gerätetest des Telefonbuchs steht aus.
 
 ### Grenzen
 
-- TalkOps sendet UDP, DTMF nach RFC 2833 und ein MWI-Abonnement. Nutzt ein
+- Die Standarddatei nutzt UDP, DTMF nach RFC 2833 und ein MWI-Abonnement. Nutzt ein
   Konto ein Codec-Profil, ist die Codec-Liste G.722, G.711 A-law und
   G.711 µ-law.
-- TalkOps setzt weder das Passwort der Weboberfläche noch LDAP-Verzeichnisse
-  oder die Geräterolle.
+- Basisrichtlinien können Web-Zugangsdaten und externe Dienste konfigurieren.
+  TalkOps ändert keine Geräterolle und stellt keine LDAP-, XSI-, CSTA- oder
+  AML-Server bereit. SIP-Transport und Medienoptionen brauchen passende
+  Unterstützung auf der PBX. Diese Erweiterung fügt keinen SIP-TLS-Listener hinzu.
 - Der Firmware-Abschnitt braucht eine Version im Namen der hochgeladenen
   Datei, zum Beispiel `n670_2.71.1.bin`.
 - Ein Gerätetest muss das MAC-Format der Basisstationen, die Anmeldung der
   Mobilteile, das SIP-Konto der Basis und den Resync bestätigen. Protokolliere die Ergebnisse, bevor du den Prüfstatus
   änderst.
+
+
+### Basis- und Mobilteilrichtlinien konfigurieren
+
+Öffne die Telefondetailseite und den Bereich **Gigaset-Provisionierung**.
+Bestehende Telefone beginnen mit einer leeren Richtlinie. SIP-Konten und
+Anmeldedaten bleiben die Quelle für automatisch erzeugte Identitäten.
+
+1. Wähle **Basis und Konten**.
+2. Trage die bestätigte Basis-Firmware ein.
+3. Ergänze benötigte Parameter aus dem Katalog.
+4. Speichere die Einstellungen.
+5. Öffne **Gespeicherte Dateien anzeigen**.
+6. Wähle **Basis synchronisieren**.
+7. Prüfe Anmeldung und einen Testanruf.
+
+Der Katalog enthält Basis-, Provider-, Medien-, Anruferanzeige-, Wahl-,
+Verzeichnis-, Dienst-, Webzugangs-, Diagnose- und Funkoptionen. Für Mobilteile
+stehen Sprache, Audio, Klingeltöne, Display, Tasten, Menüs und Tastensperre zur
+Verfügung. Native Parameternamen bleiben neben der Herstellerquelle sichtbar.
+Nicht unterstützte und automatisch erzeugte Identitätsfelder werden abgelehnt.
+Ein leeres Firmware-Minimum bedeutet, dass die Quelle kein Minimum belegt.
+Gerätetests stehen aus. Dienste und Transportoptionen benötigen passende Server.
+
+**Gemeinsame Vorgaben für alle Systeme** bearbeitet mandantenweite Basis-,
+Konto- und Mobilteilvorgaben sowie Modellprofile. System- und individuelle
+Mobilteileinstellungen überschreiben diese Vorgaben. Entfernen stellt die
+Vererbung wieder her. **Aussetzen** unterdrückt einen geerbten Parameter.
+Leerer Text wird ausdrücklich gesendet. Entfernte Verwaltung setzt bereits
+übernommene Gerätewerte nicht zurück. Nutze dafür einen dokumentierten Rücksetzwert.
+
+Web-Passwörter und Mobilteil-PINs bleiben nach dem Speichern verborgen.
+REDACTED behält den gespeicherten Wert bei. Ein neuer Wert ändert die Zugangsdaten.
+Das Basis-Webpasswort wird im dokumentierten kleingeschriebenen SHA-1-Format
+übertragen. Es ist nicht das TalkOps-Anmeldepasswort. Prüfe nach dem Resync den
+Webzugriff. Halte die bisherigen Zugangsdaten bis dahin zur Wiederherstellung bereit.
+
+### Mobilteil konfigurieren
+
+Registriere seine IPUI zuerst im **DECT-System**. Öffne danach **Mobilteile**
+im Gigaset-Bereich. Unterstützte Modelle sind S700H, R700H, SL800H und SL850H.
+
+1. Setze gemeinsame Werte unter **Gemeinsame Mobilteil-Einstellungen**.
+2. Nutze **Mobilteilsprache auf Deutsch setzen** für Deutsch.
+3. Wähle ein Modell für dessen gemeinsames Profil.
+4. Wähle eine zugeordnete IPUI für individuelle Einstellungen.
+5. Setze das Modell und erfasse die Firmware-Version.
+6. Wähle ein Zeitfenster für Einstellungen.
+7. Speichere und synchronisiere die Basis.
+
+Jede Mobilteildatei enthält die aufgelösten Werte für diese IPUI im Format
+Gsdecthx. Die Vererbung benötigt keine verschachtelten Downloads. Modellfremde
+Parameter werden abgelehnt. Die tatsächliche Mobilteil-Firmware wird über diese
+Auslieferungsschnittstelle nicht zurückgelesen.
+
+### Einstellungen und SUOTA planen
+
+Basis-Firmware ab 2.68 ist erforderlich. Unter **Zeitfenster** sind jeweils bis
+zu zwei Fenster für Einstellungen und SUOTA möglich. Wähle Tage und Startzeit
+in der Ortszeit der Basis. SUOTA benötigt zusätzlich Dauer und Firmwaredatei.
+Neue Fenster sind zunächst deaktiviert. Ordne jedes Mobilteil ausdrücklich zu.
+Die Modellangabe der Firmware muss zum Mobilteil passen.
+
+Lade Original-Mobilteil-Firmware unter **Dateien** hoch. Wähle Modell und Version.
+Die Dateigrenze beträgt 64 MiB. Halte ein früheres Herstellerpaket für dessen
+Wiederherstellungsverfahren bereit. TalkOps bestätigt keine Downgrade-Fähigkeit.
+Dateien lassen sich löschen, sobald alle gespeicherten Zuordnungen entfernt sind.
+
+Einstellungen benötigen mindestens 20% Akku außerhalb der Ladeschale oder
+5% darin. SUOTA benötigt 50% zum Laden und 40% zum Installieren. Die Basis kann
+Mobilteildateien eine Stunde zwischenspeichern. Erzwinge erneute Downloads nur
+bei Bedarf. Entfernte Fenster werden beim nächsten Resync deaktiviert.
+Auswahl, Auslieferung und erfolgreiche Installation sind getrennte Ereignisse.
+
+### Netzwerk- und Zertifikatswartung
+
+Sichere vor Änderungen die bisherigen Adressen, VLAN- und Zertifikatsdaten.
+Nutze **Wartung** mit einem verfügbaren Wiederherstellungszugang zur Basis.
+
+1. Trage Netzwerk- oder Zertifikatsänderungen ein.
+2. Aktiviere **Netzwerk- und Zertifikatswartung in Downloads aufnehmen**.
+3. Speichere und prüfe die Vorschau.
+4. Synchronisiere die Basis.
+5. Prüfe Webzugriff und einen weiteren Provisionierungsabruf.
+6. Wähle **Erreichbarkeit bestätigen und Wartung abschließen**.
+7. Synchronisiere erneut für die normale Richtlinie.
+
+Bis zur Abschlussbestätigung bleiben Anweisungen wiederholbar. Ein Download
+verbraucht sie nicht. Das Beenden stoppt Wiederholungen, macht aber keine Änderung
+rückgängig. Zur Rückkehr alte Werte eintragen, Wartung aktivieren, speichern und
+erneut synchronisieren.
+
+PEM-Zertifikate und unverschlüsselte private Schlüssel lassen sich unter
+**Dateien** hochladen, jeweils bis 1 MiB. TalkOps prüft das Dateiformat und die
+Zusammengehörigkeit eines Client-Zertifikats mit seinem Schlüssel. Dateien
+gehören zum System und werden verschlüsselt gespeichert. Die Administratorliste
+liefert keinen Inhalt privater Schlüssel zurück.
+
+Das Standard-Client-Zertifikat kann direkt über die geschützte TalkOps-URL
+installiert werden. CA-Zertifikate verwenden den dokumentierten Installationsbefehl.
+TLS-Dienstprofile benötigen Basis-Firmware ab 2.70. Ein vorhandener Profilname
+ändert Dienstzuordnungen. Neue Profile benötigen Dateien bereits unter
+`/custom/` auf der Basis. Das ist kein TalkOps-Dateisystempfad. Der dokumentierte
+Dienstprofilbefehl belegt kein automatisches Kopieren von URLs in diesen Pfad.
+
+### Auslieferung prüfen
+
+**Auslieferungsstatus** zeigt gewünschte System- und Vorgabenstände sowie den
+letzten vollständigen GET je Datei. HEAD und Teilabrufe zählen nicht als
+vollständiger Download. Ein Eintrag bestätigt keine erfolgreiche Übernahme.
+Prüfe Sprache, Lautstärke, Display, Telefonie und Firmware am echten Gerät.
+Die Vorschau zeigt gespeicherte erzeugte Dateien mit verborgenen Geheimnissen.
+Manuell hinterlegte Ersatzdateien können die Basisdatei weiterhin überschreiben
+und deren dynamische Aktualisierung unterbrechen.
+
+Ressourcen-URLs enthalten einen privaten Systemschlüssel. Gib sie nicht weiter.
+Neue Provisionierungs-Zugangsdaten widerrufen diese URLs. Synchronisiere die Basis,
+um neue URLs einzuspielen. Der längere Ressourcenschlüssel kann nicht durch den
+kurzen Telefonbuchschlüssel ersetzt werden.
+
+
+### Anrufernummer und Nachrichtentaste
+
+Eingehende SIP-Anzeigenamen enthalten die verfügbare Anrufernummer:
+`Gertrud Zweig (030123456)`. In Anrufdatensätzen bleiben Name und Nummer getrennt.
+Eine unterdrückte oder fehlende Nummer wird nicht aus einem Namen rekonstruiert.
+Auch die automatische Telefonbuchauflösung liefert die passende Nummer mit.
+Bei mehreren Nummern eines Kontakts wird die tatsächlich passende angezeigt,
+nicht dessen erste gespeicherte Nummer. Die normale Telefonbuchansicht behält
+Vor- und Nachnamen getrennt bei.
+
+Die Gigaset-Umschlagtaste öffnet eine gemeinsame Nachrichtenliste. Wähle darin
+die Netz-Sprachmailbox. Mit **1 lange drücken** oder **\*97** ist die Mailbox
+direkt erreichbar. TalkOps provisioniert Mailboxnummer, Aktivierung,
+SIP-MWI-Abonnement und die Netz-Mailbox-Nachrichtenanzeige. Zusätzlich muss die
+Mailbox der Nebenstelle in TalkOps aktiviert sein. Nach dem Update die Basis
+synchronisieren und mit einer neuen Sprachnachricht prüfen. Ein Gerätetest muss
+Umschlagmenü, langes Drücken von 1 und Wiedergabe bestätigen.

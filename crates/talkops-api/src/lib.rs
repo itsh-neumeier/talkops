@@ -290,6 +290,7 @@ pub fn api_router() -> (Router<AppState>, utoipa::openapi::OpenApi) {
         .merge(routes::transcription_jobs::router())
         .merge(routes::phones::router())
         .merge(routes::dect::router())
+        .merge(routes::gigaset::router())
         .merge(routes::cisco_locales::router())
         .merge(routes::provisioning_files::router())
         .merge(routes::provisioning_admin::router())
@@ -386,7 +387,10 @@ pub fn app(state: AppState, web_dir: Option<&Path>) -> Router {
         routes::provisioning::root_files,
     ));
 
-    with_security_headers(router).layer(TraceLayer::new_for_http())
+    with_security_headers(router).layer(TraceLayer::new_for_http().make_span_with(|request: &axum::http::Request<axum::body::Body>| {
+        let uri = crate::util::trace_uri(request.uri());
+        tracing::debug_span!("request", method = %request.method(), uri = %uri, version = ?request.version())
+    }))
 }
 
 /// Allows the tile server of the call map (ADR 0044) in the Content

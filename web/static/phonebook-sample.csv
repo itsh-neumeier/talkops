@@ -1,7 +1,7 @@
-﻿Name,Company,Work,Mobile,Other,Section
-Erika Mustermann,Musterfirma GmbH,030 23125 101,0171 3920001,,
-Max Mustermann,,,0171 3920002,030 23125 102,Family
-Grandma and Grandpa,,,,+49 (0)89 99998 103,Family
-Pizzeria Bella,,040 66969 104,,,
-Tax advisor,"Schmidt, Partner",069 90009 105,,,Office
-Family doctor,,0221 4710 106,,,
+﻿Name,Company,Work,Mobile,Other,Section,First Name,Last Name
+Erika Mustermann,Musterfirma GmbH,030 23125 101,0171 3920001,,,Erika,Mustermann
+Max Mustermann,,,0171 3920002,030 23125 102,Family,Max,Mustermann
+Grandma and Grandpa,,,,+49 (0)89 99998 103,Family,,Grandma and Grandpa
+Pizzeria Bella,,040 66969 104,,,,,Pizzeria Bella
+Tax advisor,"Schmidt, Partner",069 90009 105,,,Office,,Tax advisor
+Family doctor,,0221 4710 106,,,,,Family doctor

@@ -17,7 +17,7 @@ Siehe [Benutzer und Rollen](benutzer-und-rollen.md).
 ## Kontakt anlegen und finden
 
 1. Öffne **Telefonbuch → Neuer Kontakt**.
-2. Trage Name, optional Firma und geschäftliche, mobile oder andere Nummer ein.
+2. Trage Vor- und Nachname, optional Firma und mindestens eine Nummer ein.
 3. Wähle einen Bereich oder lasse **Global (alle Telefone)** stehen.
 4. Speichere und suche nach Name oder Nummer.
 
@@ -27,6 +27,17 @@ Firma und Bereich. Spaltenfilter wählen Kontakte mit oder ohne den jeweiligen
 Nummerntyp. Sortiere nach Name, Firma oder Bereich. Setze Filter zurück, wenn
 ein gespeicherter Eintrag verborgen bleibt. Beim Löschen eines Bereichs werden
 auch seine Kontakte gelöscht; prüfe die Bestätigung.
+
+Mindestens ein Namensfeld muss ausgefüllt sein. Firmen oder Gruppen können
+vollständig im Nachnamenfeld stehen. Yealink erhält Vor- und Nachname
+zusammengeführt. Gigaset erhält beide Felder getrennt und sucht je Namensteil.
+
+Das Update erkennt die Namensteile bestehender Kontakte automatisch. Ein
+Komma bedeutet „Nachname, Vorname“. Ohne Komma wird das erste Wort zum
+Vornamen, der Rest zum Nachnamen. Einzelne Wörter bleiben im Nachnamenfeld.
+Der ursprüngliche Name bleibt in der Datenbank bis zur Bearbeitung erhalten.
+Prüfe Namen mit mehreren Vornamen, Titeln, Firmen oder Gruppen und korrigiere
+bei Bedarf die Felder.
 
 ## CSV-Datei importieren
 
@@ -40,6 +51,8 @@ auch seine Kontakte gelöscht; prüfe die Bestätigung.
 Die Vorschau speichert noch keine Kontakte. Erkannt werden Name oder Vor-/Nachname,
 Firma, Geschäftlich, Mobil, Andere/Privat und Bereich, einschließlich üblicher
 Outlook- und Google-Exporte. Nutze UTF-8; der Browser akzeptiert auch Windows-1252.
+Getrennte Namensspalten haben Vorrang vor einem Gesamtnamen. Eine Aktualisierung
+kann die Namensteile ändern, auch wenn Gesamtname und Nummern gleich bleiben.
 Gleicher Name im gleichen Bereich erkennt einen bestehenden Kontakt. Neue
 Bereichsnamen in der Datei legen Bereiche an. Fehlerhafte Zeilen werden mit
 Zeilennummer gemeldet und übersprungen. Korrigiere sie vor einem neuen Import.

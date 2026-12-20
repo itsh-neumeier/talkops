@@ -65,3 +65,5 @@ pub mod wifi_survey;
 
 /// Version of the TalkOps build, taken from the workspace manifest.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+
+pub mod gigaset;

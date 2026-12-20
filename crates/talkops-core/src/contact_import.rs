@@ -287,6 +287,8 @@ struct Row {
 #[derive(Debug, Default, PartialEq)]
 struct RowContact {
     name: String,
+    first_name: Option<String>,
+    last_name: Option<String>,
     company: String,
     work: String,
     mobile: String,
@@ -307,8 +309,14 @@ fn read_row(layout: &Layout, fields: &[String]) -> Row {
         let c = &mut row.contact;
         match col {
             Column::Name => c.name = v,
-            Column::First => first = v,
-            Column::Last => last = v,
+            Column::First => {
+                first = v.clone();
+                c.first_name = Some(v);
+            }
+            Column::Last => {
+                last = v.clone();
+                c.last_name = Some(v);
+            }
             Column::Company => c.company = v,
             Column::Work => c.work = v,
             Column::Mobile => c.mobile = v,
@@ -350,6 +358,16 @@ fn read_row(layout: &Layout, fields: &[String]) -> Row {
     }
     if c.name.is_empty() && !c.company.is_empty() {
         c.name = std::mem::take(&mut c.company);
+        c.first_name = Some(String::new());
+        c.last_name = Some(c.name.clone());
+    }
+    // Explicit name columns take precedence; empty columns may accompany a
+    // display label in exports and must not discard that label.
+    if c.first_name.as_deref().unwrap_or_default().is_empty()
+        && c.last_name.as_deref().unwrap_or_default().is_empty()
+    {
+        c.first_name = None;
+        c.last_name = None;
     }
     row
 }
@@ -433,6 +451,8 @@ pub async fn import(
         let c = row.contact;
         let input = ContactInput {
             name: c.name,
+            first_name: c.first_name,
+            last_name: c.last_name,
             company: c.company,
             phone_work: c.work,
             phone_mobile: c.mobile,
@@ -452,15 +472,17 @@ pub async fn import(
                 continue;
             }
         };
-        let existing =
-            phones::find_contact(&mut *tx, tenant, input.name.trim(), section_id).await?;
+        let (name, first, last) = input.names();
+        let existing = phones::find_contact(&mut *tx, tenant, &name, section_id).await?;
         match existing {
             None => {
                 phones::insert_contact(&mut *tx, tenant, &input, &numbers).await?;
                 report.created += 1;
             }
             Some(old) => {
-                let same = old.company == input.company.trim()
+                let same = old.first_name == first
+                    && old.last_name == last
+                    && old.company == input.company.trim()
                     && [&old.phone_work, &old.phone_mobile, &old.phone_other]
                         .into_iter()
                         .eq(numbers.iter());
@@ -535,6 +557,8 @@ mod tests {
             .to_vec();
         let row = read_row(&l, &fields);
         assert_eq!(row.contact.name, "Erika Muster");
+        assert_eq!(row.contact.first_name.as_deref(), Some("Erika"));
+        assert_eq!(row.contact.last_name.as_deref(), Some("Muster"));
         assert_eq!(
             (row.contact.work.as_str(), row.contact.mobile.as_str()),
             ("0301", "0171")
@@ -578,6 +602,8 @@ mod number_tests {
     #[test]
     fn cleans_common_number_spellings() {
         let input = |n: &str| ContactInput {
+            first_name: Default::default(),
+            last_name: Default::default(),
             name: "x".into(),
             company: String::new(),
             phone_work: n.into(),

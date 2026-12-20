@@ -43,7 +43,8 @@
 	let editOpen = $state(false);
 	let editing = $state<Contact | null>(null);
 	const empty = () => ({
-		name: '',
+		first_name: '',
+		last_name: '',
 		company: '',
 		phone_work: '',
 		phone_mobile: '',
@@ -378,8 +379,25 @@
 	<form class="space-y-3" onsubmit={save}>
 		<div class="grid grid-cols-1 gap-3 @lg:grid-cols-2">
 			<div>
-				<label for="c-name">{t('common.name')}</label>
-				<input id="c-name" class="input" bind:value={form.name} required />
+				<label for="c-first-name">{t('contacts.firstName')}</label>
+				<input
+					id="c-first-name"
+					class="input"
+					bind:value={form.first_name}
+					maxlength="100"
+					autocomplete="given-name"
+				/>
+			</div>
+			<div>
+				<label for="c-last-name">{t('contacts.lastName')}</label>
+				<input
+					id="c-last-name"
+					class="input"
+					bind:value={form.last_name}
+					maxlength="100"
+					autocomplete="family-name"
+					required={!form.first_name.trim()}
+				/>
 			</div>
 			<div>
 				<label for="c-company">{t('contacts.company')} ({t('common.optional')})</label>

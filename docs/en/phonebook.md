@@ -15,7 +15,7 @@ and CSV import require `phonebook.edit`. Phone assignments require
 ## Add and find a contact
 
 1. Open **Phone book → New contact**.
-2. Enter a name, optional company and work, mobile or other number.
+2. Enter first and last name, optional company and at least one number.
 3. Select a section, or leave **Global (all phones)**.
 4. Save and search for the name or number.
 
@@ -24,6 +24,16 @@ contact can use `**101` to force internal dialing. The search also matches
 company and section. Column filters select contacts with or without each number
 type. Sort by name, company or section. Reset filters if a saved entry is hidden.
 Deleting a section also deletes its contacts; review the confirmation.
+
+At least one name field is required. A company or group can use the last
+name field only. Yealink receives the combined first and last name. Gigaset
+receives separate fields and searches each name part separately.
+
+The upgrade detects name parts in existing contacts. A comma means "Last
+name, First name". Without a comma, the first word becomes the first name
+and the rest becomes the last name. A single word stays in the last name.
+The original database label stays until an edit. Check and correct names
+with several given names, titles, companies or groups.
 
 ## Import a CSV file
 
@@ -37,6 +47,8 @@ Deleting a section also deletes its contacts; review the confirmation.
 The preview does not save contacts. The import recognizes name or first/last
 name, company, work, mobile, other/home and section columns, including common
 Outlook and Google exports. Use UTF-8; the browser also accepts Windows-1252.
+Separate name columns take precedence over a combined name column. An update
+can change the name parts even when the combined name and numbers stay equal.
 The same name in the same section identifies an existing contact. New section
 names in the file create sections. Failed rows are skipped and reported with
 line numbers. Correct the failed rows before importing again.

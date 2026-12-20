@@ -6,6 +6,7 @@ pub mod catalog;
 pub mod dial_now;
 pub mod gigaset;
 pub mod gigaset_directory;
+pub mod gigaset_policy;
 pub mod keys;
 pub mod library;
 pub mod locale;

@@ -48,11 +48,17 @@
     </oper>
 {%- endif %}
 {%- if gigaset.directory_url %}
-    <param name="XMLDir.1.ProviderName" value="TalkOps"/>
-    <param name="XMLDir.1.ServerURL" value="{{ gigaset.directory_url }}"/>
+    <param name="XMLDir.0.ProviderName" value="{{ gigaset.internal_name }}"/>
+    <param name="XMLDir.0.ServerURL" value="{{ gigaset.internal_directory_url }}"/>
+    <param name="XMLDir.0.EntCount" value="20"/>
+    <param name="Netdir.4.Activated" value="1"/>
+    <param name="XMLDir.0.WhitePagesDirName" value="{{ gigaset.internal_name }}"/>
+    <param name="XMLDir.0.StartWithListWP" value="1"/>
+    <param name="XMLDir.1.ProviderName" value="{{ gigaset.contacts_name }}"/>
+    <param name="XMLDir.1.ServerURL" value="{{ gigaset.contacts_directory_url }}"/>
     <param name="XMLDir.1.EntCount" value="20"/>
     <param name="Netdir.1.Activated" value="1"/>
-    <param name="XMLDir.1.WhitePagesDirName" value="TalkOps"/>
+    <param name="XMLDir.1.WhitePagesDirName" value="{{ gigaset.contacts_name }}"/>
     <param name="XMLDir.1.StartWithListWP" value="1"/>
 {%- endif %}
 {%- for h in gigaset.handsets %}
@@ -68,9 +74,10 @@
     <param name="SipAccount.{{ h.ipui }}.ProviderId" value="0"/>
     <param name="SipAccount.{{ h.ipui }}.VoiceMailMailbox" value="{{ voicemail_number }}"/>
     <param name="SipAccount.{{ h.ipui }}.VoiceMailActive" value="1"/>
+    <param name="hs.{{ h.ipui }}.ShowMissedNetAM" value="1"/>
 {%- if gigaset.directory_url %}
-    <param name="hs.{{ h.ipui }}.DirectAccessDir" value="20"/>
-    <param name="hs.{{ h.ipui }}.IntKeyDir" value="20"/>
+    <param name="hs.{{ h.ipui }}.DirectAccessDir" value="3"/>
+    <param name="hs.{{ h.ipui }}.IntKeyDir" value="40"/>
     <param name="hs.{{ h.ipui }}.AutoLookupDir" value="20"/>
 {%- endif %}
 {%- else %}

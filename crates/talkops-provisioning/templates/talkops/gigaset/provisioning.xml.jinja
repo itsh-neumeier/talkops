@@ -48,18 +48,18 @@
     </oper>
 {%- endif %}
 {%- if gigaset.directory_url %}
-    <param name="XMLDir.0.ProviderName" value="{{ gigaset.internal_name }}"/>
-    <param name="XMLDir.0.ServerURL" value="{{ gigaset.internal_directory_url }}"/>
-    <param name="XMLDir.0.EntCount" value="20"/>
-    <param name="Netdir.4.Activated" value="1"/>
-    <param name="XMLDir.0.WhitePagesDirName" value="{{ gigaset.internal_name }}"/>
-    <param name="XMLDir.0.StartWithListWP" value="1"/>
-    <param name="XMLDir.1.ProviderName" value="{{ gigaset.contacts_name }}"/>
-    <param name="XMLDir.1.ServerURL" value="{{ gigaset.contacts_directory_url }}"/>
-    <param name="XMLDir.1.EntCount" value="20"/>
-    <param name="Netdir.1.Activated" value="1"/>
-    <param name="XMLDir.1.WhitePagesDirName" value="{{ gigaset.contacts_name }}"/>
-    <param name="XMLDir.1.StartWithListWP" value="1"/>
+    {#- Central phone book: the base downloads the file every day (ADR 0059).
+        Netdir.1 and Netdir.4 are the XML directories of TalkOps 1.9.0. #}
+    <param name="Netdir.1.Activated" value="0"/>
+    <param name="Netdir.4.Activated" value="0"/>
+    <param name="Netdir.21.Activated" value="1"/>
+    <param name="CentralBook.0.Name" value="{{ gigaset.central_book_name }}"/>
+    <param name="CentralBook.0.ServerURL" value="{{ gigaset.central_book_url }}"/>
+    <param name="CentralBook.0.DownloadTime" value="03:00"/>
+    <param name="CentralBook.0.MaxSearchResult" value="99"/>
+    <param name="CentralBook.0.StartWithList" value="1"/>
+    <param name="CentralBook.0.SortBy" value="surname"/>
+    <param name="CentralBook.0.SearchAnywhereInName" value="1"/>
 {%- endif %}
 {%- for h in gigaset.handsets %}
 {%- if h.register %}
@@ -76,9 +76,9 @@
     <param name="SipAccount.{{ h.ipui }}.VoiceMailActive" value="1"/>
     <param name="hs.{{ h.ipui }}.ShowMissedNetAM" value="1"/>
 {%- if gigaset.directory_url %}
-    <param name="hs.{{ h.ipui }}.DirectAccessDir" value="3"/>
-    <param name="hs.{{ h.ipui }}.IntKeyDir" value="40"/>
-    <param name="hs.{{ h.ipui }}.AutoLookupDir" value="20"/>
+    <param name="hs.{{ h.ipui }}.DirectAccessDir" value="30"/>
+    <param name="hs.{{ h.ipui }}.IntKeyDir" value="30"/>
+    <param name="hs.{{ h.ipui }}.AutoLookupDir" value="30"/>
 {%- endif %}
 {%- else %}
     <param name="hs.{{ h.ipui }}.RegStatus" value="ToDeReg"/>

@@ -119,3 +119,24 @@ The current template does not emit the administrator password, syslog
 settings or an update schedule. This is a TalkOps implementation gap, not
 evidence that Gigaset cannot provision them. The section "Internal telephony"
 gives the role parameter that TalkOps does not send.
+
+## Central phone book (2026-12-20)
+
+Source: Gigaset PRO wiki, [FAQ - Central phone-book](https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Central%20phone-book./) and
+[FAQ - Directories number list](https://pro-wiki.gigaset.com/bin/view/GPPPO/Products/N870/FAQ%20N870%28E%29N770N670N610N530/FAQ%20-%20Directories%20number%20list/).
+
+| Fact | Value |
+| --- | --- |
+| Activation | `Netdir.21.Activated = 1` |
+| Directory number for the handset keys and lookup | 30 |
+| File | `<list>` with `<entry surname name office1 office2 mobile1 mobile2 home1 home2/>` |
+| Size | 2000 entries (N530: 500) or 2 MB |
+| Address | Full URL in `CentralBook.0.ServerURL` |
+| Download | Each day at `CentralBook.0.DownloadTime` (`HH:MM`) |
+| `CentralBook.0.MaxSearchResult` | At most 99 results for one search |
+| `CentralBook.0.SortBy` | `surname` or `name` |
+| "Refresh now" | Firmware 2.57.0 or later |
+
+Verify on a device: HTTPS download, list mode with more than 99 entries,
+number comparison for caller lookup, names for outgoing and missed calls,
+and whether a resync also downloads the phone book.

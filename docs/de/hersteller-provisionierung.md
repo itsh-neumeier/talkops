@@ -552,39 +552,39 @@ die Werkseinstellungen zurück.
 
 ### Telefonbuch
 
-Die Datei richtet zwei auswählbare XML-Verzeichnisse ein: **Intern** und
-**Kontakte**. Halte die Telefonbuchtaste für die Auswahl gedrückt. Die INT-Taste
-öffnet **Intern**. Dies ist eine Verzeichnisliste; TalkOps bildet darüber
-keinen Baum mit verschachtelten Unterordnern ab.
+Die Datei richtet das **zentrale Telefonbuch** der Basis ein (Weboberfläche:
+Einstellungen > Online-Telefonbücher > Zentrales Telefonbuch). Die Basis lädt
+täglich um 03:00 Uhr eine Datei von TalkOps und speichert sie. Alle angemeldeten
+Mobilteile nutzen dieses Telefonbuch. Ein XML-Online-Telefonbuch ist nicht nötig.
 
-- **Intern** enthält aktive TalkOps-Nebenstellen und die Voicemail-Codes.
-- **Kontakte** enthält globale Kontakte sowie Kontakte aus den zugewiesenen
-  Bereichen dieses Telefons. Die automatische Anruferkennung durchsucht beide
-  Verzeichnisse.
-- Die Basis fragt TalkOps bei jeder Suche. Geänderte Kontakte brauchen keine
-  neue Provisionierung.
-- Das Verzeichnis überträgt Vor- und Nachname getrennt. Jedes Suchfeld sucht
-  im zugehörigen Namensteil. Die Nachnamensuche `Mei` findet `Max Meier`.
-- Die Sortierung erfolgt nach Nachname, dann Vorname. Namen kannst du im
-  [Telefonbuch](yealink.md#5-telefonbuch) korrigieren.
-- `*97` und `*98` haben Voicemail-Bezeichnungen. Die automatische
-  Rufnummernsuche vergleicht die Codes exakt und verwechselt `*97` nicht
-  mit der Nebenstelle `**97`.
+- Das Telefonbuch enthält die aktiven TalkOps-Nebenstellen, die Voicemail-Codes,
+  die globalen Kontakte und die Kontakte aus den zugewiesenen Bereichen dieses
+  Telefons.
+- Telefonbuchtaste und INT-Taste öffnen das Telefonbuch. Die Basis nutzt es auch
+  für die Anruferkennung.
+- Geänderte Kontakte kommen mit dem nächsten täglichen Abruf. Sofort geht es mit
+  **Jetzt aktualisieren** auf der oben genannten Seite der Basis.
+- Die Basis speichert 2000 Einträge oder 2 MB. Bei mehr Einträgen lässt TalkOps
+  die letzten Kontakte weg und schreibt eine Warnung ins Protokoll.
+- Der Wert **99** (Max. Anzahl der Suchergebnisse) begrenzt eine einzelne Suche,
+  nicht die Größe des Telefonbuchs.
+- Die Sortierung erfolgt nach Nachname. Die Suche findet Text an beliebiger Stelle
+  im Namen. Namen kannst du im [Telefonbuch](yealink.md#5-telefonbuch) korrigieren.
+- Gigaset hat in diesem Telefonbuch kein Feld für die Firma.
+- Abrufzeit und Listenmodus änderst du über `CentralBook.0.*` in den
+  Gigaset-Basiseinstellungen von TalkOps.
 - Bei ausgehenden Anrufen sendet TalkOps bei deutscher Systemsprache als
   Ersatzbezeichnung „Ausgehender Anruf“. Bei Englisch bleibt „Outbound Call“.
   Eine spätere Namensmeldung der Gegenstelle kann diesen Text ersetzen.
   Die Anzeige auf dem Mobilteil muss noch am Gerät geprüft werden.
-- Die Adresse des Verzeichnisses enthält einen Schlüssel für diese Basis. Gib
+- Die Adresse des Telefonbuchs enthält einen Schlüssel für diese Basis. Gib
   sie nicht weiter. Erzeugst du die Provisionierungs-Zugangsdaten neu, ändert
   sich der Schlüssel. Starte dann die Provisionierung an der Basis erneut.
-- Die Datei verwaltet den öffentlichen und den Firmen-XML-Verzeichnisplatz.
-  Manuelle Einstellungen in diesen beiden Plätzen werden ersetzt. Auch der
-  öffentliche Platz nutzt den geschützten TalkOps-Endpunkt; er veröffentlicht
-  keine Kontakte.
-- Starte nach dem Update einmal **Resync**, damit die Basis die neue
-  Verzeichniszuordnung erhält. Spätere Kontaktänderungen brauchen keinen Resync.
+- Starte nach dem Update einmal **Resync**. Die Datei schaltet die
+  XML-Verzeichnisse **Intern** und **Kontakte** aus TalkOps 1.9.0 ab.
 
-Ein Gerätetest des Telefonbuchs steht aus.
+Ein Gerätetest steht aus. Prüfe die Liste, eine Suche und die Namensanzeige bei
+eingehenden, ausgehenden und verpassten Anrufen.
 
 ### Mobilteil entfernen
 
@@ -732,10 +732,8 @@ kurzen Telefonbuchschlüssel ersetzt werden.
 Eingehende SIP-Anzeigenamen enthalten die verfügbare Anrufernummer:
 `Gertrud Zweig (030123456)`. In Anrufdatensätzen bleiben Name und Nummer getrennt.
 Eine unterdrückte oder fehlende Nummer wird nicht aus einem Namen rekonstruiert.
-Auch die automatische Telefonbuchauflösung liefert die passende Nummer mit.
-Bei mehreren Nummern eines Kontakts wird die tatsächlich passende angezeigt,
-nicht dessen erste gespeicherte Nummer. Die normale Telefonbuchansicht behält
-Vor- und Nachnamen getrennt bei.
+Ersetzt die Basis diesen Namen durch einen Eintrag ihres zentralen Telefonbuchs,
+zeigt das Mobilteil den Namen aus dem Telefonbuch.
 
 Die Gigaset-Umschlagtaste öffnet eine gemeinsame Nachrichtenliste. Wähle darin
 die Netz-Sprachmailbox. Mit **1 lange drücken** oder **\*97** ist die Mailbox

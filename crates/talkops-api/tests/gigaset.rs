@@ -341,23 +341,54 @@ async fn directory_answers_searches_and_caller_lookups(db: PgPool) {
     );
     let (_, file) = prov_get(&router, "/provisioning/7C2F80000001.xml", creds).await;
     let path = file
-        .split(r#"XMLDir.1.ServerURL" value=""#)
+        .split(r#"CentralBook.0.ServerURL" value=""#)
         .nth(1)
         .and_then(|rest| rest.split('"').next())
         .map(|url| url.replace("&#x2f;", "/"))
         .and_then(|url| url.split_once("/provisioning/").map(|p| p.1.to_owned()))
         .unwrap();
     assert!(path.starts_with("pb/7c2f80000001/"), "{path}");
-    let contacts_path = path.clone();
-    let path = path.strip_suffix("/c").unwrap().to_owned();
+    let central_path = path.clone();
+    let path = path.strip_suffix("/phonebook.xml").unwrap().to_owned();
+    // Bases with an older provisioning file still ask the XML directories.
+    let contacts_path = format!("{path}/c");
     let internal_path = format!("{path}/i");
-    assert!(file.contains("XMLDir.0.ServerURL"));
     let ask = async |path: &str, query: &str| {
         // The base sends no credentials: the key in the URL admits it.
         let uri = format!("/provisioning/{path}?command=get%5flist&type=pb&{query}");
         let res = raw(&router, Request::get(uri).body(Body::empty()).unwrap()).await;
         (res.status(), body_string(res).await)
     };
+    // The central phone book is one file with extensions, voicemail and contacts.
+    let res = raw(
+        &router,
+        Request::get(format!("/provisioning/{central_path}"))
+            .body(Body::empty())
+            .unwrap(),
+    )
+    .await;
+    assert_eq!(res.status(), StatusCode::OK);
+    let central = body_string(res).await;
+    assert_eq!(central.matches("<entry ").count(), 6, "{central}");
+    for entry in [
+        r#"surname="Reception" name="" office1="**201""#,
+        r#"surname="Weber" name="Erika" office1="**197""#,
+        r#"surname="Supplier" name="" office1="089555123""#,
+        r#"surname="Müller" name="Zoe" office1="" office2="" mobile1="01711234567""#,
+        r#"surname="Voicemail" name="" office1="*97""#,
+    ] {
+        assert!(central.contains(entry), "{entry}: {central}");
+    }
+    assert!(!central.contains("Hidden"), "{central}");
+    let wrong = "pb/7c2f80000001/0000000000000000/phonebook.xml";
+    let res = raw(
+        &router,
+        Request::get(format!("/provisioning/{wrong}"))
+            .body(Body::empty())
+            .unwrap(),
+    )
+    .await;
+    assert_eq!(res.status(), StatusCode::NOT_FOUND);
     let all = "fn=%2a&hm=%2a&mb=%2a&in=%2a&bp=%2a&first=1&count=16";
     let (_, contacts) = ask(&contacts_path, &format!("ln=*&{all}")).await;
     assert!(contacts.contains(r#"total="2""#), "{contacts}");

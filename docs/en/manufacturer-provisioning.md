@@ -486,20 +486,38 @@ The base asks for `provisioning.xml` first. TalkOps has no such file. The
 base then fetches `<MAC>.xml`. DHCP option 66 can supply the same address, also without
 credentials. The file contains the credentials for the next requests.
 
-### The base shows no SIP account
+### Role with internal telephony
 
-The handset is registered, but **SIP accounts** on the base is empty. The
-handset list shows an internal number, for example `11`. Then the base has the
-role "All in one + internal telephony". In this role, SIP accounts are
-separate from handsets. The base does not use the accounts that TalkOps sends
-for each handset. Change the role to "All in one":
+The base can have the role "All in one + internal telephony". Then it shows the
+menu **SIP accounts** and internal numbers, for example `11`. In this role, SIP
+accounts are separate from handsets. Tell TalkOps about the role:
+
+1. Open the phone in TalkOps and go to the **DECT system** card.
+2. Under **Role of the base**, select **All in one + internal telephony**.
+   TalkOps saves the role and starts a resync. The role on the base does not
+   change.
+3. On the base, open **Settings > SIP accounts > Management**. Each handset has
+   an account from `trunk_0000` to `trunk_0007` with the mailbox `*97`.
+4. Open **Settings > SIP accounts > Assignments**. Check that each handset uses
+   its account for incoming and outgoing calls.
+
+TalkOps overwrites the account with the number of the handset: handset 1 uses
+`trunk_0000`, handset 2 uses `trunk_0001`. When you deregister a handset in
+TalkOps, its account is also deleted on the base.
+
+Limits of this role: at most eight handsets, accounts 1 to 8 and one base
+station. Automatic assignment operates only for a new handset and needs
+firmware 2.70 or later. In other cases, use **Assignments**.
+
+To use more handsets or base stations, change the role to "All in one":
 
 1. Read the warning: the base deletes all settings and handset registrations.
 2. On the base, open **Settings > System > Reboot and reset**.
 3. Select the role **All in one - Dynamic IP address** and start the reset.
    Alternative: hold the device key for 10 seconds until all LEDs are off.
    Press it briefly until both LEDs are blue. Then hold it for four seconds.
-4. Do steps 5 to 7 of "Set up a single base" again. Delete the old base entry
+4. In TalkOps, select the role **All in one**.
+5. Do steps 5 to 7 of "Set up a single base" again. Delete the old base entry
    on the handset first if the handset does not find the base.
 
 ### Set up a mini-multicell
@@ -531,12 +549,14 @@ its factory settings.
 The file sets up the **central phone book** of the base (web interface:
 Settings > Online directories > Central phonebook). The base downloads one
 file from TalkOps each day at 03:00 and stores it. All registered handsets
-use this phone book. No XML online directory is necessary.
+use this phone book.
 
-- The phone book contains the enabled TalkOps extensions, the voicemail
-  codes, the global contacts and the contacts in this phone's assigned sections.
-- The directory key and the INT key open the phone book. The base also uses
-  it for caller lookup.
+- **Directory key:** opens the central phone book. It contains the global
+  contacts and the contacts in this phone's assigned sections. The base also
+  uses it for caller lookup.
+- **INT key:** opens the separate list **Internal** with the enabled extensions
+  and the voicemail codes. It comes directly from TalkOps, is always up to date
+  and needs a connection to TalkOps.
 - Contact changes come with the next daily download. To get them immediately,
   click **Refresh now** on the page of the base shown above.
 - The base can store 2000 entries or 2 MB. If there are more, TalkOps leaves
@@ -555,8 +575,8 @@ use this phone book. No XML online directory is necessary.
 - The phone book URL contains a key for this base. Keep the URL private. If you
   regenerate the provisioning credentials, the key changes. Then start the
   provisioning on the base again.
-- After the upgrade, start **Resync** once. The file switches off the XML
-  directories **Internal** and **Contacts** of TalkOps 1.9.0.
+- After the upgrade, start **Resync** once. Then click **Refresh now** on the
+  base. Until then, the extensions stay in the central phone book.
 
 A device test is open. Check the list, a search, and the name display for
 incoming, outgoing and missed calls.

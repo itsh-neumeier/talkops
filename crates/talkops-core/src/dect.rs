@@ -89,6 +89,69 @@ pub async fn cells<'e>(
         .await?)
 }
 
+/// SIP accounts of a base in the role "All in one + internal telephony"
+/// (`trunk_0000` to `trunk_0007`).
+pub const INTERNAL_TELEPHONY_ACCOUNTS: i16 = 8;
+
+fn check_internal_account(index: Option<i16>) -> CoreResult<()> {
+    if index.is_some_and(|i| i > INTERNAL_TELEPHONY_ACCOUNTS) {
+        return Err(CoreError::Validation(format!(
+            "a base with internal telephony supports only accounts 1 to {INTERNAL_TELEPHONY_ACCOUNTS}"
+        )));
+    }
+    Ok(())
+}
+
+/// `true` if the base has the role "All in one + internal telephony".
+pub async fn internal_telephony<'e>(
+    db: impl PgExecutor<'e>,
+    tenant: TenantId,
+    phone: Uuid,
+) -> CoreResult<bool> {
+    sqlx::query_scalar(
+        "SELECT dect_internal_telephony FROM phones WHERE tenant_id = $1 AND id = $2",
+    )
+    .bind(tenant)
+    .bind(phone)
+    .fetch_optional(db)
+    .await?
+    .ok_or(CoreError::NotFound)
+}
+
+/// Records the role of the base. This does not change the role on the device.
+pub async fn set_internal_telephony(
+    pool: &PgPool,
+    tenant: TenantId,
+    phone: Uuid,
+    enabled: bool,
+) -> CoreResult<()> {
+    let mut tx = pool.begin().await?;
+    let updated = sqlx::query(
+        "UPDATE phones SET dect_internal_telephony = $3, updated_at = now()
+         WHERE tenant_id = $1 AND id = $2",
+    )
+    .bind(tenant)
+    .bind(phone)
+    .bind(enabled)
+    .execute(&mut *tx)
+    .await?;
+    if updated.rows_affected() == 0 {
+        return Err(CoreError::NotFound);
+    }
+    if enabled {
+        if cells(&mut *tx, tenant, phone).await?.len() > 1 {
+            return Err(CoreError::Validation(
+                "a base with internal telephony cannot have more base stations".into(),
+            ));
+        }
+        for handset in handsets(&mut *tx, tenant, phone).await? {
+            check_internal_account(handset.account_index)?;
+        }
+    }
+    tx.commit().await?;
+    Ok(())
+}
+
 /// Checks a cell list and returns it with normalized MACs.
 pub fn validate_cells(inputs: &[CellInput], max_cells: usize) -> CoreResult<Vec<CellInput>> {
     if inputs.is_empty() {
@@ -161,6 +224,11 @@ pub async fn replace_cells(
             .bind(phone)
             .fetch_one(&mut *tx)
             .await?;
+    if cells_in.len() > 1 && internal_telephony(&mut *tx, tenant, phone).await? {
+        return Err(CoreError::Validation(
+            "a base with internal telephony cannot have more base stations".into(),
+        ));
+    }
     let macs: Vec<String> = cells_in.iter().map(|c| c.mac.clone()).collect();
     let foreign: Option<String> =
         sqlx::query_scalar("SELECT mac FROM phones WHERE mac = ANY($1) AND id <> $2 LIMIT 1")
@@ -399,7 +467,7 @@ pub async fn set_handset(
     .bind(input.registration)
     .execute(&mut *tx)
     .await?;
-    let row = sqlx::query_as(
+    let row: HandsetRow = sqlx::query_as(
         "SELECT h.device_id, d.account_index, h.ipui, h.access_code_enc, h.registration,
                 h.updated_at
          FROM dect_handsets h JOIN devices d ON d.id = h.device_id
@@ -409,6 +477,9 @@ pub async fn set_handset(
     .bind(device)
     .fetch_one(&mut *tx)
     .await?;
+    if internal_telephony(&mut *tx, tenant, phone).await? {
+        check_internal_account(row.account_index)?;
+    }
     tx.commit().await?;
     Ok(row)
 }

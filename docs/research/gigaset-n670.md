@@ -61,6 +61,13 @@ These facts come from the text of the Gigaset PRO wiki pages:
 | `add_trunk` with `trunk_0000` to `trunk_0007`, `assign_handsets_to_trunk`, `assign_trunks_to_handset`, internal numbers 11 to 99 | Wiki page "FAQ - Auto provisioning: Internal telephony" |
 | `set_uci` with `vdm.localpbx.mode` 0 or 1 (N610, N670; firmware 2.62); the first change causes a factory reset | Wiki page "FAQ - Auto provisioning: Enable/disable internal telephony" |
 
+| `add_trunk` contains `SipAccount.TrunkName` (at most 15 characters, or the account is not added), credentials, `ProviderId`, `VoiceMailMailbox`, `VoiceMailActive`. For an existing account the base ignores the contents; `SipAccount.trunk_0000.*` changes it. `delete_trunk` removes it | Wiki page "FAQ - Auto provisioning: Internal telephony", read on 2026-12-20 |
+| `add_hs` with `hs.InternalNumber` (optional from 2.70), `hs.InternalName`, `TrunkAssignment.receive` and `.send` (from 2.70) | Wiki page "Add handset examples", read on 2026-12-20 |
+
+Device report of 2026-12-20: in this role, the mailbox of `trunk_0000` was
+empty and the handset reported incomplete voicemail settings. ADR 0060 adds
+support for the role.
+
 No document states that the base ignores `SipAccount.<IPUI>.*` in the internal
 telephony role. The device report shows this behavior.
 

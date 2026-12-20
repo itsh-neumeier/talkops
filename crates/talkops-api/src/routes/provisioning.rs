@@ -993,6 +993,7 @@ async fn dect_system(
         handsets,
         sync_account: None,
         registration_start,
+        internal_telephony: dect::internal_telephony(&state.db, tenant, phone.id).await?,
     })
 }
 
@@ -1245,9 +1246,9 @@ fn gigaset_key(token: &str) -> &str {
 }
 
 /// Gigaset phone book. `/phonebook.xml` is the file of the central phone book
-/// with internal destinations and contacts (ADR 0059). The other URLs answer
-/// XML directory searches of bases that have an older provisioning file: `/i`
-/// lists internal destinations, `/c` contacts, no scope and caller lookup both.
+/// with the contacts (ADR 0059). `/i` is the online list of internal
+/// destinations for the INT key (ADR 0061). `/c` (contacts) and no scope (both)
+/// serve bases that have an older provisioning file. Caller lookup finds both.
 async fn gigaset_directory(
     state: &AppState,
     rest: &str,
@@ -1336,7 +1337,7 @@ async fn gigaset_directory(
             }],
         });
     }
-    if scope == "c" && !lookup {
+    if scope == "phonebook.xml" || scope == "c" && !lookup {
         rows.clear();
     }
     for c in phones::list_contacts(&state.db, tenant).await? {
@@ -1373,7 +1374,7 @@ async fn gigaset_directory(
             tracing::warn!(
                 mac,
                 dropped,
-                "the central phone book of a Gigaset base is full; entries are left out"
+                "the central phone book of a Gigaset base is full; contacts are left out"
             );
         }
         return Ok(text("text/xml; charset=utf-8", body));

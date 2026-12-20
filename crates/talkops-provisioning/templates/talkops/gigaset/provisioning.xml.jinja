@@ -48,10 +48,16 @@
     </oper>
 {%- endif %}
 {%- if gigaset.directory_url %}
-    {#- Central phone book: the base downloads the file every day (ADR 0059).
-        Netdir.1 and Netdir.4 are the XML directories of TalkOps 1.9.0. #}
+    {#- Contacts: the base downloads the central phone book every day
+        (ADR 0059). Extensions and voicemail: online list for the INT key
+        (ADR 0061). Netdir.1 is the contact directory of TalkOps 1.9.0. #}
     <param name="Netdir.1.Activated" value="0"/>
-    <param name="Netdir.4.Activated" value="0"/>
+    <param name="XMLDir.0.ProviderName" value="{{ gigaset.internal_name }}"/>
+    <param name="XMLDir.0.ServerURL" value="{{ gigaset.internal_url }}"/>
+    <param name="XMLDir.0.EntCount" value="20"/>
+    <param name="XMLDir.0.WhitePagesDirName" value="{{ gigaset.internal_name }}"/>
+    <param name="XMLDir.0.StartWithListWP" value="1"/>
+    <param name="Netdir.4.Activated" value="1"/>
     <param name="Netdir.21.Activated" value="1"/>
     <param name="CentralBook.0.Name" value="{{ gigaset.central_book_name }}"/>
     <param name="CentralBook.0.ServerURL" value="{{ gigaset.central_book_url }}"/>
@@ -63,6 +69,37 @@
 {%- endif %}
 {%- for h in gigaset.handsets %}
 {%- if h.register %}
+{%- if h.trunk %}
+    {#- Internal telephony (ADR 0060): the SIP account is separate from the
+        handset. The base ignores the contents of add_trunk and add_hs for an
+        existing entry, so the parameters after add_trunk repeat the account. #}
+    <oper value="{{ h.trunk }}" name="add_trunk">
+      <param name="SipAccount.TrunkName" value="{{ h.trunk_name }}"/>
+      <param name="SipAccount.AuthName" value="{{ h.username }}"/>
+      <param name="SipAccount.AuthPassword" value="{{ h.password }}"/>
+      <param name="SipAccount.UserName" value="{{ h.username }}"/>
+      <param name="SipAccount.DisplayName" value="{{ h.display_name }}"/>
+      <param name="SipAccount.ProviderId" value="0"/>
+      <param name="SipAccount.VoiceMailMailbox" value="{{ voicemail_number }}"/>
+      <param name="SipAccount.VoiceMailActive" value="1"/>
+    </oper>
+    <param name="SipAccount.{{ h.trunk }}.TrunkName" value="{{ h.trunk_name }}"/>
+    <param name="SipAccount.{{ h.trunk }}.AuthName" value="{{ h.username }}"/>
+    <param name="SipAccount.{{ h.trunk }}.AuthPassword" value="{{ h.password }}"/>
+    <param name="SipAccount.{{ h.trunk }}.UserName" value="{{ h.username }}"/>
+    <param name="SipAccount.{{ h.trunk }}.DisplayName" value="{{ h.display_name }}"/>
+    <param name="SipAccount.{{ h.trunk }}.ProviderId" value="0"/>
+    <param name="SipAccount.{{ h.trunk }}.VoiceMailMailbox" value="{{ voicemail_number }}"/>
+    <param name="SipAccount.{{ h.trunk }}.VoiceMailActive" value="1"/>
+    <oper value="{{ h.ipui }}" name="add_hs">
+      <param name="hs.RegStatus" value="ToReg"/>
+      <param name="hs.InternalNumber" value="{{ h.internal_number }}"/>
+      <param name="hs.InternalName" value="{{ h.trunk_name }}"/>
+      <param name="TrunkAssignment.receive" value="{{ h.trunk }}"/>
+      <param name="TrunkAssignment.send" value="{{ h.trunk }}"/>
+    </oper>
+    <param name="hs.{{ h.ipui }}.DECT_AC" value="{{ h.access_code }}"/>
+{%- else %}
     <oper value="{{ h.ipui }}" name="add_hs">
       <param name="hs.RegStatus" value="ToReg"/>
     </oper>
@@ -74,14 +111,18 @@
     <param name="SipAccount.{{ h.ipui }}.ProviderId" value="0"/>
     <param name="SipAccount.{{ h.ipui }}.VoiceMailMailbox" value="{{ voicemail_number }}"/>
     <param name="SipAccount.{{ h.ipui }}.VoiceMailActive" value="1"/>
+{%- endif %}
     <param name="hs.{{ h.ipui }}.ShowMissedNetAM" value="1"/>
 {%- if gigaset.directory_url %}
     <param name="hs.{{ h.ipui }}.DirectAccessDir" value="30"/>
-    <param name="hs.{{ h.ipui }}.IntKeyDir" value="30"/>
+    <param name="hs.{{ h.ipui }}.IntKeyDir" value="40"/>
     <param name="hs.{{ h.ipui }}.AutoLookupDir" value="30"/>
 {%- endif %}
 {%- else %}
     <param name="hs.{{ h.ipui }}.RegStatus" value="ToDeReg"/>
+{%- if h.trunk %}
+    <oper value="{{ h.trunk }}" name="delete_trunk"/>
+{%- endif %}
 {%- endif %}
 {%- endfor %}
 {%- for c in gigaset.cells %}

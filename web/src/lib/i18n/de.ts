@@ -391,10 +391,15 @@ const de: Record<keyof typeof en, string> = {
 	'dect.stateMissing': 'Keine IPUI: Die Basis erhält für dieses Mobilteil kein Konto.',
 	'dect.handsetRemoveConfirm':
 		'Mobilteildaten von {number} entfernen? Ein angemeldetes Mobilteil bleibt an der Basis. Zuerst „Abmelden“ wählen und synchronisieren, um es von der Basis zu entfernen.',
+	'dect.role': 'Rolle der Basis',
+	'dect.roleStandard': 'All in one',
+	'dect.roleInternal': 'All in one + internal telephony',
 	'dect.roleHint':
-		'Das Mobilteil ist angemeldet, aber die Basis zeigt kein SIP-Konto? Dann läuft sie in der Rolle „All in one + internal telephony“. TalkOps braucht die Rolle „All in one“. Rolle an der Basis unter „System > Neustart und Rücksetzen“ ändern. Die Basis löscht dabei alle Einstellungen und Anmeldungen.',
+		'Wähle die Rolle, die an der Basis eingestellt ist. Zeigt die Basis das Menü „SIP Konten“ und interne Nummern wie 11, ist es „internal telephony“. TalkOps ändert die Rolle an der Basis nicht.',
+	'dect.roleInternalHint':
+		'Jedes Mobilteil bekommt ein eigenes SIP-Konto (trunk_0000 bis trunk_0007), auch die Voicemail gehört dazu. Möglich sind bis zu {n} Mobilteile und nur eine Basisstation. War ein Mobilteil schon angemeldet, prüfe an der Basis unter „SIP Konten > Zuordnungen“ sein Konto. Automatisch zugeordnet wird nur bei neuer Anmeldung ab Firmware 2.70.',
 	'dect.directoryHint':
-		'Nach einem Resync lädt die Basis das TalkOps-Telefonbuch täglich als zentrales Telefonbuch (bis zu 2000 Einträge). Alle Mobilteile nutzen es für Telefonbuchtaste, INT-Taste und Anrufernamen. Es enthält Nebenstellen, Voicemail, globale Kontakte und die zugewiesenen Telefonbuch-Bereiche. Kontaktänderungen vor dem nächsten Abruf: an der Basis „Jetzt aktualisieren“ klicken.',
+		'Telefonbuchtaste: zentrales Telefonbuch mit den globalen Kontakten und den zugewiesenen Telefonbuch-Bereichen (bis zu 2000 Einträge). Die Basis lädt es täglich und nutzt es für Anrufernamen. Kontaktänderungen vor dem nächsten Abruf: an der Basis „Jetzt aktualisieren“ klicken. INT-Taste: Liste „Intern“ mit Nebenstellen und Voicemail. Sie kommt direkt von TalkOps und ist immer aktuell.',
 	'dect.applyHint':
 		'TalkOps stößt die Basis nach dem Speichern an. „Resync“ lädt die Konfiguration erneut. Ohne Verbindung lädt die Basis sie einmal am Tag oder nach einem Start in ihrer Weboberfläche.',
 	'vendor.gigaset':

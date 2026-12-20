@@ -1,6 +1,9 @@
 //! Corporate XML directory of Gigaset DECT bases: the server side of the
 //! "Gigaset Phonebook Search" protocol, version 1.4.02 (`get_list`, type
 //! `pb`). The base sends one request for each page, search and caller lookup.
+//!
+//! [`central_book`] renders the same entries as a file for the central phone
+//! book, which the base downloads once a day and stores itself (ADR 0059).
 
 use std::cmp::Ordering;
 
@@ -325,6 +328,58 @@ pub fn respond(
     )
 }
 
+/// Limits of the central phone book on N610, N670, N770 and N870 (Gigaset
+/// PRO wiki, "FAQ - Central phone-book").
+pub const CENTRAL_MAX_ENTRIES: usize = 2000;
+const CENTRAL_MAX_BYTES: usize = 2 * 1024 * 1024;
+
+/// The central phone book file and the number of entries that did not fit.
+/// Earlier rows have priority. The result is sorted by surname.
+pub fn central_book(rows: &[Row]) -> (String, usize) {
+    const HEAD: &str =
+        "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<!DOCTYPE LocalDirectory>\n<list>\n";
+    const TAIL: &str = "</list>\n";
+    let mut entries: Vec<((String, String), String)> = Vec::new();
+    let mut size = HEAD.len() + TAIL.len();
+    let mut dropped = 0;
+    for row in rows.iter().filter(|row| !row.numbers.is_empty()) {
+        // The base sorts by surname: an entry without one uses its other name.
+        let (surname, name) = match (row.last_name.as_str(), row.first_name.as_str()) {
+            ("", "") => (row.name.as_str(), ""),
+            ("", first) => (first, ""),
+            names => names,
+        };
+        let number = |keys: &[&str]| {
+            row.numbers
+                .iter()
+                .find(|n| keys.contains(&n.key))
+                .map(|n| esc(&n.dial))
+                .unwrap_or_default()
+        };
+        let entry = format!(
+            "<entry surname=\"{}\" name=\"{}\" office1=\"{}\" office2=\"\" \
+             mobile1=\"{}\" mobile2=\"\" home1=\"{}\" home2=\"\"/>\n",
+            esc(surname),
+            esc(name),
+            number(&["in", "bp"]),
+            number(&["mb"]),
+            number(&["hm"]),
+        );
+        if entries.len() == CENTRAL_MAX_ENTRIES || size + entry.len() > CENTRAL_MAX_BYTES {
+            dropped += 1;
+            continue;
+        }
+        size += entry.len();
+        entries.push(((fold(surname), fold(name)), entry));
+    }
+    entries.sort();
+    let mut out = String::with_capacity(size);
+    out.push_str(HEAD);
+    out.extend(entries.iter().map(|(_, entry)| entry.as_str()));
+    out.push_str(TAIL);
+    (out, dropped)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -568,6 +623,75 @@ mod tests {
         let body = ask("last=-1&count=100");
         assert_eq!(attributes(&body)[2], "200");
         assert!(names(&body).ends_with(&["Person 199".to_owned()]));
+    }
+
+    #[test]
+    fn central_book_has_the_documented_format() {
+        let mut rows = rows();
+        rows.push(Row {
+            name: "Anna Österreicher".into(),
+            first_name: "Anna".into(),
+            last_name: "Österreicher".into(),
+            company: String::new(),
+            numbers: vec![Number {
+                key: "mb",
+                dial: "0172".into(),
+            }],
+        });
+        let (body, dropped) = central_book(&rows);
+        assert_eq!(dropped, 0);
+        assert!(body.starts_with("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<!DOCTYPE"));
+        let options = roxmltree::ParsingOptions {
+            allow_dtd: true,
+            ..Default::default()
+        };
+        let doc = roxmltree::Document::parse_with_options(&body, options).unwrap();
+        assert!(doc.root_element().has_tag_name("list"));
+        let entries: Vec<_> = doc
+            .descendants()
+            .filter(|n| n.has_tag_name("entry"))
+            .collect();
+        let all = |key: &str| {
+            entries
+                .iter()
+                .map(|e| e.attribute(key).unwrap())
+                .collect::<Vec<_>>()
+        };
+        // Sorted without accents; the entry without a number is left out.
+        assert_eq!(
+            all("surname"),
+            [
+                "Ämter",
+                "Max Meier (Meier & Co)",
+                "Österreicher",
+                "Reception",
+                "Zoe Müller"
+            ]
+        );
+        assert_eq!(all("name"), ["", "", "Anna", "", ""]);
+        assert_eq!(all("office1"), ["115", "089555123", "", "**201", ""]);
+        assert_eq!(all("mobile1"), ["", "", "0172", "", "01711234567"]);
+        assert_eq!(all("home1"), ["", "0043123456", "", "", ""]);
+        for key in ["office2", "mobile2", "home2"] {
+            assert!(all(key).iter().all(|v| v.is_empty()));
+        }
+    }
+
+    #[test]
+    fn central_book_stays_within_the_limits_of_the_base() {
+        let many: Vec<Row> = (0..CENTRAL_MAX_ENTRIES + 3)
+            .map(|i| row(&format!("Person {i:04}"), &[("hm", "0891234567")]))
+            .collect();
+        let (body, dropped) = central_book(&many);
+        assert_eq!(dropped, 3);
+        assert_eq!(body.matches("<entry ").count(), CENTRAL_MAX_ENTRIES);
+        // The first rows stay.
+        assert!(body.contains("Person 0000") && !body.contains("Person 2000"));
+        let long: Vec<Row> = (0..100)
+            .map(|_| row(&"x".repeat(50_000), &[("hm", "0891234567")]))
+            .collect();
+        let (body, dropped) = central_book(&long);
+        assert!(dropped > 0 && body.len() <= CENTRAL_MAX_BYTES);
     }
 
     #[test]

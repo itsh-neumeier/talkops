@@ -528,36 +528,38 @@ its factory settings.
 
 ### Phone book
 
-The file adds two selectable XML directories: **Internal** and **Contacts**.
-Hold the directory key to open the chooser. The INT key opens **Internal**.
-The German labels are **Intern** and **Kontakte**. This is a directory list;
-TalkOps does not expose a tree of nested folders through this protocol.
+The file sets up the **central phone book** of the base (web interface:
+Settings > Online directories > Central phonebook). The base downloads one
+file from TalkOps each day at 03:00 and stores it. All registered handsets
+use this phone book. No XML online directory is necessary.
 
-- **Internal** contains enabled TalkOps extensions and the voicemail codes.
-- **Contacts** contains global contacts and contacts in this phone's assigned
-  sections. Automatic caller lookup searches both directories.
-- The base asks TalkOps for each search. Contact changes need no new
-  provisioning.
-- The directory sends first and last names separately. Each search field
-  matches its own name part. A surname search for `Mei` finds `Max Meier`.
-- The entries are sorted by last name, then first name. Contact names can be
-  corrected in [Phone book](yealink.md#5-phonebook).
-- `*97` and `*98` have voicemail labels. Caller lookup compares these codes
-  exactly. It does not confuse `*97` with extension `**97`.
+- The phone book contains the enabled TalkOps extensions, the voicemail
+  codes, the global contacts and the contacts in this phone's assigned sections.
+- The directory key and the INT key open the phone book. The base also uses
+  it for caller lookup.
+- Contact changes come with the next daily download. To get them immediately,
+  click **Refresh now** on the page of the base shown above.
+- The base can store 2000 entries or 2 MB. If there are more, TalkOps leaves
+  out the last contacts and writes a warning to its log.
+- The value **99** (maximum number of search results) limits one search, not
+  the size of the phone book.
+- The entries are sorted by last name. A search finds text at any position of
+  the name. Contact names can be corrected in [Phone book](yealink.md#5-phonebook).
+- Gigaset has no company field in this phone book.
+- To change the download time or the list mode, set `CentralBook.0.*` in the
+  Gigaset base settings of TalkOps.
 - For outgoing calls, TalkOps sends the fallback label "Ausgehender Anruf"
   when the system language is German. English systems keep "Outbound Call".
   A connected-party update can replace this fallback with the actual name.
   The display on a handset still needs a device test.
-- The directory URL contains a key for this base. Keep the URL private. If you
+- The phone book URL contains a key for this base. Keep the URL private. If you
   regenerate the provisioning credentials, the key changes. Then start the
   provisioning on the base again.
-- The file manages both the public and corporate XML provider slots. It
-  replaces manual settings in these two slots. The public slot still uses
-  the private TalkOps endpoint; it does not publish contact data.
-- After the upgrade, start **Resync** once to install the new directory
-  assignments on the base. Later contact edits need no resync.
+- After the upgrade, start **Resync** once. The file switches off the XML
+  directories **Internal** and **Contacts** of TalkOps 1.9.0.
 
-A device test of the phone book is open.
+A device test is open. Check the list, a search, and the name display for
+incoming, outgoing and missed calls.
 
 ### Remove a handset
 
@@ -701,9 +703,8 @@ The resource key is longer than the phonebook key and cannot be replaced by it.
 Incoming SIP display names include the caller number when it is available:
 `Gertrud Zweig (030123456)`. The original name and number stay separate in call
 records. A withheld or unavailable caller number is not reconstructed from a name.
-Automatic directory lookup also includes the matched number. A contact with
-several numbers shows the matching number, not its first saved number. Manual
-directory browsing retains the separate first and last names.
+If the base replaces this name with an entry of its central phone book, the
+display shows the name in the phone book.
 
 The Gigaset envelope key opens a combined message list. Select the network
 mailbox in that list. Hold **1** or dial **\*97** for direct mailbox access.

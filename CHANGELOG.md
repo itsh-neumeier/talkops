@@ -6,6 +6,26 @@ All notable changes to TalkOps. The format follows
 
 ## [Unreleased]
 
+## [1.9.1] – 2026-12-20
+
+### Changed
+
+- Provision the central phone book of Gigaset N670 bases instead of the two XML
+  online directories. The base downloads extensions, voicemail codes, global
+  contacts and assigned sections each day at 03:00. All registered handsets use
+  it for the directory key, the INT key and caller lookup (ADR 0059).
+
+### Upgrade notes
+
+- Resync each Gigaset base once. The resync switches off the directories
+  Internal and Contacts. They are now one list.
+- Contact changes arrive with the next daily download. Click "Refresh now" in
+  the web interface of the base to get them immediately.
+- The base stores 2000 entries or 2 MB. TalkOps leaves out further contacts and
+  writes a warning to the log.
+- There is no database migration. A device test on an N670 is pending: download,
+  list, search and names for incoming, outgoing and missed calls.
+
 ## [1.9.0] – 2026-12-20
 
 ### Added

@@ -1244,19 +1244,23 @@ fn gigaset_key(token: &str) -> &str {
     token.get(..16).unwrap_or(token)
 }
 
-/// Gigaset directories: `/i` lists internal destinations, `/c` lists contacts.
-/// The legacy URL and automatic caller lookup search both sets of entries.
+/// Gigaset phone book. `/phonebook.xml` is the file of the central phone book
+/// with internal destinations and contacts (ADR 0059). The other URLs answer
+/// XML directory searches of bases that have an older provisioning file: `/i`
+/// lists internal destinations, `/c` contacts, no scope and caller lookup both.
 async fn gigaset_directory(
     state: &AppState,
     rest: &str,
     raw_query: &str,
     limiter_key: &str,
 ) -> ApiResult<Response> {
-    use talkops_provisioning::gigaset_directory::{Number, Row, parse_query, respond};
+    use talkops_provisioning::gigaset_directory::{
+        Number, Row, central_book, parse_query, respond,
+    };
     let (mac, key) = rest.split_once('/').ok_or(ApiError::NotFound)?;
     let (key, scope) = match key.split_once('/') {
         None => (key, "all"),
-        Some((key, scope @ ("i" | "c"))) => (key, scope),
+        Some((key, scope @ ("i" | "c" | "phonebook.xml"))) => (key, scope),
         Some(_) => return Err(ApiError::NotFound),
     };
     let query = parse_query(raw_query);
@@ -1362,6 +1366,17 @@ async fn gigaset_directory(
             })
             .collect(),
         });
+    }
+    if scope == "phonebook.xml" {
+        let (body, dropped) = central_book(&rows);
+        if dropped > 0 {
+            tracing::warn!(
+                mac,
+                dropped,
+                "the central phone book of a Gigaset base is full; entries are left out"
+            );
+        }
+        return Ok(text("text/xml; charset=utf-8", body));
     }
     Ok(text(
         "text/xml; charset=utf-8",

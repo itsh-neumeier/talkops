@@ -219,10 +219,8 @@ pub fn context(
         // credentials: the base has separate fields.
         "provisioning_server": format!("{}/", provisioning.base_url.trim_end_matches('/')),
         "directory_url": directory_url,
-        "internal_directory_url": format!("{}/i", directory_url.trim_end_matches('/')),
-        "contacts_directory_url": format!("{}/c", directory_url.trim_end_matches('/')),
-        "internal_name": if language == "de" { "Intern" } else { "Internal" },
-        "contacts_name": if language == "de" { "Kontakte" } else { "Contacts" },
+        "central_book_url": format!("{}/phonebook.xml", directory_url.trim_end_matches('/')),
+        "central_book_name": if language == "de" { "Telefonbuch" } else { "Phone book" },
         "http_username": provisioning.username,
         "http_password": provisioning.password,
         "firmware": setup.firmware_url.as_deref().and_then(firmware),

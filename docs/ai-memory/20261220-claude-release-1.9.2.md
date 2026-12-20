@@ -5,10 +5,10 @@
 - Task ID: 20261220-claude-release-1.9.2
 - Date: 2026-12-20, Europe/Berlin
 - Tool: Claude Code (release manager, assigned by the user)
-- Status: In progress
+- Status: Completed; published and verified
 - Branch: codex/release-1.9.2
 - Base commit: 202f4fe
-- Related commits or PR: integration PR pending
+- Related commits or PR: [#135](https://github.com/itsh-neumeier/talkops/pull/135), release commit 18ea71e, tag `v1.9.2`
 
 ## Goal
 
@@ -21,7 +21,8 @@ the separate internal list.
 | --- | --- | --- | --- |
 | 134 | Claude Code | claude/gigaset-internal-telephony | e16c59b |
 
-Integrated without conflicts. Publication is pending.
+Integrated without conflicts. Published on 2026-12-20:
+https://github.com/itsh-neumeier/talkops/releases/tag/v1.9.2
 
 ## Changes
 
@@ -38,8 +39,12 @@ Integrated without conflicts. Publication is pending.
 ## Checks
 
 - Passed locally: documentation tests and Wiki check.
-- Not run locally: Rust, Compose and image checks. CI and E2E must pass on the
-  integration PR and on `main` before the tag push.
+- Passed: CI and E2E on PR135 (head 37149cf) and on `main` (CI 50667939545, E2E
+  50667939677). Release workflow 50669910088.
+- Verified: five images with amd64 and revision 18ea71e; `1.9.2`, `1.9` and
+  `latest` have equal digests.
+- One web job of PR134 failed in `tests/browser/side-panel.mjs`: the test reads
+  the panel before its data arrives. The same commit passed in parallel runs.
 - Not run: device test on a Gigaset N670.
 - STE review: full standard unavailable; review pending.
 
@@ -50,7 +55,8 @@ resync after the update.
 
 ## Next action
 
-Wait for CI and E2E, merge, check `main`, push tag `v1.9.2`, verify the images.
+Update the server, resync the base and do the device test. Make the side panel
+test wait for its data.
 
 ## References
 

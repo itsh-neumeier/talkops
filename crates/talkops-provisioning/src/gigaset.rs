@@ -42,6 +42,31 @@ pub struct DectSystem {
     /// UNIX time of the last handset change. The registration window of the
     /// base opens at this time for [`REGISTRATION_WINDOW_SECS`].
     pub registration_start: Option<i64>,
+    /// Role "All in one + internal telephony" (ADR 0060): the base has
+    /// separate SIP accounts and assigns handsets to them.
+    pub internal_telephony: bool,
+}
+
+/// SIP accounts of a base with internal telephony.
+const TRUNKS: u16 = 8;
+/// Gigaset does not add an account with a longer name.
+const TRUNK_NAME_BYTES: usize = 15;
+
+/// SIP account ID (`trunk_0000` to `trunk_0007`) of account 1 to 8.
+pub fn trunk_id(account_index: u16) -> Option<String> {
+    (1..=TRUNKS)
+        .contains(&account_index)
+        .then(|| format!("trunk_{:04}", account_index - 1))
+}
+
+/// The name cut to [`TRUNK_NAME_BYTES`] at a character boundary.
+fn trunk_name(name: &str) -> &str {
+    let name = name.trim();
+    let mut end = name.len().min(TRUNK_NAME_BYTES);
+    while !name.is_char_boundary(end) {
+        end -= 1;
+    }
+    name[..end].trim_end()
 }
 
 /// SIP account for provisioning (`set_sip_acc`).
@@ -131,6 +156,20 @@ pub fn validate(
             return Err(format!("invalid base station {}", c.mac));
         }
     }
+    if dect.internal_telephony {
+        if dect.cells.len() > 1 {
+            return Err("a base with internal telephony cannot have more base stations".into());
+        }
+        if dect
+            .handsets
+            .iter()
+            .any(|h| trunk_id(h.account_index).is_none())
+        {
+            return Err(format!(
+                "a base with internal telephony supports only accounts 1 to {TRUNKS}"
+            ));
+        }
+    }
     if dect.handsets.len() > usize::from(setup.model.accounts) {
         return Err(format!(
             "the system supports at most {} handsets",
@@ -163,18 +202,26 @@ pub fn context(
 ) -> Value {
     let empty = DectSystem::default();
     let dect = dect.unwrap_or(&empty);
+    let internal = dect.internal_telephony;
     // Only handsets with a SIP account (an enabled device) or a removal request.
     let handsets: Vec<Value> = dect
         .handsets
         .iter()
         .filter_map(|h| {
+            let trunk = trunk_id(h.account_index).filter(|_| internal);
             if !h.register {
-                return Some(json!({"ipui": h.ipui, "register": false}));
+                return Some(json!({"ipui": h.ipui, "register": false, "trunk": trunk}));
             }
             let a = setup.accounts.iter().find(|a| a.index == h.account_index)?;
             Some(json!({
                 "ipui": h.ipui, "register": true, "access_code": h.access_code,
                 "username": a.username, "password": a.password, "display_name": a.display_name,
+                "trunk": trunk,
+                "trunk_name": match trunk_name(&a.display_name) {
+                    "" => trunk_name(&a.username),
+                    name => name,
+                },
+                "internal_number": 10 + h.account_index,
             }))
         })
         .collect();
@@ -219,6 +266,8 @@ pub fn context(
         // credentials: the base has separate fields.
         "provisioning_server": format!("{}/", provisioning.base_url.trim_end_matches('/')),
         "directory_url": directory_url,
+        "internal_url": format!("{}/i", directory_url.trim_end_matches('/')),
+        "internal_name": if language == "de" { "Intern" } else { "Internal" },
         "central_book_url": format!("{}/phonebook.xml", directory_url.trim_end_matches('/')),
         "central_book_name": if language == "de" { "Telefonbuch" } else { "Phone book" },
         "http_username": provisioning.username,
@@ -242,6 +291,18 @@ fn firmware(url: &str) -> Option<Value> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn trunk_ids_and_names_keep_the_gigaset_limits() {
+        assert_eq!(trunk_id(0), None);
+        assert_eq!(trunk_id(1).as_deref(), Some("trunk_0000"));
+        assert_eq!(trunk_id(8).as_deref(), Some("trunk_0007"));
+        assert_eq!(trunk_id(9), None);
+        assert_eq!(trunk_name(" Reception "), "Reception");
+        assert_eq!(trunk_name("Familie Mustermann"), "Familie Musterm");
+        // The limit does not split a character.
+        assert_eq!(trunk_name("Wohnung oben Tür"), "Wohnung oben T");
+    }
 
     #[test]
     fn sync_account_debug_hides_the_password() {

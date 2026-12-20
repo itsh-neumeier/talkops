@@ -464,6 +464,17 @@ pub async fn apply(
         }
     }
     let enrolled = active_handsets(state, tenant, phone.id).await?;
+    // With internal telephony, the SIP account is separate from the handset.
+    let internal = dect::internal_telephony(&state.db, tenant, phone.id).await?;
+    let mut trunks = BTreeMap::new();
+    if internal {
+        for h in dect::handsets(&state.db, tenant, phone.id).await? {
+            let index = h.account_index.and_then(|i| u16::try_from(i).ok());
+            if let Some(id) = index.and_then(talkops_provisioning::gigaset::trunk_id) {
+                trunks.insert(h.ipui, id);
+            }
+        }
+    }
     for ipui in &enrolled {
         let mut account = p.account_defaults.clone();
         let h = p.handsets.get(ipui);
@@ -482,7 +493,15 @@ pub async fn apply(
         }
         for (k, v) in account {
             if let Some(v) = v {
-                values.insert(k.replace("{ipui}", ipui), v);
+                let mut owner = ipui;
+                if internal && k.starts_with("SipAccount.") {
+                    // Gigaset documents only the mailbox for these accounts.
+                    match trunks.get(ipui) {
+                        Some(trunk) if k.contains(".VoiceMail") => owner = trunk,
+                        _ => continue,
+                    }
+                }
+                values.insert(k.replace("{ipui}", owner), v);
             }
         }
     }

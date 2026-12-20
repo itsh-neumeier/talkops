@@ -119,6 +119,7 @@ fn single_cell_file_has_provider_and_registered_handsets() {
             password: "sync&secret".into(),
         }),
         registration_start: Some(1_797_600_000),
+        internal_telephony: false,
     };
     let body = render(&s, Some(&dect)).unwrap();
     let doc = roxmltree::Document::parse(&body).unwrap();
@@ -148,8 +149,8 @@ fn single_cell_file_has_provider_and_registered_handsets() {
     assert_eq!(p["hs.029e74a599.ShowMissedNetAM"], "1");
     assert_eq!(p["SipProvider.0.MWISubscription"], "1");
     assert_eq!(p["hs.029e74a599.DECT_AC"], "4711");
-    // The central phone book (number 30) serves both keys and caller lookup.
-    // The XML directories of earlier versions are switched off.
+    // The central phone book (number 30) has the contacts. The INT key opens
+    // the online list of internal destinations (number 40).
     for (name, value) in [
         (
             "CentralBook.0.ServerURL",
@@ -163,14 +164,20 @@ fn single_cell_file_has_provider_and_registered_handsets() {
         ("CentralBook.0.SearchAnywhereInName", "1"),
         ("Netdir.21.Activated", "1"),
         ("Netdir.1.Activated", "0"),
-        ("Netdir.4.Activated", "0"),
+        ("Netdir.4.Activated", "1"),
+        ("XMLDir.0.ProviderName", "Intern"),
+        (
+            "XMLDir.0.ServerURL",
+            "https://pbx.invalid/provisioning/pb/7c2f80000001/key/i",
+        ),
         ("hs.029e74a599.DirectAccessDir", "30"),
-        ("hs.029e74a599.IntKeyDir", "30"),
+        ("hs.029e74a599.IntKeyDir", "40"),
         ("hs.029e74a599.AutoLookupDir", "30"),
     ] {
         assert_eq!(p[name], value, "{name}");
     }
-    assert!(!body.contains("XMLDir."));
+    assert!(!body.contains("XMLDir.1."));
+    assert!(!body.contains("trunk"));
     assert_eq!(p["hs.02b6ec8aa5.RegStatus"], "ToDeReg");
     assert!(!p.contains_key("SipAccount.02b6ec8aa5.AuthName"));
     assert!(!body.contains("0200000003"));
@@ -215,6 +222,79 @@ fn single_cell_file_has_provider_and_registered_handsets() {
     assert!(!body.contains("<firmware>"));
     // The web admin password is not set.
     assert!(!body.contains("admin-secret"));
+}
+
+#[test]
+fn internal_telephony_gives_each_handset_a_separate_sip_account() {
+    let catalog = catalog();
+    let model = catalog.get("gigaset-n670").unwrap();
+    let mut s = setup(model);
+    s.accounts = vec![account(1), account(2)];
+    let mut dect = DectSystem {
+        cells: vec![cell(1, true)],
+        handsets: vec![
+            handset(1, "029e74a599", true),
+            handset(2, "02b6ec8aa5", false),
+        ],
+        internal_telephony: true,
+        ..Default::default()
+    };
+    let body = render(&s, Some(&dect)).unwrap();
+    let p = params(&body);
+    for (name, value) in [
+        ("SipAccount.trunk_0000.TrunkName", "User 1 & <name>"),
+        ("SipAccount.trunk_0000.AuthName", "user-1"),
+        ("SipAccount.trunk_0000.AuthPassword", "secret-1&<x>"),
+        ("SipAccount.trunk_0000.UserName", "user-1"),
+        ("SipAccount.trunk_0000.DisplayName", "User 1 & <name>"),
+        ("SipAccount.trunk_0000.ProviderId", "0"),
+        ("SipAccount.trunk_0000.VoiceMailMailbox", "*97"),
+        ("SipAccount.trunk_0000.VoiceMailActive", "1"),
+        ("hs.029e74a599.DECT_AC", "4711"),
+        ("hs.029e74a599.DirectAccessDir", "30"),
+        ("hs.02b6ec8aa5.RegStatus", "ToDeReg"),
+    ] {
+        assert_eq!(p[name], value, "{name}");
+    }
+    // The base has no account in the handset data in this role.
+    assert!(!body.contains("SipAccount.029e74a599"));
+    // TalkOps never changes the role: the base would delete its settings.
+    assert!(!body.contains("vdm.localpbx.mode"));
+    let doc = roxmltree::Document::parse(&body).unwrap();
+    let opers: Vec<_> = doc
+        .descendants()
+        .filter(|n| n.has_tag_name("oper"))
+        .map(|n| (n.attribute("name").unwrap(), n.attribute("value").unwrap()))
+        .collect();
+    assert_eq!(
+        opers,
+        [
+            ("add_trunk", "trunk_0000"),
+            ("add_hs", "029e74a599"),
+            ("delete_trunk", "trunk_0001"),
+        ]
+    );
+    let inner = |oper: &str, name: &str| {
+        doc.descendants()
+            .find(|n| n.attribute("name") == Some(oper))
+            .unwrap()
+            .children()
+            .find(|n| n.attribute("name") == Some(name))
+            .and_then(|n| n.attribute("value"))
+            .unwrap()
+    };
+    assert_eq!(inner("add_trunk", "SipAccount.VoiceMailMailbox"), "*97");
+    assert_eq!(inner("add_trunk", "SipAccount.AuthName"), "user-1");
+    assert_eq!(inner("add_hs", "hs.InternalNumber"), "11");
+    assert_eq!(inner("add_hs", "TrunkAssignment.receive"), "trunk_0000");
+    assert_eq!(inner("add_hs", "TrunkAssignment.send"), "trunk_0000");
+
+    // Eight accounts and one base station are the limit of this role.
+    dect.handsets.push(handset(9, "0200000009", true));
+    assert!(render(&s, Some(&dect)).unwrap_err().contains("1 to 8"));
+    dect.handsets.pop();
+    dect.cells.push(cell(2, false));
+    assert!(render(&s, Some(&dect)).is_err());
 }
 
 #[test]

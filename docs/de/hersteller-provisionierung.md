@@ -507,13 +507,31 @@ Danach lädt die Basis `<MAC>.xml`. DHCP-Option 66 kann dieselbe Adresse liefern
 ebenfalls ohne Zugangsdaten. Die Datei enthält die Zugangsdaten für die
 nächsten Abrufe.
 
-### Die Basis zeigt kein SIP-Konto
+### Rolle mit interner Telefonie
 
-Das Mobilteil ist angemeldet, aber **SIP Konten** an der Basis ist leer. In der
-Mobilteilliste steht eine interne Nummer, zum Beispiel `11`. Dann läuft die
-Basis in der Rolle „All in one + internal telephony“. In dieser Rolle sind
-SIP-Konten von den Mobilteilen getrennt. Die Basis nutzt die Konten nicht, die
-TalkOps je Mobilteil sendet. Stelle die Rolle auf „All in one“:
+Die Basis kann in der Rolle „All in one + internal telephony“ laufen. Dann zeigt
+sie das Menü **SIP Konten** und interne Nummern, zum Beispiel `11`. In dieser
+Rolle sind SIP-Konten von den Mobilteilen getrennt. Teile TalkOps die Rolle mit:
+
+1. Öffne das Telefon in TalkOps und gehe zur Karte **DECT-System**.
+2. Wähle unter **Rolle der Basis** den Eintrag **All in one + internal
+   telephony**. TalkOps speichert die Rolle und startet einen Resync. Die Rolle
+   an der Basis ändert sich dadurch nicht.
+3. Öffne an der Basis **Einstellungen > SIP Konten > Verwaltung**. Jedes
+   Mobilteil hat dort ein Konto von `trunk_0000` bis `trunk_0007` mit der
+   Mailbox `*97`.
+4. Öffne **Einstellungen > SIP Konten > Zuordnungen**. Prüfe, ob jedes
+   Mobilteil sein Konto für eingehende und ausgehende Anrufe nutzt.
+
+TalkOps überschreibt das Konto mit der Nummer des Mobilteils: Mobilteil 1 nutzt
+`trunk_0000`, Mobilteil 2 nutzt `trunk_0001`. Meldest du ein Mobilteil in
+TalkOps ab, wird auch sein Konto an der Basis gelöscht.
+
+Grenzen dieser Rolle: höchstens acht Mobilteile, Konten 1 bis 8 und eine
+Basisstation. Die automatische Zuordnung klappt nur bei einem neuen Mobilteil
+und ab Firmware 2.70. Nutze sonst **Zuordnungen**.
+
+Für mehr Mobilteile oder Basisstationen stelle die Rolle auf „All in one“:
 
 1. Beachte: Die Basis löscht dabei alle Einstellungen und Anmeldungen.
 2. Öffne an der Basis **Einstellungen > System > Neustart und Rücksetzen**.
@@ -521,7 +539,8 @@ TalkOps je Mobilteil sendet. Stelle die Rolle auf „All in one“:
    Rücksetzen. Alternative: Halte die Gerätetaste 10 Sekunden, bis alle LEDs
    aus sind. Drücke sie kurz, bis beide LEDs blau leuchten. Halte sie dann
    vier Sekunden.
-4. Wiederhole die Schritte 5 bis 7 von „Einzelne Basis einrichten“. Findet das
+4. Wähle in TalkOps die Rolle **All in one**.
+5. Wiederhole die Schritte 5 bis 7 von „Einzelne Basis einrichten“. Findet das
    Mobilteil die Basis nicht, lösche dort zuerst die alte Basis.
 
 ### Mini-Multicell einrichten
@@ -555,13 +574,14 @@ die Werkseinstellungen zurück.
 Die Datei richtet das **zentrale Telefonbuch** der Basis ein (Weboberfläche:
 Einstellungen > Online-Telefonbücher > Zentrales Telefonbuch). Die Basis lädt
 täglich um 03:00 Uhr eine Datei von TalkOps und speichert sie. Alle angemeldeten
-Mobilteile nutzen dieses Telefonbuch. Ein XML-Online-Telefonbuch ist nicht nötig.
+Mobilteile nutzen dieses Telefonbuch.
 
-- Das Telefonbuch enthält die aktiven TalkOps-Nebenstellen, die Voicemail-Codes,
-  die globalen Kontakte und die Kontakte aus den zugewiesenen Bereichen dieses
-  Telefons.
-- Telefonbuchtaste und INT-Taste öffnen das Telefonbuch. Die Basis nutzt es auch
-  für die Anruferkennung.
+- **Telefonbuchtaste:** öffnet das zentrale Telefonbuch. Es enthält die globalen
+  Kontakte und die Kontakte aus den zugewiesenen Bereichen dieses Telefons. Die
+  Basis nutzt es auch für die Anruferkennung.
+- **INT-Taste:** öffnet die eigene Liste **Intern** mit den aktiven Nebenstellen
+  und den Voicemail-Codes. Sie kommt direkt von TalkOps, ist immer aktuell und
+  braucht eine Verbindung zu TalkOps.
 - Geänderte Kontakte kommen mit dem nächsten täglichen Abruf. Sofort geht es mit
   **Jetzt aktualisieren** auf der oben genannten Seite der Basis.
 - Die Basis speichert 2000 Einträge oder 2 MB. Bei mehr Einträgen lässt TalkOps
@@ -580,8 +600,9 @@ Mobilteile nutzen dieses Telefonbuch. Ein XML-Online-Telefonbuch ist nicht nöti
 - Die Adresse des Telefonbuchs enthält einen Schlüssel für diese Basis. Gib
   sie nicht weiter. Erzeugst du die Provisionierungs-Zugangsdaten neu, ändert
   sich der Schlüssel. Starte dann die Provisionierung an der Basis erneut.
-- Starte nach dem Update einmal **Resync**. Die Datei schaltet die
-  XML-Verzeichnisse **Intern** und **Kontakte** aus TalkOps 1.9.0 ab.
+- Starte nach dem Update einmal **Resync**. Klicke danach an der Basis auf
+  **Jetzt aktualisieren**. Bis dahin bleiben die Nebenstellen im zentralen
+  Telefonbuch.
 
 Ein Gerätetest steht aus. Prüfe die Liste, eine Suche und die Namensanzeige bei
 eingehenden, ausgehenden und verpassten Anrufen.

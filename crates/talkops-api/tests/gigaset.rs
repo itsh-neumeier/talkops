@@ -350,7 +350,8 @@ async fn directory_answers_searches_and_caller_lookups(db: PgPool) {
     assert!(path.starts_with("pb/7c2f80000001/"), "{path}");
     let central_path = path.clone();
     let path = path.strip_suffix("/phonebook.xml").unwrap().to_owned();
-    // Bases with an older provisioning file still ask the XML directories.
+    // The INT key asks the internal list. Bases with an older provisioning
+    // file still ask the contact directory.
     let contacts_path = format!("{path}/c");
     let internal_path = format!("{path}/i");
     let ask = async |path: &str, query: &str| {
@@ -359,7 +360,7 @@ async fn directory_answers_searches_and_caller_lookups(db: PgPool) {
         let res = raw(&router, Request::get(uri).body(Body::empty()).unwrap()).await;
         (res.status(), body_string(res).await)
     };
-    // The central phone book is one file with extensions, voicemail and contacts.
+    // The central phone book has the contacts only (ADR 0061).
     let res = raw(
         &router,
         Request::get(format!("/provisioning/{central_path}"))
@@ -369,17 +370,16 @@ async fn directory_answers_searches_and_caller_lookups(db: PgPool) {
     .await;
     assert_eq!(res.status(), StatusCode::OK);
     let central = body_string(res).await;
-    assert_eq!(central.matches("<entry ").count(), 6, "{central}");
+    assert_eq!(central.matches("<entry ").count(), 2, "{central}");
     for entry in [
-        r#"surname="Reception" name="" office1="**201""#,
-        r#"surname="Weber" name="Erika" office1="**197""#,
         r#"surname="Supplier" name="" office1="089555123""#,
         r#"surname="Müller" name="Zoe" office1="" office2="" mobile1="01711234567""#,
-        r#"surname="Voicemail" name="" office1="*97""#,
     ] {
         assert!(central.contains(entry), "{entry}: {central}");
     }
-    assert!(!central.contains("Hidden"), "{central}");
+    for other in ["Hidden", "Reception", "Weber", "Voicemail"] {
+        assert!(!central.contains(other), "{other}: {central}");
+    }
     let wrong = "pb/7c2f80000001/0000000000000000/phonebook.xml";
     let res = raw(
         &router,
@@ -486,6 +486,102 @@ async fn directory_answers_searches_and_caller_lookups(db: PgPool) {
         )
         .await;
     assert!(!preview.to_string().contains(key), "{preview}");
+}
+
+#[sqlx::test(migrator = "talkops_core::db::MIGRATOR")]
+async fn internal_telephony_role_moves_the_mailbox_to_the_sip_account(db: PgPool) {
+    let router = router(db.clone());
+    let admin = setup_admin(&router).await;
+    let (_, phone) = admin
+        .post(
+            "/api/v1/phones",
+            json!({"mac":"7c2f80000001","name":"DECT","model":"gigaset-n670"}),
+        )
+        .await;
+    let id = phone["id"].as_str().unwrap();
+    let (_, ext) = admin
+        .post(
+            "/api/v1/extensions",
+            json!({"number":"201","display_name":"Reception"}),
+        )
+        .await;
+    let (_, device) = admin
+        .post(
+            &format!("/api/v1/extensions/{}/devices", ext["id"].as_str().unwrap()),
+            json!({"name":"DECT","kind":"dect","phone_id":id}),
+        )
+        .await;
+    let device_id = device["device_id"].as_str().unwrap();
+    let handset_path = format!("/api/v1/phones/{id}/dect/handsets/{device_id}");
+    let (status, _) = admin.put(&handset_path, json!({"ipui":"029e74a599"})).await;
+    assert_eq!(status, StatusCode::OK);
+    let (_, system) = admin.get(&format!("/api/v1/phones/{id}/dect")).await;
+    assert_eq!(system["internal_telephony"], false);
+
+    let role_path = format!("/api/v1/phones/{id}/dect/role");
+    let (status, system) = admin
+        .put(&role_path, json!({"internal_telephony":true}))
+        .await;
+    assert_eq!(status, StatusCode::OK, "{system}");
+    assert_eq!(system["internal_telephony"], true);
+    assert_eq!(system["max_handsets"], 8);
+    let audited: i64 =
+        sqlx::query_scalar("SELECT count(*) FROM audit_log WHERE entity_type = 'dect_role'")
+            .fetch_one(&db)
+            .await
+            .unwrap();
+    assert_eq!(audited, 1);
+
+    // A mailbox policy of the handset goes to its SIP account.
+    let policy = json!({"base_firmware":"2.71.1","handsets":{"029e74a599":{"model":"S700H",
+        "account":{"SipAccount.{ipui}.VoiceMailMailbox":"*98",
+            "SipAccount.{ipui}.CallWaiting":"1"}}}});
+    let (status, view) = admin
+        .put(
+            &format!("/api/v1/phones/{id}/gigaset"),
+            json!({"revision":0,"policy":policy}),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{view}");
+    let (_, info) = admin.get("/api/v1/provisioning").await;
+    let creds = (
+        info["username"].as_str().unwrap(),
+        info["password"].as_str().unwrap(),
+    );
+    let (status, xml) = prov_get(&router, "/provisioning/7c2f80000001.xml", creds).await;
+    assert_eq!(status, StatusCode::OK, "{xml}");
+    assert!(!xml.contains("SipAccount.029e74a599"), "{xml}");
+    let doc = roxmltree::Document::parse(&xml).unwrap();
+    let mailbox: Vec<_> = doc
+        .descendants()
+        .filter(|n| n.attribute("name") == Some("SipAccount.trunk_0000.VoiceMailMailbox"))
+        .map(|n| n.attribute("value").unwrap())
+        .collect();
+    assert_eq!(mailbox, ["*98"]);
+
+    // This role has one base station and accounts 1 to 8.
+    let cells = json!({"cells":[
+        {"mac":"7c2f80000001","role":"manager"},{"mac":"7c2f80000002","role":"base"}]});
+    let cells_path = format!("/api/v1/phones/{id}/dect/cells");
+    let (status, _) = admin.put(&cells_path, cells.clone()).await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+    sqlx::query("UPDATE devices SET account_index = 9 WHERE id = $1::uuid")
+        .bind(device_id)
+        .execute(&db)
+        .await
+        .unwrap();
+    let (status, _) = admin.put(&handset_path, json!({"ipui":"029e74a599"})).await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+    let standard = json!({"internal_telephony":false});
+    let (status, _) = admin.put(&role_path, standard).await;
+    assert_eq!(status, StatusCode::OK);
+    let internal = json!({"internal_telephony":true});
+    let (status, _) = admin.put(&role_path, internal).await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+    let (status, _) = admin.put(&cells_path, cells).await;
+    assert_eq!(status, StatusCode::OK);
+    let (_, system) = admin.get(&format!("/api/v1/phones/{id}/dect")).await;
+    assert_eq!(system["internal_telephony"], false);
 }
 
 #[sqlx::test(migrator = "talkops_core::db::MIGRATOR")]

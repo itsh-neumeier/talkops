@@ -6,6 +6,28 @@ All notable changes to TalkOps. The format follows
 
 ## [Unreleased]
 
+## [1.9.2] – 2026-12-20
+
+### Added
+
+- Support the Gigaset role "All in one + internal telephony". Select the role of
+  the base in the DECT system card. Each handset then gets a separate SIP account
+  with the voicemail settings (ADR 0060).
+
+### Changed
+
+- Show extensions and voicemail codes on Gigaset handsets in the separate list
+  "Internal" on the INT key. The central phone book on the directory key now
+  contains contacts only (ADR 0061).
+
+### Upgrade notes
+
+- Migration `20261220000001_dect_internal_telephony` adds one column.
+- Resync each Gigaset base once, then click "Refresh now" for the central phone
+  book. If the base uses internal telephony, select the role in TalkOps first.
+- A device test on an N670 is pending: role selection, mailbox, account
+  assignment, INT key and caller names.
+
 ## [1.9.1] – 2026-12-20
 
 ### Changed

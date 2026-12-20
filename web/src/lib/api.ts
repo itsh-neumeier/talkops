@@ -747,6 +747,8 @@ export interface DectHandset {
 export interface DectSystem {
 	max_cells: number;
 	max_handsets: number;
+	/** Role "All in one + internal telephony": separate SIP accounts. */
+	internal_telephony: boolean;
 	cells: DectCell[];
 	handsets: DectHandset[];
 }

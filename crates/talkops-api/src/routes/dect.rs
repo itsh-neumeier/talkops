@@ -24,6 +24,7 @@ pub fn router() -> OpenApiRouter<AppState> {
     OpenApiRouter::new()
         .routes(routes!(get_system))
         .routes(routes!(replace_cells))
+        .routes(routes!(set_role))
         .routes(routes!(set_handset, delete_handset))
 }
 
@@ -45,6 +46,9 @@ pub struct DectSystemView {
     pub max_cells: u16,
     /// Handsets (SIP accounts) the model supports.
     pub max_handsets: u16,
+    /// The base has the role "All in one + internal telephony": separate SIP
+    /// accounts, at most 8.
+    pub internal_telephony: bool,
     pub cells: Vec<DectCell>,
     pub handsets: Vec<HandsetView>,
 }
@@ -52,6 +56,12 @@ pub struct DectSystemView {
 #[derive(Deserialize, ToSchema)]
 pub struct CellsInput {
     pub cells: Vec<CellInput>,
+}
+
+/// Role of the base as it is set on the device.
+#[derive(Deserialize, ToSchema)]
+pub struct RoleInput {
+    pub internal_telephony: bool,
 }
 
 /// Checks that the phone is a DECT system model; returns its cell limit.
@@ -86,9 +96,16 @@ async fn view(
             registration: h.registration,
         });
     }
+    let internal_telephony = dect::internal_telephony(&state.db, tenant, phone.id).await?;
+    let role_limit = if internal_telephony {
+        dect::INTERNAL_TELEPHONY_ACCOUNTS.unsigned_abs()
+    } else {
+        u16::MAX
+    };
     Ok(DectSystemView {
         max_cells: limits.0,
-        max_handsets: limits.1,
+        max_handsets: limits.1.min(role_limit),
+        internal_telephony,
         cells,
         handsets,
     })
@@ -142,6 +159,32 @@ pub async fn replace_cells(
     )
     .await?;
     let phone = phones::get(&state.db, auth.tenant, id).await?;
+    Ok(Json(view(&state, auth.tenant, &phone, limits).await?))
+}
+
+/// Records the role of the base: "All in one" or "All in one + internal
+/// telephony". TalkOps does not change the role on the device, because the
+/// base then deletes its configuration.
+#[utoipa::path(put, path = "/api/v1/phones/{id}/dect/role", tag = "phones", params(("id" = Uuid, Path)), request_body = RoleInput, responses((status = 200, body = DectSystemView)))]
+pub async fn set_role(
+    State(state): State<AppState>,
+    auth: AuthUser,
+    Path(id): Path<Uuid>,
+    Json(input): Json<RoleInput>,
+) -> ApiResult<Json<DectSystemView>> {
+    auth.require_perm(Permission::PhonesManage)?;
+    let phone = phones::get(&state.db, auth.tenant, id).await?;
+    let limits = dect_model(&state, &phone)?;
+    dect::set_internal_telephony(&state.db, auth.tenant, id, input.internal_telephony).await?;
+    audit::record(
+        &state.db,
+        &auth.actor(),
+        "update",
+        "dect_role",
+        Some(id.to_string()),
+        json!({"internal_telephony": input.internal_telephony}),
+    )
+    .await?;
     Ok(Json(view(&state, auth.tenant, &phone, limits).await?))
 }
 

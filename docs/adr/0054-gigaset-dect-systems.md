@@ -55,6 +55,8 @@ not selected: it is an additional service with its own access control.
 
 ## Addition of 2026-12-18: internal telephony
 
+Superseded by [0060](0060-gigaset-internal-telephony.md).
+
 TalkOps supports only the standard role "All in one". In the role "All in one
 + internal telephony", a base has up to eight separate SIP accounts
 (`add_trunk`) and assigns handsets to them. This does not agree with one

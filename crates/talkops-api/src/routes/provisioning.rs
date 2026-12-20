@@ -1254,7 +1254,9 @@ async fn gigaset_directory(
     raw_query: &str,
     limiter_key: &str,
 ) -> ApiResult<Response> {
-    use talkops_provisioning::gigaset_directory::{Number, Row, central_book, parse_query, respond};
+    use talkops_provisioning::gigaset_directory::{
+        Number, Row, central_book, parse_query, respond,
+    };
     let (mac, key) = rest.split_once('/').ok_or(ApiError::NotFound)?;
     let (key, scope) = match key.split_once('/') {
         None => (key, "all"),

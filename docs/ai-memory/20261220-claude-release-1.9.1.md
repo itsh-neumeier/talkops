@@ -5,10 +5,10 @@
 - Task ID: 20261220-claude-release-1.9.1
 - Date: 2026-12-20, Europe/Berlin
 - Tool: Claude Code (release manager, assigned by the user)
-- Status: In progress
+- Status: Completed; device test open
 - Branch: codex/release-1.9.1
 - Base commit: 2ad364c
-- Related commits or PR: integration PR pending
+- Related commits or PR: PR132 and PR133; release commit 202f4fe; tag v1.9.1
 
 ## Goal
 
@@ -21,7 +21,8 @@ publication of version 1.9.1.
 | --- | --- | --- | --- |
 | 132 | Claude Code | claude/gigaset-central-phonebook | f38423a |
 
-Integrated without conflicts. Publication is pending.
+Integrated without conflicts. PR133 is merged. Version 1.9.1 is published:
+https://github.com/itsh-neumeier/talkops/releases/tag/v1.9.1
 
 ## Changes
 
@@ -38,8 +39,11 @@ Integrated without conflicts. Publication is pending.
 ## Checks
 
 - Passed locally: documentation tests and Wiki check.
-- Not run locally: Rust, Compose and image checks. CI and E2E must pass on the
-  integration PR and on `main` before the tag push.
+- Failed, then resolved: `cargo fmt` in the first CI run (one import).
+- Passed: CI and E2E on PR133, and again on `main` at 202f4fe (runs 50642988919
+  and 50642988971) before the tag push.
+- Passed: release workflow 50645289908. All five GHCR images have amd64, the
+  revision 202f4fe and equal digests for `1.9.1`, `1.9` and `latest`.
 - Not run: device test on a Gigaset N670.
 - STE review: full standard unavailable; review pending.
 
@@ -49,7 +53,7 @@ No migration. Each Gigaset base needs one resync after the update.
 
 ## Next action
 
-Wait for CI and E2E, merge, check `main`, push tag `v1.9.1`, verify the images.
+Update the server, resync the N670 and do the device test.
 
 ## References
 

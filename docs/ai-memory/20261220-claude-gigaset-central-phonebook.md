@@ -5,10 +5,10 @@
 - Task ID: 20261220-claude-gigaset-central-phonebook
 - Date: 2026-12-20
 - Tool: Claude Code
-- Status: Completed locally; Rust checks and device test open
+- Status: Completed; published in 1.9.1; device test open
 - Branch: claude/gigaset-central-phonebook
 - Base commit: 2ad364c
-- Related commits or PR: Pending
+- Related commits or PR: PR132, PR133
 
 ## Goal
 
@@ -20,7 +20,7 @@ shared contacts and the names for incoming, outgoing and missed calls.
 
 The provisioning file sets up the central phone book (directory number 30).
 The base downloads one file from TalkOps each day. The XML directories of
-TalkOps 1.9.0 are switched off. Nothing is published or installed.
+TalkOps 1.9.0 are switched off. Version 1.9.1 contains the change.
 
 ## Changes
 
@@ -43,11 +43,8 @@ TalkOps 1.9.0 are switched off. Nothing is published or installed.
 
 - Passed: `tests/docs/wiki.mjs` (13 tests) and `build-wiki.mjs --check`.
 - Passed: web unit tests (94 tests); Prettier for the two changed UI files.
-- Not run: `cargo fmt`, Clippy and all Rust tests, which include the new tests.
-  The computer has no Rust toolchain and the Docker daemon did not run. The
-  Rust code was never compiled. CI must run before a merge.
-- Not run: `npm run check` and `npm run build`. No usable Windows installation
-  of the web dependencies was available.
+- Passed in CI: `cargo fmt`, Clippy, all Rust tests, web check and build, image
+  builds and SIPp. These checks could not run on the local computer.
 - STE review: full standard unavailable; review pending.
 
 ## Dependencies and open work
@@ -58,7 +55,7 @@ and missed calls, and whether a resync also downloads the phone book.
 
 ## Next action
 
-Push the branch, let CI run, then resync the base and do the device test.
+Resync the base and do the device test.
 
 ## References
 

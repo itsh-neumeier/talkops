@@ -6,6 +6,7 @@
 //! claimed.
 
 mod api;
+mod counts;
 mod fax;
 mod live;
 mod realtime;
@@ -258,6 +259,7 @@ async fn main() -> anyhow::Result<()> {
         streams: realtime::Streams::default(),
         current_job: std::sync::Mutex::new(None),
         coral_backoff: CoralBackoff::default(),
+        counts_changed: Notify::new(),
     });
     spawn_resource_reports(ctx.clone());
     match tts::ensure_prompts(&ctx.piper, &args.sounds_dir).await {
@@ -271,6 +273,8 @@ async fn main() -> anyhow::Result<()> {
         Ok(n) => tracing::info!(count = n, "tenant prompts rendered"),
         Err(err) => tracing::warn!(error = %err, "rendering tenant prompts failed"),
     }
+
+    tokio::spawn(counts::run(ctx.clone()));
 
     let wake = std::sync::Arc::new(Notify::new());
     let poll = Duration::from_secs(args.poll_secs);
@@ -338,6 +342,8 @@ struct Ctx {
     current_job: std::sync::Mutex<Option<uuid::Uuid>>,
     /// Coral connections that failed recently (ADR 0046).
     coral_backoff: CoralBackoff,
+    /// Voicemail settings changed: render the message count sentences.
+    counts_changed: Notify,
 }
 
 /// After a failure, a Coral or CUDA connection is not tried again for 30 s
@@ -423,7 +429,10 @@ async fn run(ctx: &Ctx, job: &Job) -> anyhow::Result<JobEnd> {
         audio::JOB_TTS_CLIP => done(tts_clip(ctx, job).await),
         voicemail::JOB_TTS_GREETING => done(tts_greeting(ctx, job).await),
         vmc::JOB_TTS_MESSAGE_INFO => done(tts_message_info(ctx, job).await),
-        vmc::JOB_TTS_PROMPTS => done(tenant_prompts(ctx, Some(job.tenant_id)).await.map(|_| ())),
+        vmc::JOB_TTS_PROMPTS => {
+            ctx.counts_changed.notify_one();
+            done(tenant_prompts(ctx, Some(job.tenant_id)).await.map(|_| ()))
+        }
         recordings::JOB_TRANSCRIBE => {
             *ctx.current_job.lock().expect("job lock") = Some(job.id);
             let end = transcribe(ctx, job).await;

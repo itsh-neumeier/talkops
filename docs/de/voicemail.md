@@ -88,15 +88,21 @@ oder 2×. Nicht mehr verwendete Audiodateien löscht TalkOps nach einem Tag.
 | `*97` | eigene Mailbox (vom eigenen Telefon, ohne PIN) |
 | `*98` | beliebige Mailbox: Nebenstelle + `#`, PIN + `#` |
 
+Nach 10 falschen PINs für eine Mailbox innerhalb von 5 Minuten lehnt `*98` auch
+die richtige PIN dieser Mailbox ab. 5 Minuten warten oder `*97` am eigenen
+Telefon nutzen.
+
 Hauptmenü (Standard): **1** Nachrichten abhören, **5** Ansage aufnehmen,
 **\*** Ende. Während einer Nachricht: **1** wiederholen, **7** löschen,
 **9** speichern, **#** nächste Nachricht. Beim Aufsprechen beendet **#** die
 Aufnahme.
 
-Bei zwei neuen von insgesamt vier Nachrichten lautet die Übersicht:
-„2 von 4 Sprachnachrichten sind neu.“ Leere Mailboxen, einzelne Nachrichten
-und Mailboxen mit ausschließlich neuen oder gespeicherten Nachrichten
-haben passende eigene Formulierungen.
+Die Übersicht nennt neue und gespeicherte Nachrichten getrennt, zum Beispiel
+„Sie haben eine neue Nachricht und drei gespeicherte Nachrichten.“ Ohne neue
+Nachrichten nennt sie nur die gespeicherten, zum Beispiel „Sie haben zwei
+gespeicherte Nachrichten.“ Für jede Anzahl von 2 bis 99 bereitet der
+Media-Worker einen ganzen Satz vor. Solange ein Satz fehlt und bei höheren
+Zahlen setzt TalkOps die Ansage aus Einzelansagen zusammen.
 
 Vor jeder Nachricht sagt TalkOps ihre Position sowie Anrufer und Zeitpunkt,
 z. B. „Nachricht 1 von 4 von Anna Müller, 0 3 0, 1 2 3, 4 5 6.

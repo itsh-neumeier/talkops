@@ -3,6 +3,7 @@
 	import { fade, fly } from 'svelte/transition';
 	import { cubicOut } from 'svelte/easing';
 	import { t } from '#lib/i18n/index.svelte.ts';
+	import { dialogFocus } from '#lib/dialog.ts';
 	import { motion } from '#lib/motion.ts';
 
 	let {
@@ -23,7 +24,8 @@
 		onclick={(e) => e.target === e.currentTarget && (open = false)}
 	>
 		<div
-			class="dialog-panel w-full rounded-t-xl sm:max-w-lg sm:rounded-xl"
+			use:dialogFocus
+			class="dialog-panel w-full rounded-t-xl outline-none sm:max-w-lg sm:rounded-xl"
 			transition:fly={{ y: 12, duration: motion(220), easing: cubicOut }}
 			role="dialog"
 			aria-modal="true"

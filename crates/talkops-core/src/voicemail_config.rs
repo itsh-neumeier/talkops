@@ -123,10 +123,6 @@ pub const EDITABLE: &[(&str, &[&str])] = &[
     ("vm_one_new_message", &[]),
     ("vm_new_messages", &[]),
     ("vm_of", &[]),
-    ("vm_messages_are", &[]),
-    ("vm_one_of", &[]),
-    ("vm_messages_is", &[]),
-    ("vm_new", &[]),
     ("vm_and", &[]),
     ("vm_one_saved_message", &[]),
     ("vm_saved_messages", &[]),
@@ -143,6 +139,47 @@ pub const EDITABLE: &[(&str, &[&str])] = &[
     ("vm_invalid", &[]),
     ("vm_goodbye", &[]),
 ];
+
+/// Prompts of earlier releases. Stored texts and speeds for them are
+/// accepted and dropped, so an old configuration can still be saved.
+const RETIRED: &[&str] = &["vm_messages_are", "vm_one_of", "vm_messages_is", "vm_new"];
+
+/// Message counts that are spoken as one rendered sentence. The voice puts
+/// the number into context, which is easier to understand than single clips.
+pub const COUNT_PHRASES: std::ops::RangeInclusive<u32> = 2..=prompts::MAX_NUMBER;
+
+/// Sentences that announce a number of messages (see [`COUNT_PHRASES`]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CountPhrase {
+    /// "You have, 2, new messages."
+    New,
+    /// "You have, 2, saved messages."
+    Saved,
+    /// "and, 2, saved messages." after the new messages.
+    AndSaved,
+}
+
+impl CountPhrase {
+    pub const ALL: [Self; 3] = [Self::New, Self::Saved, Self::AndSaved];
+
+    /// Prompts before and after the number.
+    pub fn parts(self) -> (&'static str, &'static str) {
+        match self {
+            Self::New => ("vm_you_have", "vm_new_messages"),
+            Self::Saved => ("vm_you_have", "vm_saved_messages"),
+            Self::AndSaved => ("vm_and", "vm_saved_messages"),
+        }
+    }
+
+    /// File name prefix of the rendered sentence.
+    pub fn key(self, n: u32) -> String {
+        match self {
+            Self::New => format!("vm_count_new_{n}"),
+            Self::Saved => format!("vm_count_saved_{n}"),
+            Self::AndSaved => format!("vm_count_and_saved_{n}"),
+        }
+    }
+}
 
 const MAX_TEXT: usize = 500;
 
@@ -187,6 +224,9 @@ impl VoicemailConfig {
                 return bad("unknown language");
             }
             for (key, text) in texts {
+                if RETIRED.contains(&key.as_str()) {
+                    continue;
+                }
                 let Some((_, allowed)) = EDITABLE.iter().find(|(k, _)| k == key) else {
                     return bad("this prompt cannot be changed");
                 };
@@ -215,6 +255,9 @@ impl VoicemailConfig {
                 return bad("unknown language");
             }
             for (key, speed) in speeds {
+                if RETIRED.contains(&key.as_str()) {
+                    continue;
+                }
                 if key != "vm_numbers" && !EDITABLE.iter().any(|(k, _)| k == key) {
                     return bad("this prompt speed cannot be changed");
                 }
@@ -226,6 +269,7 @@ impl VoicemailConfig {
 
     /// Drops texts equal to the default (keeps the stored config small).
     pub fn normalized(mut self) -> Self {
+        self.drop_retired();
         for (lang, texts) in &mut self.texts {
             texts.retain(|key, text| {
                 *text = text.trim().to_owned();
@@ -236,6 +280,15 @@ impl VoicemailConfig {
         self.voices.retain(|_, v| *v != 1);
         self.speeds.retain(|_, speeds| !speeds.is_empty());
         self
+    }
+
+    fn drop_retired(&mut self) {
+        for texts in self.texts.values_mut() {
+            texts.retain(|key, _| !RETIRED.contains(&key.as_str()));
+        }
+        for speeds in self.speeds.values_mut() {
+            speeds.retain(|key, _| !RETIRED.contains(&key.as_str()));
+        }
     }
 
     /// The Piper voice model for a language.
@@ -257,18 +310,76 @@ impl VoicemailConfig {
     /// Prompt overrides take precedence over the box speed. Inline tags
     /// remain absolute overrides inside the selected prompt.
     pub fn rendered_text(&self, key: &str, lang: &str, box_speed: f64) -> Option<String> {
+        let speed = self.speed(key, lang, box_speed);
+        crate::speech::with_speed(&self.text(key, lang)?, speed).ok()
+    }
+
+    /// Text of a whole count sentence, built from the (reworded) prompts.
+    /// Commas set the number apart. Prompts with different speeds stay
+    /// separate speech segments. `None` outside of [`COUNT_PHRASES`].
+    pub fn count_text(
+        &self,
+        phrase: CountPhrase,
+        n: u32,
+        lang: &str,
+        box_speed: f64,
+    ) -> Option<String> {
+        if !COUNT_PHRASES.contains(&n) {
+            return None;
+        }
+        let (before, after) = phrase.parts();
+        let number = format!("n{n}");
+        let keys = [before, number.as_str(), after];
+        let speeds = keys.map(|k| self.speed(k, lang, box_speed));
+        let mut texts = Vec::with_capacity(keys.len());
+        for key in keys {
+            texts.push(self.text(key, lang)?);
+        }
+        let uniform = speeds.iter().all(|s| *s == speeds[0]);
+        if uniform && !texts.iter().any(|t| t.contains('<')) {
+            let before = texts[0].trim_end_matches([',', ' ']);
+            let text = format!("{before}, {}, {}", texts[1], texts[2]);
+            return crate::speech::with_speed(&text, speeds[0]).ok();
+        }
+        texts
+            .iter()
+            .zip(speeds)
+            .map(|(text, speed)| crate::speech::with_speed(text, speed).ok())
+            .collect::<Option<Vec<_>>>()
+            .map(|parts| parts.join(" "))
+    }
+
+    /// File of a count sentence in the sounds volume.
+    pub fn count_path(
+        &self,
+        sounds_dir: &std::path::Path,
+        phrase: CountPhrase,
+        n: u32,
+        lang: &str,
+        box_speed: f64,
+    ) -> Option<std::path::PathBuf> {
+        let text = self.count_text(phrase, n, lang, box_speed)?;
+        Some(prompts::path_for(
+            sounds_dir,
+            &phrase.key(n),
+            lang,
+            self.voice_model(lang),
+            &text,
+        ))
+    }
+
+    /// Speed of a prompt: its override or the speed of the box.
+    fn speed(&self, key: &str, lang: &str, box_speed: f64) -> f64 {
         let speed_key = if key.starts_with('n') && key[1..].parse::<u32>().is_ok() {
             "vm_numbers"
         } else {
             key
         };
-        let speed = self
-            .speeds
+        self.speeds
             .get(prompts::language(lang))
             .and_then(|s| s.get(speed_key))
             .copied()
-            .unwrap_or(box_speed);
-        crate::speech::with_speed(&self.text(key, lang)?, speed).ok()
+            .unwrap_or(box_speed)
     }
 }
 
@@ -299,7 +410,9 @@ pub async fn get<'e>(db: impl PgExecutor<'e>, tenant: TenantId) -> CoreResult<Vo
             .bind(tenant)
             .fetch_one(db)
             .await?;
-    Ok(serde_json::from_value(value).unwrap_or_default())
+    let mut config: VoicemailConfig = serde_json::from_value(value).unwrap_or_default();
+    config.drop_retired();
+    Ok(config)
 }
 
 pub async fn set<'e>(
@@ -656,6 +769,74 @@ mod tests {
             .unwrap()
             .insert("vm_goodbye".into(), "<speed:0.7>x".into());
         assert!(c.validate().is_err());
+    }
+
+    #[test]
+    fn count_sentences_follow_texts_and_speeds() {
+        let mut c = VoicemailConfig::default();
+        let text = |c: &VoicemailConfig, p, n, lang| c.count_text(p, n, lang, 1.0);
+        assert_eq!(
+            text(&c, CountPhrase::Saved, 2, "de").unwrap(),
+            "Sie haben, 2, gespeicherte Nachrichten."
+        );
+        assert_eq!(
+            text(&c, CountPhrase::AndSaved, 12, "de").unwrap(),
+            "und, 12, gespeicherte Nachrichten."
+        );
+        assert_eq!(
+            text(&c, CountPhrase::New, 99, "en").unwrap(),
+            "You have, 99, new messages."
+        );
+        // 0 and 1 have their own wording, 100 and more use single clips.
+        for n in [0, 1, 100, 999] {
+            assert!(text(&c, CountPhrase::New, n, "de").is_none(), "{n}");
+        }
+        // One box speed keeps one segment, so the sentence is not cut.
+        let slow = c.count_text(CountPhrase::New, 3, "de", 0.8).unwrap();
+        assert_eq!(crate::speech::segments(&slow, 1.0).unwrap().len(), 1);
+        // Reworded prompts are part of the sentence.
+        c.texts.insert(
+            "de".into(),
+            BTreeMap::from([("vm_you_have".into(), "Es gibt,".into())]),
+        );
+        assert_eq!(
+            text(&c, CountPhrase::New, 3, "de").unwrap(),
+            "Es gibt, 3, neue Nachrichten."
+        );
+        // A separate speed for numbers stays effective.
+        c.speeds
+            .insert("de".into(), BTreeMap::from([("vm_numbers".into(), 0.7)]));
+        let mixed = text(&c, CountPhrase::New, 3, "de").unwrap();
+        assert_eq!(
+            crate::speech::segments(&mixed, 1.0)
+                .unwrap()
+                .iter()
+                .map(|s| s.speed)
+                .collect::<Vec<_>>(),
+            [1.0, 0.7, 1.0]
+        );
+        // Every combination has its own file.
+        let mut files = std::collections::HashSet::new();
+        for phrase in CountPhrase::ALL {
+            for n in COUNT_PHRASES {
+                let p = c.count_path(std::path::Path::new("/s"), phrase, n, "de", 1.0);
+                assert!(files.insert(p.unwrap()));
+            }
+        }
+        assert_eq!(files.len(), 3 * 98);
+    }
+
+    #[test]
+    fn retired_prompts_do_not_block_saving() {
+        let c: VoicemailConfig = serde_json::from_value(serde_json::json!({
+            "texts": {"de": {"vm_one_of": "Eine von", "vm_goodbye": "Tschüss!"}},
+            "speeds": {"de": {"vm_new": 0.8}},
+        }))
+        .unwrap();
+        c.validate().unwrap();
+        let n = c.normalized();
+        assert_eq!(n.texts["de"].len(), 1);
+        assert!(n.speeds.is_empty());
     }
 
     #[test]

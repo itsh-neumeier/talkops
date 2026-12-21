@@ -86,14 +86,19 @@ Audio no longer in use is deleted after a day.
 | `*97` | own mailbox (from the extension's own phone, no PIN) |
 | `*98` | any mailbox: extension + `#`, PIN + `#` |
 
+After 10 incorrect PINs for one mailbox in 5 minutes, `*98` also rejects the
+correct PIN for this mailbox. Wait 5 minutes, or use `*97` on the own phone.
+
 Main menu (default): **1** listen to messages, **5** record greeting,
 **\*** exit. During a message: **1** repeat, **7** delete, **9** save, **#**
 next message. When leaving a message, **#** ends the recording.
 
-For two new messages out of four total messages, the German overview says
-"2 von 4 Sprachnachrichten sind neu." The English overview says "2 of 4
-voice messages are new." Empty boxes, single messages, and boxes with only
-new or saved messages have their own prompt forms.
+The overview gives new and saved messages separately. For one new and three
+saved messages, the German overview says "Sie haben eine neue Nachricht und
+drei gespeicherte Nachrichten." Without new messages it gives only the saved
+messages, for example "Sie haben zwei gespeicherte Nachrichten."
+The media worker prepares one sentence for each count from 2 to 99. Until a
+sentence is ready, and for higher counts, TalkOps joins single prompts.
 
 Before each message TalkOps says its position, who called, and when.
 For example: "Message 1 of 4 from

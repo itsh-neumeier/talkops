@@ -35,6 +35,10 @@ local. The fault was not reproduced on a base.
 - FreeSWITCH 1.10.12 (`sofia_presence.c`) fires `MESSAGE_QUERY` for each new
   or refreshed subscription. TalkOps did not answer. A base that missed one
   NOTIFY, for example during a restart, kept the old state.
+- TalkOps must not send a message to devices that did not ask. The first
+  version sent the counts at each registration, also without a mailbox. The
+  SIPp callee of the E2E test stopped at this NOTIFY and the call failed. Now
+  only subscriptions, enabled mailboxes and a switched mailbox get a message.
 - This is the probable cause, not a proven one. Alternative: the base also
   counts saved messages. Then the mailbox still has a message in TalkOps.
 
@@ -42,7 +46,8 @@ local. The fault was not reproduced on a base.
 
 - Passed: `cargo test -p talkops-api --lib` (122) and `--test voicemail` (3).
 - Passed: `cargo clippy -p talkops-api --all-targets --locked -- -D warnings`.
-- Not run: FreeSWITCH and SIPp stack; test on a Gigaset base.
+- Failed, then corrected: E2E (SIPp) with the first version, see Decisions.
+- Not run: test on a Gigaset base.
 - STE review: full standard unavailable; review pending.
 
 ## Dependencies and open work

@@ -27,6 +27,7 @@ async fn renders_box_speeds_and_refreshes_existing_message_information(pool: PgP
         streams: realtime::Streams::default(),
         current_job: std::sync::Mutex::new(None),
         coral_backoff: CoralBackoff::default(),
+        counts_changed: Notify::new(),
     };
     let tenant = TenantId::DEFAULT;
     let input: extensions::ExtensionInput = serde_json::from_value(serde_json::json!({
@@ -77,6 +78,20 @@ async fn renders_box_speeds_and_refreshes_existing_message_information(pool: PgP
         .unwrap();
     assert!(ctx.voicemail_dir.join(&old.file).is_file());
     assert_eq!(tenant_prompts(&ctx, Some(tenant)).await.unwrap(), 0);
+
+    // Whole count sentences: the box speed and the default speed, one time.
+    let sentences = voicemail_config::CountPhrase::ALL.len() * 98;
+    assert_eq!(counts::ensure(&ctx).await.unwrap(), 2 * sentences);
+    assert_eq!(counts::ensure(&ctx).await.unwrap(), 0);
+    let twelve = |speed| {
+        let phrase = voicemail_config::CountPhrase::Saved;
+        config
+            .count_path(&ctx.sounds_dir, phrase, 12, "de", speed)
+            .unwrap()
+    };
+    assert!(twelve(0.7).is_file() && twelve(1.0).is_file());
+    let log = std::fs::read_to_string(dir.join("piper.log")).unwrap();
+    assert!(log.contains("Sie haben, 12, gespeicherte Nachrichten."));
     box_input.speech_speed = Some(1.0);
     voicemail::update_box(&pool, tenant, ext.id, &box_input, "de")
         .await
@@ -85,6 +100,17 @@ async fn renders_box_speeds_and_refreshes_existing_message_information(pool: PgP
         tenant_prompts(&ctx, Some(tenant)).await.unwrap() > 0,
         "explicit jobs also refresh a default configuration"
     );
+    // Sentences of the old speed go away, but not at once.
+    counts::ensure(&ctx).await.unwrap();
+    assert!(twelve(0.7).is_file());
+    std::fs::File::options()
+        .write(true)
+        .open(twelve(0.7))
+        .unwrap()
+        .set_modified(std::time::SystemTime::now() - Duration::from_secs(7200))
+        .unwrap();
+    counts::ensure(&ctx).await.unwrap();
+    assert!(!twelve(0.7).is_file() && twelve(1.0).is_file());
     let new = voicemail_config::message_info_job(&pool, tenant, &msg)
         .await
         .unwrap()
@@ -258,6 +284,7 @@ async fn streams_live_previews_over_the_realtime_api(pool: PgPool) {
         streams: realtime::Streams::default(),
         current_job: std::sync::Mutex::new(None),
         coral_backoff: CoralBackoff::default(),
+        counts_changed: Notify::new(),
     };
     let job = jobs::claim(&pool, "test", &[talkops_core::live_transcripts::JOB])
         .await
@@ -376,6 +403,7 @@ async fn manual_transcription_pauses_and_resumes_at_the_paused_position(pool: Pg
         streams: realtime::Streams::default(),
         current_job: std::sync::Mutex::new(None),
         coral_backoff: CoralBackoff::default(),
+        counts_changed: Notify::new(),
     };
     let tenant = TenantId::DEFAULT;
     // A mono recording of 10 s with a tone, so the channel is not silent.
@@ -610,6 +638,7 @@ async fn analyses_a_finished_wifi_survey(pool: PgPool) {
         streams: realtime::Streams::default(),
         current_job: std::sync::Mutex::new(None),
         coral_backoff: CoralBackoff::default(),
+        counts_changed: Notify::new(),
     };
     let tenant = TenantId::DEFAULT;
     let input: extensions::ExtensionInput =
@@ -728,6 +757,7 @@ fn coral_ctx(pool: &PgPool, dir: &Path) -> Ctx {
         streams: realtime::Streams::default(),
         current_job: std::sync::Mutex::new(None),
         coral_backoff: CoralBackoff::default(),
+        counts_changed: Notify::new(),
     }
 }
 

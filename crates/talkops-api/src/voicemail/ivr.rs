@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use talkops_core::prompts;
-use talkops_core::voicemail_config::VoicemailConfig;
+use talkops_core::voicemail_config::{CountPhrase, VoicemailConfig};
 use talkops_esl::outbound::OutboundSession;
 use talkops_esl::{EslError, Event};
 
@@ -109,6 +109,13 @@ impl<'a, C: Call> Ivr<'a, C> {
     /// Appends a system prompt (skipped if the media worker has not rendered
     /// it). Reworded prompts fall back to the default until rendered.
     pub fn prompt(&self, seq: &mut Seq, key: &str) {
+        if let Some(path) = self.prompt_file(key) {
+            seq.0.push(path.to_string_lossy().into_owned());
+        }
+    }
+
+    /// The rendered file of a prompt.
+    fn prompt_file(&self, key: &str) -> Option<PathBuf> {
         let custom = self.config.as_ref().and_then(|c| {
             let text = c.rendered_text(key, self.lang, self.speech_speed)?;
             Some(prompts::path_for(
@@ -119,21 +126,47 @@ impl<'a, C: Call> Ivr<'a, C> {
                 &text,
             ))
         });
-        let path = custom
+        custom
             .filter(|p| p.is_file())
-            .or_else(|| prompts::path(self.sounds, key, self.lang).filter(|p| p.is_file()));
-        if let Some(path) = path {
-            seq.0.push(path.to_string_lossy().into_owned());
-        }
+            .or_else(|| prompts::path(self.sounds, key, self.lang).filter(|p| p.is_file()))
     }
 
-    /// Appends a number (`n0` … `n99`; larger numbers digit by digit).
+    /// Appends a number. 100 to 999 are the hundreds and the rest ("two
+    /// hundred" + "17"); larger numbers are read digit by digit.
     pub fn number(&self, seq: &mut Seq, n: u32) {
         if n <= prompts::MAX_NUMBER {
             self.prompt(seq, &format!("n{n}"));
-        } else {
-            self.digits(seq, &n.to_string());
+            return;
         }
+        let (hundreds, rest) = (n / 100 * 100, n % 100);
+        // A missing file must not change the number.
+        match self.prompt_file(&format!("n{hundreds}")) {
+            Some(path) if n <= 999 => {
+                seq.0.push(path.to_string_lossy().into_owned());
+                if rest > 0 {
+                    self.prompt(seq, &format!("n{rest}"));
+                }
+            }
+            _ => self.digits(seq, &n.to_string()),
+        }
+    }
+
+    /// Appends "You have, 2, new messages" as one rendered sentence, or its
+    /// single prompts if the sentence is not rendered (yet).
+    pub fn count(&self, seq: &mut Seq, phrase: CountPhrase, n: u32) {
+        let fallback = VoicemailConfig::default();
+        let config = self.config.as_deref().unwrap_or(&fallback);
+        let sentence = config
+            .count_path(self.sounds, phrase, n, self.lang, self.speech_speed)
+            .filter(|p| p.is_file());
+        if let Some(path) = sentence {
+            seq.0.push(path.to_string_lossy().into_owned());
+            return;
+        }
+        let (before, after) = phrase.parts();
+        self.prompt(seq, before);
+        self.number(seq, n);
+        self.prompt(seq, after);
     }
 
     /// Appends digits one by one (phone numbers).

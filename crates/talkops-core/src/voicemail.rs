@@ -336,7 +336,7 @@ pub async fn update_box(
         job.priority = 10;
         jobs::enqueue(&mut *tx, job).await?;
     }
-    if old.speech_speed != speech_speed {
+    if old.speech_speed != speech_speed || old.language.as_deref() != language.as_deref() {
         let mut job = NewJob::new(
             crate::voicemail_config::JOB_TTS_PROMPTS,
             serde_json::json!({}),

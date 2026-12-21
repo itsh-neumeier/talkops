@@ -18,7 +18,7 @@ use sqlx::PgPool;
 use talkops_core::error::CoreResult;
 use talkops_core::tenant::TenantId;
 use talkops_core::voicemail::{self, NewMessage, VoicemailBox};
-use talkops_core::voicemail_config::{self as vmc, VoicemailConfig};
+use talkops_core::voicemail_config::{self as vmc, CountPhrase, VoicemailConfig};
 use talkops_core::{extensions, jobs, settings};
 use talkops_esl::EslError;
 use talkops_esl::outbound::OutboundSession;
@@ -349,6 +349,11 @@ async fn announce_message(ctx: &VmContext, tenant: TenantId, msg_id: Uuid) -> Co
     Ok(())
 }
 
+/// Failed PIN entries per box over all calls, so short PINs cannot be tried
+/// out by calling again. The box stays open for its own phones (`*97`).
+static PIN_ATTEMPTS: std::sync::LazyLock<crate::auth::LoginLimiter> =
+    std::sync::LazyLock::new(crate::auth::LoginLimiter::default);
+
 /// `*98`: extension number and PIN, three attempts.
 async fn login<C: Call>(
     call: &mut C,
@@ -369,7 +374,13 @@ async fn login<C: Call>(
         let pin = ivr.ask(&ask_pin, 10, "^\\d+$").await?.unwrap_or_default();
         if let Some(ext) = extensions::find_by_number(&ctx.db, tenant, &number).await? {
             let vbox = voicemail::get_box(&ctx.db, tenant, ext.id).await?;
-            if vbox.enabled && vbox.verify_pin(&pin) {
+            let key = ext.id.to_string();
+            let allowed = PIN_ATTEMPTS.allow(&key);
+            if !allowed {
+                tracing::warn!(extension = %ext.id, "voicemail PIN locked after failed attempts");
+            }
+            if allowed && vbox.enabled && vbox.verify_pin(&pin) {
+                PIN_ATTEMPTS.reset(&key);
                 let box_lang = vbox.language.clone().unwrap_or(lang.to_owned());
                 return mailbox(call, ctx, config, tenant, ext.id, &vbox, &box_lang).await;
             }
@@ -430,50 +441,25 @@ fn menu_regex(keys: &[(&str, &str)]) -> String {
     format!("^[{}]$", keys.iter().map(|(_, k)| *k).collect::<String>())
 }
 
-/// "You have 2 new messages and one saved message."
+/// "You have 2 new messages." "and one saved message."
 fn counts_prompt<C: Call>(ivr: &Ivr<'_, C>, seq: &mut Seq, new: u32, saved: u32) {
-    if new == 0 && saved == 0 {
-        ivr.prompt(seq, "vm_no_new_messages");
-        return;
-    }
-    if new > 0 && saved > 0 {
-        if new == 1 {
-            ivr.prompt(seq, "vm_one_of");
-        } else {
-            ivr.number(seq, new);
-            ivr.prompt(seq, "vm_of");
-        }
-        ivr.number(seq, new.saturating_add(saved));
-        ivr.prompt(
-            seq,
-            if new == 1 {
-                "vm_messages_is"
-            } else {
-                "vm_messages_are"
-            },
-        );
-        ivr.prompt(seq, "vm_new");
-        return;
-    }
-    ivr.prompt(seq, "vm_you_have");
-    if new > 0 {
-        if new == 1 {
+    match new {
+        0 if saved == 0 => ivr.prompt(seq, "vm_no_new_messages"),
+        0 => {}
+        1 => {
+            ivr.prompt(seq, "vm_you_have");
             ivr.prompt(seq, "vm_one_new_message");
-        } else {
-            ivr.number(seq, new);
-            ivr.prompt(seq, "vm_new_messages");
         }
+        n => ivr.count(seq, CountPhrase::New, n),
     }
-    if saved > 0 {
-        if new > 0 {
-            ivr.prompt(seq, "vm_and");
-        }
-        if saved == 1 {
+    match saved {
+        0 => {}
+        1 => {
+            ivr.prompt(seq, if new > 0 { "vm_and" } else { "vm_you_have" });
             ivr.prompt(seq, "vm_one_saved_message");
-        } else {
-            ivr.number(seq, saved);
-            ivr.prompt(seq, "vm_saved_messages");
         }
+        n if new > 0 => ivr.count(seq, CountPhrase::AndSaved, n),
+        n => ivr.count(seq, CountPhrase::Saved, n),
     }
 }
 

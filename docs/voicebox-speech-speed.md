@@ -54,10 +54,19 @@ audio at `greeting.wav` remains available as a fallback after an upgrade.
 
 ## Spoken counts
 
-Mixed boxes use `vm_of`, `vm_messages_are`, and `vm_new`. For example:
-"2 von 4 Sprachnachrichten sind neu." The total includes new and saved
-messages. Playback announces the position and total: "Nachricht 2 von 4."
-The existing empty, singular, new-only, and saved-only forms remain available.
+The media worker renders one whole sentence for each count from 2 to 99, for
+new messages, saved messages and saved messages after new ones. A comma on each
+side of the number keeps the number clear. The texts come from the prompts
+`vm_you_have`, `vm_new_messages`, `vm_saved_messages` and `vm_and`. Thus a changed
+text or speed also changes the sentences. The files use the name `vm_count_*`.
+The worker renders them in the background and removes files that are not in use.
+
+The server joins single prompts if a sentence is not ready and for counts above
+99. The prompts `n100` to `n900` speak the hundreds.
+
+The prompts `vm_messages_are`, `vm_one_of`, `vm_messages_is` and `vm_new` are
+retired. Saved settings for them are accepted and ignored.
+Playback announces the position and total: "Nachricht 2 von 4."
 
 ## Upgrade
 

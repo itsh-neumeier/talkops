@@ -13,6 +13,7 @@ deployment variables; a normal user does not need Docker or database access.
 | 5080 | UDP/TCP | Provider SIP profile. |
 | 16384–16999 | UDP | FreeSWITCH RTP audio/video media. |
 | 8080 | TCP | Web interface and HTTP API. |
+| 10389 | TCP | Read-only phone book for DECT handsets (LDAP). Empty `TALKOPS_LDAP_LISTEN`: off. |
 | 8021 | TCP, localhost | FreeSWITCH Event Socket. |
 | 5432 | TCP, localhost | PostgreSQL. |
 | 80, 443 | TCP, optional | Caddy HTTPS and certificate setup. |
@@ -36,7 +37,7 @@ Use the files from the same release as the images.
 | Image version | `TALKOPS_VERSION`; image tag such as `1.8.24`, not Git tag `v1.8.24`. |
 | Database | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `POSTGRES_PORT`. |
 | Required secrets | `TALKOPS_SECRET_KEY` (64 hexadecimal characters), `TALKOPS_ESL_PASSWORD`, `TALKOPS_XMLCURL_PASSWORD`. |
-| Web and SIP ports | `TALKOPS_LISTEN`, `TALKOPS_HTTP_PORT`, `TALKOPS_ESL_PORT`, `TALKOPS_SIP_PORT`, `TALKOPS_SIP_TRUNK_PORT`, `TALKOPS_RTP_START_PORT`, `TALKOPS_RTP_END_PORT`. |
+| Web and SIP ports | `TALKOPS_LISTEN`, `TALKOPS_HTTP_PORT`, `TALKOPS_ESL_PORT`, `TALKOPS_LDAP_LISTEN`, `TALKOPS_SIP_PORT`, `TALKOPS_SIP_TRUNK_PORT`, `TALKOPS_RTP_START_PORT`, `TALKOPS_RTP_END_PORT`. |
 | HTTPS | `COMPOSE_PROFILES=caddy`, `TALKOPS_DOMAIN`. Combine active profiles when using TURN too. |
 | Browser relay | `TALKOPS_TURN_SECRET`, `TALKOPS_TURN_URLS`, `TALKOPS_TURN_PEER_IP`, `TALKOPS_TURN_RELAY_ONLY`; optional `turn` profile. |
 | Transcription | `TALKOPS_WHISPER_MODEL`, `TALKOPS_WHISPER_VAD`; per-purpose settings are in the UI. |

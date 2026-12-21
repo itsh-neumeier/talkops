@@ -37,22 +37,34 @@
 		return parts.join(' › ');
 	}
 
-	/** Waits for the heading of the target, scrolls to it and marks it. */
+	let jump = 0;
+
+	/**
+	 * Waits for the heading of the target, scrolls to it and marks it. Cards
+	 * replace their skeleton when their data arrives; the new one is marked
+	 * again, so that the jump does not end at a removed element.
+	 */
 	async function mark(heading: MessageKey) {
 		const text = fold(t(heading));
-		for (let i = 0; i < 40; i++) {
+		const run = ++jump;
+		let target: HTMLElement | null = null;
+		for (let i = 0; i < 40 && run === jump; i++) {
 			await tick();
+			if (target?.isConnected) {
+				await new Promise((r) => setTimeout(r, 50));
+				continue;
+			}
 			const el = [...document.querySelectorAll<HTMLElement>('main h2, main h3')].find(
 				(h) => fold(h.textContent?.trim() ?? '') === text
 			);
 			if (el) {
-				const target = el.closest<HTMLElement>('.card') ?? el;
-				target.scrollIntoView({ block: 'start', behavior: 'smooth' });
-				target.classList.remove('search-hit');
-				void target.offsetWidth;
-				target.classList.add('search-hit');
-				setTimeout(() => target.classList.remove('search-hit'), 2000);
-				return;
+				const hit = el.closest<HTMLElement>('.card') ?? el;
+				hit.scrollIntoView({ block: 'start', behavior: 'smooth' });
+				hit.classList.remove('search-hit');
+				void hit.offsetWidth;
+				hit.classList.add('search-hit');
+				setTimeout(() => hit.classList.remove('search-hit'), 2000);
+				target = hit;
 			}
 			await new Promise((r) => setTimeout(r, 50));
 		}

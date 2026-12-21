@@ -64,6 +64,8 @@ Yealink supports up to three additional sections in this UI.
 Device directory formats and support vary by model; see
 [Yealink directories](yealink.md#5-phonebook) and
 [manufacturer settings](manufacturer-provisioning.md).
+Handsets of a Gigaset base can have
+[separate phone books](manufacturer-provisioning.md#a-separate-phone-book-for-each-handset).
 
 Call views can resolve numbers to contacts and link to the matching entry.
 The [softphone](softphone.md) offers contacts and favorites for dialing.

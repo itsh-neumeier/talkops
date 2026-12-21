@@ -20,6 +20,7 @@ You need: Host administration access and a new instance or a recovery plan.
 | 5080 | UDP/TCP | SIP for trunks (providers) |
 | 16384–16999 | UDP | RTP (voice/video), configurable |
 | 8080 | TCP | Web UI / API |
+| 10389 | TCP | Phone book for DECT handsets (LDAP), configurable |
 | 8021, 5432 | TCP | local only (127.0.0.1): FreeSWITCH ESL, PostgreSQL |
 
 Docker Desktop (macOS/Windows) is not supported because host networking does
@@ -33,9 +34,9 @@ a restore assistant.
 
 ```sh
 mkdir talkops && cd talkops
-curl -fLO https://raw.githubusercontent.com/itsh-neumeier/talkops/v1.9.3/docker-compose.yml
-curl -fL -o .env https://raw.githubusercontent.com/itsh-neumeier/talkops/v1.9.3/.env.example
-sed -i 's/^TALKOPS_VERSION=.*/TALKOPS_VERSION=1.9.3/' .env
+curl -fLO https://raw.githubusercontent.com/itsh-neumeier/talkops/v1.10.0/docker-compose.yml
+curl -fL -o .env https://raw.githubusercontent.com/itsh-neumeier/talkops/v1.10.0/.env.example
+sed -i 's/^TALKOPS_VERSION=.*/TALKOPS_VERSION=1.10.0/' .env
 ```
 
 Set the required values in `.env`, for example:
@@ -51,7 +52,7 @@ sed -i "s/^TALKOPS_XMLCURL_PASSWORD=$/TALKOPS_XMLCURL_PASSWORD=$(openssl rand -h
 > credentials. Back it up separately from the database – without it, the
 > credentials cannot be decrypted after a restore.
 
-These files and images use the existing published release 1.9.3. For a later
+These files and images use the existing published release 1.10.0. For a later
 release, select matching configuration and image versions. `latest` is a moving
 stable image tag; it does not pin the configuration files.
 Protect `.env` after generating secrets with `chmod 600 .env`. If you enable

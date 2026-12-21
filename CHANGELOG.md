@@ -6,6 +6,40 @@ All notable changes to TalkOps. The format follows
 
 ## [Unreleased]
 
+## [1.9.3] – 2026-12-21
+
+### Added
+
+- Template editor: preview for a phone, comparison of revisions, line numbers,
+  search and replace, duplicate, delete, import and export.
+
+### Changed
+
+- The voice box says message counts as whole sentences. It gives new and saved
+  messages separately, for example "Sie haben eine neue Nachricht und drei
+  gespeicherte Nachrichten."
+- Dialogs keep the keyboard focus.
+
+### Fixed
+
+- The template editor shows the files of all manufacturers. Before, it offered
+  only the Yealink file names.
+
+### Security
+
+- `*98` rejects a mailbox after 10 incorrect PINs in 5 minutes, over all calls.
+- HTTP traces contain no query strings and no Cisco directory token.
+- Updates for packages with security advisories, for example mail and TLS.
+
+### Upgrade
+
+- There is no migration. Update and restart the server and the media worker
+  together.
+- The media worker prepares the sentences in the background. They need
+  approximately 30 MB in the `sounds` volume and its backup for each language and
+  speed in use.
+- A listening test on a phone is pending.
+
 ## [1.9.2] – 2026-12-20
 
 ### Added

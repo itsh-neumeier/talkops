@@ -607,6 +607,53 @@ Mobilteile nutzen dieses Telefonbuch.
 Ein Gerätetest steht aus. Prüfe die Liste, eine Suche und die Namensanzeige bei
 eingehenden, ausgehenden und verpassten Anrufen.
 
+### Eigenes Telefonbuch pro Mobilteil
+
+Das zentrale Telefonbuch ist auf allen Mobilteilen gleich. Sollen die
+Mobilteile unterschiedliche Kontakte zeigen, nutze das LDAP-Telefonbuch von
+TalkOps. Ein zusätzlicher Server ist nicht nötig.
+
+1. Öffne die Basis unter **Telefone** und gehe zum DECT-System.
+2. Stelle **Telefonbücher der Mobilteile** auf **Eigenes Telefonbuch pro
+   Mobilteil (LDAP)**.
+3. Schalte bei **Telefonbuch dieses Mobilteils** die Option **Bereiche der Basis
+   verwenden** aus und wähle die Bereiche. Gib bei Bedarf einen Namen ein, zum
+   Beispiel „Familie Zweig“ (höchstens 20 Zeichen). Klicke auf **Telefonbuch
+   speichern**.
+4. Übernimmt die Basis die Einstellungen nicht, starte **Resync**.
+
+Ergebnis am Mobilteil:
+
+- **Telefonbuchtaste:** öffnet die Liste der Telefonbücher. Sie enthält die
+  Kontakte dieses Mobilteils (globale Kontakte und seine Bereiche) und
+  **Intern**.
+- **INT-Taste:** öffnet **Intern** direkt.
+- **Anruferkennung:** nutzt die Kontakte dieses Mobilteils.
+
+Beachte:
+
+- Die Basis verbindet sich mit TCP-Port 10389 von TalkOps. Erlaube das in der
+  Firewall, aber nur aus dem Netz der Basis. Die Verbindung ist nicht
+  verschlüsselt. Öffne den Port nicht ins Internet.
+- Geänderte Kontakte und Bereiche wirken sofort. Ein geänderter Name braucht
+  eine Provisionierung der Basis.
+- Das Telefonbuch geht nur, solange TalkOps erreichbar ist. Das zentrale
+  Telefonbuch geht auch ohne Verbindung.
+- Die Basis holt höchstens 50 Einträge pro Suche. Bei mehr Kontakten gib die
+  ersten Buchstaben eines Namens ein. Die Suche vergleicht den Anfang des Vor-
+  oder Nachnamens.
+- Eine Basis hat zehn LDAP-Telefonbücher. TalkOps nutzt sie für diese Funktion
+  und ersetzt andere LDAP-Einstellungen der Basis.
+- Eine Basis zeigt höchstens neun verschiedene Namen und den Standardnamen. Mehr
+  Mobilteile sind möglich: Mobilteile mit gleichem Namen teilen sich ein
+  Verzeichnis, aber jedes sieht nur seine eigenen Kontakte.
+- `TALKOPS_LDAP_LISTEN` ändert den Port. Ein leerer Wert schaltet das
+  LDAP-Telefonbuch ab.
+
+Ein Gerätetest dieser Funktion steht aus. Gigaset dokumentiert nur die Parameter
+des ersten LDAP-Telefonbuchs. Zeigt ein Mobilteil mit eigenem Namen kein
+Telefonbuch, lösche den Namen. Die Kontakte des Mobilteils bleiben gleich.
+
 ### Mobilteil entfernen
 
 1. Stelle die Anmeldung des Mobilteils auf **Abmelden** und speichere.
@@ -619,7 +666,7 @@ eingehenden, ausgehenden und verpassten Anrufen.
   Konto ein Codec-Profil, ist die Codec-Liste G.722, G.711 A-law und
   G.711 µ-law.
 - Basisrichtlinien können Web-Zugangsdaten und externe Dienste konfigurieren.
-  TalkOps ändert keine Geräterolle und stellt keine LDAP-, XSI-, CSTA- oder
+  TalkOps ändert keine Geräterolle und stellt keine XSI-, CSTA- oder
   AML-Server bereit. SIP-Transport und Medienoptionen brauchen passende
   Unterstützung auf der PBX. Diese Erweiterung fügt keinen SIP-TLS-Listener hinzu.
 - Der Firmware-Abschnitt braucht eine Version im Namen der hochgeladenen

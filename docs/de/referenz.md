@@ -13,6 +13,7 @@ Administratoren; normale Benutzer benötigen keinen Docker- oder Datenbankzugrif
 | 5080 | UDP/TCP | SIP-Profil für Provider. |
 | 16384–16999 | UDP | RTP-Audio-/Videomedien von FreeSWITCH. |
 | 8080 | TCP | Weboberfläche und HTTP-API. |
+| 10389 | TCP | Telefonbuch für DECT-Mobilteile (LDAP, nur lesen). `TALKOPS_LDAP_LISTEN` leer: aus. |
 | 8021 | TCP, localhost | FreeSWITCH-Event-Socket. |
 | 5432 | TCP, localhost | PostgreSQL. |
 | 80, 443 | TCP, optional | Caddy-HTTPS und Zertifikatseinrichtung. |
@@ -36,7 +37,7 @@ Nutze Dateien aus demselben Release wie die Images.
 | Image-Version | `TALKOPS_VERSION`; Image-Tag wie `1.8.24`, nicht Git-Tag `v1.8.24`. |
 | Datenbank | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `POSTGRES_PORT`. |
 | Pflichtgeheimnisse | `TALKOPS_SECRET_KEY` (64 Hexadezimalzeichen), `TALKOPS_ESL_PASSWORD`, `TALKOPS_XMLCURL_PASSWORD`. |
-| Web- und SIP-Ports | `TALKOPS_LISTEN`, `TALKOPS_HTTP_PORT`, `TALKOPS_ESL_PORT`, `TALKOPS_SIP_PORT`, `TALKOPS_SIP_TRUNK_PORT`, `TALKOPS_RTP_START_PORT`, `TALKOPS_RTP_END_PORT`. |
+| Web- und SIP-Ports | `TALKOPS_LISTEN`, `TALKOPS_HTTP_PORT`, `TALKOPS_ESL_PORT`, `TALKOPS_LDAP_LISTEN`, `TALKOPS_SIP_PORT`, `TALKOPS_SIP_TRUNK_PORT`, `TALKOPS_RTP_START_PORT`, `TALKOPS_RTP_END_PORT`. |
 | HTTPS | `COMPOSE_PROFILES=caddy`, `TALKOPS_DOMAIN`. Bei zusätzlichem TURN aktive Profile kombinieren. |
 | Browser-Relay | `TALKOPS_TURN_SECRET`, `TALKOPS_TURN_URLS`, `TALKOPS_TURN_PEER_IP`, `TALKOPS_TURN_RELAY_ONLY`; optionales Profil `turn`. |
 | Transkription | `TALKOPS_WHISPER_MODEL`, `TALKOPS_WHISPER_VAD`; Einstellungen je Zweck in der Oberfläche. |

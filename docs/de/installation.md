@@ -25,6 +25,7 @@ bietet ebenfalls einen Wiederherstellungsassistenten.
 | 5080 | UDP/TCP | SIP für Trunks (Provider) |
 | 16384–16999 | UDP | RTP (Sprache/Video), konfigurierbar |
 | 8080 | TCP | Web-UI / API |
+| 10389 | TCP | Telefonbuch für DECT-Mobilteile (LDAP), konfigurierbar |
 | 8021, 5432 | TCP | nur lokal (127.0.0.1): FreeSWITCH-ESL, PostgreSQL |
 
 Docker Desktop (macOS/Windows) wird nicht unterstützt, da Host-Networking

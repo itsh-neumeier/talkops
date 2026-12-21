@@ -7,7 +7,9 @@ use axum::http::StatusCode;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 use talkops_core::audit;
-use talkops_core::dect::{self, CellInput, DectCell, HandsetInput, Registration};
+use talkops_core::dect::{
+    self, CellInput, DectCell, HandsetInput, HandsetPhonebook, HandsetRow, Registration,
+};
 use talkops_core::phones::{self, Phone};
 use talkops_core::roles::Permission;
 use talkops_core::tenant::TenantId;
@@ -26,6 +28,8 @@ pub fn router() -> OpenApiRouter<AppState> {
         .routes(routes!(replace_cells))
         .routes(routes!(set_role))
         .routes(routes!(set_handset, delete_handset))
+        .routes(routes!(set_phonebooks))
+        .routes(routes!(set_handset_phonebook))
 }
 
 /// Registration data of the handset of one account.
@@ -37,6 +41,27 @@ pub struct HandsetView {
     /// The administrator enters it on the handset to register it.
     pub access_code: String,
     pub registration: Registration,
+    /// Used if the system has separate phone books.
+    pub phonebook: HandsetPhonebook,
+}
+
+impl HandsetView {
+    fn new(state: &AppState, row: HandsetRow) -> ApiResult<Self> {
+        Ok(Self {
+            device_id: row.device_id,
+            account_index: row.account_index,
+            ipui: row.ipui,
+            access_code: state
+                .secrets
+                .decrypt(&row.access_code_enc)
+                .map_err(|e| ApiError::Internal(e.to_string()))?,
+            registration: row.registration,
+            phonebook: HandsetPhonebook {
+                sections: row.phonebook_sections,
+                name: row.phonebook_name,
+            },
+        })
+    }
 }
 
 /// A DECT system: limits, base stations and handsets.
@@ -49,6 +74,10 @@ pub struct DectSystemView {
     /// The base has the role "All in one + internal telephony": separate SIP
     /// accounts, at most 8.
     pub internal_telephony: bool,
+    /// Each handset has its own phone book (LDAP) instead of the central one.
+    pub handset_phonebooks: bool,
+    /// Port of the LDAP phone book; `null`: the listener does not run.
+    pub ldap_port: Option<u16>,
     pub cells: Vec<DectCell>,
     pub handsets: Vec<HandsetView>,
 }
@@ -62,6 +91,12 @@ pub struct CellsInput {
 #[derive(Deserialize, ToSchema)]
 pub struct RoleInput {
     pub internal_telephony: bool,
+}
+
+#[derive(Deserialize, ToSchema)]
+pub struct PhonebooksInput {
+    /// `true`: a phone book for each handset (LDAP); `false`: the central one.
+    pub per_handset: bool,
 }
 
 /// Checks that the phone is a DECT system model; returns its cell limit.
@@ -85,16 +120,7 @@ async fn view(
     let cells = dect::cells(&state.db, tenant, phone.id).await?;
     let mut handsets = Vec::new();
     for h in dect::handsets(&state.db, tenant, phone.id).await? {
-        handsets.push(HandsetView {
-            device_id: h.device_id,
-            account_index: h.account_index,
-            ipui: h.ipui,
-            access_code: state
-                .secrets
-                .decrypt(&h.access_code_enc)
-                .map_err(|e| ApiError::Internal(e.to_string()))?,
-            registration: h.registration,
-        });
+        handsets.push(HandsetView::new(state, h)?);
     }
     let internal_telephony = dect::internal_telephony(&state.db, tenant, phone.id).await?;
     let role_limit = if internal_telephony {
@@ -106,6 +132,9 @@ async fn view(
         max_cells: limits.0,
         max_handsets: limits.1.min(role_limit),
         internal_telephony,
+        handset_phonebooks: dect::handset_phonebooks(&state.db, tenant, phone.id).await?
+            == Some(true),
+        ldap_port: state.ldap_port,
         cells,
         handsets,
     })
@@ -218,16 +247,7 @@ pub async fn set_handset(
         json!({"phone_id": id, "ipui": row.ipui, "registration": row.registration}),
     )
     .await?;
-    Ok(Json(HandsetView {
-        device_id: row.device_id,
-        account_index: row.account_index,
-        ipui: row.ipui,
-        access_code: state
-            .secrets
-            .decrypt(&row.access_code_enc)
-            .map_err(|e| ApiError::Internal(e.to_string()))?,
-        registration: row.registration,
-    }))
+    Ok(Json(HandsetView::new(&state, row)?))
 }
 
 /// Removes the handset data of a device. A registered handset stays on the
@@ -250,4 +270,58 @@ pub async fn delete_handset(
     )
     .await?;
     Ok(StatusCode::NO_CONTENT)
+}
+
+/// Selects the phone book of a DECT system: one for all handsets (central
+/// phone book) or a separate one for each handset (LDAP, ADR 0062).
+#[utoipa::path(put, path = "/api/v1/phones/{id}/dect/phonebooks", tag = "phones", params(("id" = Uuid, Path)), request_body = PhonebooksInput, responses((status = 200, body = DectSystemView)))]
+pub async fn set_phonebooks(
+    State(state): State<AppState>,
+    auth: AuthUser,
+    Path(id): Path<Uuid>,
+    Json(input): Json<PhonebooksInput>,
+) -> ApiResult<Json<DectSystemView>> {
+    auth.require_perm(Permission::PhonesManage)?;
+    let phone = phones::get(&state.db, auth.tenant, id).await?;
+    let limits = dect_model(&state, &phone)?;
+    if input.per_handset && state.ldap_port.is_none() {
+        return Err(ApiError::BadRequest(
+            "the LDAP phone book is not available: check TALKOPS_LDAP_LISTEN and the server log"
+                .into(),
+        ));
+    }
+    dect::set_handset_phonebooks(&state.db, auth.tenant, id, input.per_handset).await?;
+    audit::record(
+        &state.db,
+        &auth.actor(),
+        "update",
+        "dect_phonebooks",
+        Some(id.to_string()),
+        json!({"per_handset": input.per_handset}),
+    )
+    .await?;
+    Ok(Json(view(&state, auth.tenant, &phone, limits).await?))
+}
+
+/// Sets the sections and the name of the phone book of one handset. Changed
+/// sections apply at once, a changed name after a resync of the base.
+#[utoipa::path(put, path = "/api/v1/phones/{id}/dect/handsets/{device_id}/phonebook", tag = "phones", params(("id" = Uuid, Path), ("device_id" = Uuid, Path)), request_body = HandsetPhonebook, responses((status = 200, body = HandsetPhonebook)))]
+pub async fn set_handset_phonebook(
+    State(state): State<AppState>,
+    auth: AuthUser,
+    Path((id, device_id)): Path<(Uuid, Uuid)>,
+    Json(input): Json<HandsetPhonebook>,
+) -> ApiResult<Json<HandsetPhonebook>> {
+    auth.require_perm(Permission::PhonesManage)?;
+    let saved = dect::set_handset_phonebook(&state.db, auth.tenant, id, device_id, &input).await?;
+    audit::record(
+        &state.db,
+        &auth.actor(),
+        "update",
+        "dect_handset_phonebook",
+        Some(device_id.to_string()),
+        json!({"phone_id": id, "sections": saved.sections, "name": saved.name}),
+    )
+    .await?;
+    Ok(Json(saved))
 }

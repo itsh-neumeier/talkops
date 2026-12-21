@@ -347,6 +347,7 @@ async fn serve(config: Config) -> anyhow::Result<()> {
         state.telephony.esl.clone(),
     );
     spawn_session_cleanup(db);
+    let state = spawn_phonebook_ldap(state, &config.ldap_listen).await;
     let state = match config.cisco_tftp_dir {
         Some(root) => {
             let state = state.with_cisco_tftp(root);
@@ -465,4 +466,26 @@ async fn shutdown_signal() {
     }
     #[cfg(not(unix))]
     let _ = ctrl_c.await;
+}
+
+/// Starts the LDAP phone book. A port that is in use must not stop the PBX.
+async fn spawn_phonebook_ldap(state: AppState, listen: &str) -> AppState {
+    if listen.is_empty() {
+        return state;
+    }
+    let bound = async {
+        let listener = tokio::net::TcpListener::bind(listen).await?;
+        std::io::Result::Ok((listener.local_addr()?.port(), listener))
+    };
+    match bound.await {
+        Ok((port, listener)) => {
+            let state = state.with_ldap_port(Some(port));
+            talkops_api::phonebook_ldap::spawn(listener, state.clone());
+            state
+        }
+        Err(err) => {
+            tracing::error!(listen, error = %err, "cannot start the LDAP phone book");
+            state
+        }
+    }
 }

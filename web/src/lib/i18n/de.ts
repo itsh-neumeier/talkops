@@ -400,6 +400,20 @@ const de: Record<keyof typeof en, string> = {
 		'Jedes Mobilteil bekommt ein eigenes SIP-Konto (trunk_0000 bis trunk_0007), auch die Voicemail gehört dazu. Möglich sind bis zu {n} Mobilteile und nur eine Basisstation. War ein Mobilteil schon angemeldet, prüfe an der Basis unter „SIP Konten > Zuordnungen“ sein Konto. Automatisch zugeordnet wird nur bei neuer Anmeldung ab Firmware 2.70.',
 	'dect.directoryHint':
 		'Telefonbuchtaste: zentrales Telefonbuch mit den globalen Kontakten und den zugewiesenen Telefonbuch-Bereichen (bis zu 2000 Einträge). Die Basis lädt es täglich und nutzt es für Anrufernamen. Kontaktänderungen vor dem nächsten Abruf: an der Basis „Jetzt aktualisieren“ klicken. INT-Taste: Liste „Intern“ mit Nebenstellen und Voicemail. Sie kommt direkt von TalkOps und ist immer aktuell.',
+	'dect.books': 'Telefonbücher der Mobilteile',
+	'dect.booksCentral': 'Ein Telefonbuch für alle Mobilteile',
+	'dect.booksHandset': 'Eigenes Telefonbuch pro Mobilteil (LDAP)',
+	'dect.booksHandsetHint':
+		'Jedes Mobilteil sieht die globalen Kontakte und seine eigenen Bereiche. Die Telefonbuchtaste zeigt die Liste der Telefonbücher: die Kontakte und „Intern“. Die INT-Taste öffnet „Intern“. Die Basis holt die Daten direkt von TalkOps über TCP-Port {port}. Ist TalkOps nicht erreichbar, geht das Telefonbuch nicht.',
+	'dect.booksUnavailable':
+		'Eigene Telefonbücher sind nicht verfügbar: Das LDAP-Telefonbuch von TalkOps läuft nicht. Prüfe TALKOPS_LDAP_LISTEN und das Server-Log.',
+	'dect.book': 'Telefonbuch dieses Mobilteils',
+	'dect.bookName': 'Name am Mobilteil',
+	'dect.bookNameDefault': 'Telefonbuch',
+	'dect.bookInherit': 'Bereiche der Basis verwenden',
+	'dect.bookNoSections':
+		'Es gibt keine Telefonbuch-Bereiche. Das Mobilteil zeigt nur die globalen Kontakte.',
+	'dect.bookSave': 'Telefonbuch speichern',
 	'dect.applyHint':
 		'TalkOps stößt die Basis nach dem Speichern an. „Resync“ lädt die Konfiguration erneut. Ohne Verbindung lädt die Basis sie einmal am Tag oder nach einem Start in ihrer Weboberfläche.',
 	'vendor.gigaset':

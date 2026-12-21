@@ -121,6 +121,11 @@ pub struct Config {
     #[arg(long, env = "TALKOPS_SIP_PORT", default_value_t = 5060)]
     pub sip_port: u16,
 
+    /// Address of the LDAP phone book for DECT handsets (ADR 0062); empty:
+    /// disabled.
+    #[arg(long, env = "TALKOPS_LDAP_LISTEN", default_value = "0.0.0.0:10389")]
+    pub ldap_listen: String,
+
     /// Optional dedicated volatile export directory for the Cisco Enterprise TFTP sidecar.
     #[arg(long, env = "TALKOPS_CISCO_TFTP_DIR")]
     pub cisco_tftp_dir: Option<PathBuf>,

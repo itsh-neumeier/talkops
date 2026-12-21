@@ -5,8 +5,10 @@
 		api,
 		type DectCell,
 		type DectHandset,
+		type DectHandsetPhonebook,
 		type DectSystem,
-		type PhoneAccount
+		type PhoneAccount,
+		type PhonebookSection
 	} from '#lib/api.ts';
 	import { untrack } from 'svelte';
 	import { t } from '#lib/i18n/index.svelte.ts';
@@ -30,6 +32,7 @@
 	} = $props();
 
 	let system = $state<DectSystem | null>(null);
+	let sections = $state<PhonebookSection[]>([]);
 	let cells = $state<DectCell[]>([]);
 	let handsets = $state<Record<string, DectHandset>>({});
 	let error = $state(''),
@@ -41,7 +44,8 @@
 		account_index: index,
 		ipui: '',
 		access_code: '',
-		registration: 'register'
+		registration: 'register',
+		phonebook: { sections: null, name: '' }
 	});
 
 	function apply(next: DectSystem) {
@@ -75,6 +79,13 @@
 		return () => {
 			cancelled = true;
 		};
+	});
+
+	$effect(() => {
+		api
+			.get<PhonebookSection[]>('/phonebook-sections')
+			.then((r) => (sections = r))
+			.catch((e) => (error = errorMessage(e)));
 	});
 
 	function addCell() {
@@ -162,12 +173,55 @@
 					registration: h.registration
 				}
 			);
-			handsets = { ...handsets, [account.device_id]: { ...saved } };
+			// The phone book has its own button: unsaved input stays.
+			handsets = { ...handsets, [account.device_id]: { ...saved, phonebook: h.phonebook } };
 			if (system)
 				system.handsets = [
 					...system.handsets.filter((x) => x.device_id !== saved.device_id),
 					saved
 				];
+			message = await applyOnBase();
+		} catch (e) {
+			error = errorMessage(e);
+		} finally {
+			busy = false;
+		}
+	}
+
+	/** Central phone book for all handsets or a separate one for each. */
+	async function savePhonebookMode(select: HTMLSelectElement) {
+		busy = true;
+		error = '';
+		message = '';
+		try {
+			const next = await api.put<DectSystem>(`/phones/${phoneId}/dect/phonebooks`, {
+				per_handset: select.value === 'handset'
+			});
+			if (system) system.handset_phonebooks = next.handset_phonebooks;
+			message = await applyOnBase();
+		} catch (e) {
+			error = errorMessage(e);
+		} finally {
+			select.value = system?.handset_phonebooks ? 'handset' : 'central';
+			busy = false;
+		}
+	}
+
+	function toggleSection(book: DectHandsetPhonebook, id: string, on: boolean) {
+		const rest = (book.sections ?? []).filter((s) => s !== id);
+		book.sections = on ? [...rest, id] : rest;
+	}
+
+	async function savePhonebook(account: PhoneAccount) {
+		busy = true;
+		error = '';
+		message = '';
+		try {
+			const saved = await api.put<DectHandsetPhonebook>(
+				`/phones/${phoneId}/dect/handsets/${account.device_id}/phonebook`,
+				handsets[account.device_id].phonebook
+			);
+			handsets[account.device_id].phonebook = saved;
 			message = await applyOnBase();
 		} catch (e) {
 			error = errorMessage(e);
@@ -338,6 +392,27 @@
 			</div>
 		{/if}
 
+		<div class="max-w-md">
+			<label for="dect-books">{t('dect.books')}</label>
+			<select
+				id="dect-books"
+				class="input"
+				disabled={disabled || busy || (system.ldap_port === null && !system.handset_phonebooks)}
+				value={system.handset_phonebooks ? 'handset' : 'central'}
+				onchange={(e) => savePhonebookMode(e.currentTarget)}
+			>
+				<option value="central">{t('dect.booksCentral')}</option>
+				<option value="handset">{t('dect.booksHandset')}</option>
+			</select>
+		</div>
+		{#if system.ldap_port === null}
+			<p class="hint">{t('dect.booksUnavailable')}</p>
+		{:else if system.handset_phonebooks}
+			<p class="hint">{t('dect.booksHandsetHint', { port: system.ldap_port })}</p>
+		{:else}
+			<p class="hint">{t('dect.directoryHint')}</p>
+		{/if}
+
 		<h3>{t('dect.handsets')}</h3>
 		<p class="hint">{t('dect.handsetsHint')}</p>
 		{#if accounts.length === 0}
@@ -404,11 +479,59 @@
 										>{/if}
 								</div>{/if}
 						</div>
+						{#if system.handset_phonebooks && stored(a.device_id)}
+							<fieldset
+								class="space-y-2 rounded-lg border border-slate-200 p-3 @xl:col-span-4 dark:border-slate-800"
+								disabled={disabled || busy}
+							>
+								<legend class="px-1 text-sm font-medium">{t('dect.book')}</legend>
+								<div class="max-w-xs">
+									<label for="book-{a.device_id}">{t('dect.bookName')}</label>
+									<input
+										id="book-{a.device_id}"
+										class="input"
+										maxlength="20"
+										autocomplete="off"
+										placeholder={t('dect.bookNameDefault')}
+										bind:value={h.phonebook.name}
+									/>
+								</div>
+								<label class="flex items-center gap-2">
+									<input
+										type="checkbox"
+										checked={h.phonebook.sections === null}
+										onchange={(e) => (h.phonebook.sections = e.currentTarget.checked ? null : [])}
+									/>
+									{t('dect.bookInherit')}
+								</label>
+								{#if h.phonebook.sections !== null}
+									<div class="flex flex-wrap gap-x-4 gap-y-2">
+										{#each sections as s (s.id)}
+											<label class="flex items-center gap-2">
+												<input
+													type="checkbox"
+													checked={h.phonebook.sections.includes(s.id)}
+													onchange={(e) =>
+														toggleSection(h.phonebook, s.id, e.currentTarget.checked)}
+												/>
+												{s.name}
+											</label>
+										{:else}
+											<p class="hint">{t('dect.bookNoSections')}</p>
+										{/each}
+									</div>
+								{/if}
+								{#if !disabled}<button
+										type="button"
+										class="btn btn-sm btn-primary"
+										onclick={() => savePhonebook(a)}>{t('dect.bookSave')}</button
+									>{/if}
+							</fieldset>
+						{/if}
 					</li>
 				{/each}
 			</ul>
 		{/if}
-		<p class="hint">{t('dect.directoryHint')}</p>
 		<p class="hint">{t('dect.applyHint')}</p>
 	{/if}
 </section>

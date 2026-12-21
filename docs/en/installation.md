@@ -20,6 +20,7 @@ You need: Host administration access and a new instance or a recovery plan.
 | 5080 | UDP/TCP | SIP for trunks (providers) |
 | 16384–16999 | UDP | RTP (voice/video), configurable |
 | 8080 | TCP | Web UI / API |
+| 10389 | TCP | Phone book for DECT handsets (LDAP), configurable |
 | 8021, 5432 | TCP | local only (127.0.0.1): FreeSWITCH ESL, PostgreSQL |
 
 Docker Desktop (macOS/Windows) is not supported because host networking does

@@ -952,6 +952,7 @@ async fn dect_system(
     redacted: bool,
 ) -> ApiResult<talkops_provisioning::gigaset::DectSystem> {
     use talkops_core::dect::{self, CellRole, Registration};
+    use talkops_provisioning::gigaset::{HandsetPhonebook, HandsetPhonebooks};
     let cells = dect::cells(&state.db, tenant, phone.id)
         .await?
         .into_iter()
@@ -965,6 +966,16 @@ async fn dect_system(
             active: c.active,
         })
         .collect();
+    let phonebooks = match (
+        dect::handset_phonebooks(&state.db, tenant, phone.id).await?,
+        state.ldap_port,
+    ) {
+        (None, _) => HandsetPhonebooks::Unused,
+        (Some(true), Some(port)) => HandsetPhonebooks::Ldap { port },
+        // Without the listener the central phone book is better than none.
+        (Some(_), _) => HandsetPhonebooks::Off,
+    };
+    let secrets = phones::provisioning_secrets(&state.db, tenant, &state.secrets, false).await?;
     let mut handsets = Vec::new();
     let mut registration_start = None;
     for h in dect::handsets(&state.db, tenant, phone.id).await? {
@@ -976,6 +987,15 @@ async fn dect_system(
         }
         handsets.push(talkops_provisioning::gigaset::Handset {
             account_index: index,
+            phonebook: HandsetPhonebook {
+                name: h.phonebook_name,
+                username: crate::phonebook_ldap::username(&h.ipui),
+                password: if redacted {
+                    "REDACTED".into()
+                } else {
+                    crate::phonebook_ldap::password(&secrets.password, &h.ipui)
+                },
+            },
             ipui: h.ipui,
             access_code: if redacted {
                 "REDACTED".into()
@@ -994,6 +1014,7 @@ async fn dect_system(
         sync_account: None,
         registration_start,
         internal_telephony: dect::internal_telephony(&state.db, tenant, phone.id).await?,
+        phonebooks,
     })
 }
 

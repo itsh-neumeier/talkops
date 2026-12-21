@@ -58,6 +58,32 @@
     <param name="XMLDir.0.WhitePagesDirName" value="{{ gigaset.internal_name }}"/>
     <param name="XMLDir.0.StartWithListWP" value="1"/>
     <param name="Netdir.4.Activated" value="1"/>
+{%- for d in gigaset.ldap_directories or [] %}
+    <param name="Netdir.{{ d.netdir }}.Activated" value="{{ 1 if d.name else 0 }}"/>
+{%- if d.name %}
+    <param name="LDAPDir.{{ d.id }}.DirName" value="{{ d.name }}"/>
+    <param name="LDAPDir.{{ d.id }}.ServerURL" value="{{ gigaset.sip_host }}"/>
+    <param name="LDAPDir.{{ d.id }}.ServerPort" value="{{ gigaset.ldap_port }}"/>
+    <param name="LDAPDir.{{ d.id }}.BaseDN" value="{{ gigaset.ldap_base_dn }}"/>
+    <param name="LDAPDir.{{ d.id }}.TlsMode" value="0"/>
+    <param name="LDAPDir.{{ d.id }}.StartWithList" value="1"/>
+    <param name="LDAPDir.{{ d.id }}.NameFilter" value="(|(cn=%)(sn=%))"/>
+    <param name="LDAPDir.{{ d.id }}.NumberFilter" value="(|(telephoneNumber=%)(mobile=%)(homePhone=%))"/>
+    <param name="LDAPDir.{{ d.id }}.DisplayName" value="%displayName"/>
+    <param name="LDAPDir.{{ d.id }}.MaxNrOfSearchEntries" value="50"/>
+    <param name="LDAPDir.{{ d.id }}.ItemFN" value="givenName"/>
+    <param name="LDAPDir.{{ d.id }}.ItemLN" value="sn"/>
+    <param name="LDAPDir.{{ d.id }}.ItemPO" value="telephoneNumber"/>
+    <param name="LDAPDir.{{ d.id }}.ItemPM" value="mobile"/>
+    <param name="LDAPDir.{{ d.id }}.ItemPH" value="homePhone"/>
+    <param name="LDAPDir.{{ d.id }}.ItemCP" value="o"/>
+{%- endif %}
+{%- endfor %}
+{%- if gigaset.ldap_port %}
+    {#- Separate phone books (ADR 0062): the central phone book is the same
+        for all handsets, so it is off. #}
+    <param name="Netdir.21.Activated" value="0"/>
+{%- else %}
     <param name="Netdir.21.Activated" value="1"/>
     <param name="CentralBook.0.Name" value="{{ gigaset.central_book_name }}"/>
     <param name="CentralBook.0.ServerURL" value="{{ gigaset.central_book_url }}"/>
@@ -66,6 +92,7 @@
     <param name="CentralBook.0.StartWithList" value="1"/>
     <param name="CentralBook.0.SortBy" value="surname"/>
     <param name="CentralBook.0.SearchAnywhereInName" value="1"/>
+{%- endif %}
 {%- endif %}
 {%- for h in gigaset.handsets %}
 {%- if h.register %}
@@ -113,7 +140,21 @@
     <param name="SipAccount.{{ h.ipui }}.VoiceMailActive" value="1"/>
 {%- endif %}
     <param name="hs.{{ h.ipui }}.ShowMissedNetAM" value="1"/>
-{%- if gigaset.directory_url %}
+{%- if gigaset.directory_url and h.ldap %}
+    {#- The directory key opens the list of the active directories (number 3):
+        the phone book of this handset and the internal list. #}
+    <param name="hs.{{ h.ipui }}.DirectAccessDir" value="3"/>
+    <param name="hs.{{ h.ipui }}.IntKeyDir" value="40"/>
+    <param name="hs.{{ h.ipui }}.AutoLookupDir" value="{{ h.ldap.directory }}"/>
+    <param name="hs.{{ h.ipui }}.LDAPId" value="{{ h.ldap.id }}"/>
+    <param name="hs.{{ h.ipui }}.LDAPShowProviders" value="0"/>
+    <param name="hs.{{ h.ipui }}.LDAPAuthType" value="1"/>
+    <param name="hs.{{ h.ipui }}.LDAPUsername" value="{{ h.ldap.username }}"/>
+    <param name="hs.{{ h.ipui }}.LDAPPassword" value="{{ h.ldap.password }}"/>
+{%- elif gigaset.directory_url %}
+{%- if gigaset.ldap_directories %}
+    <param name="hs.{{ h.ipui }}.LDAPId" value="255"/>
+{%- endif %}
     <param name="hs.{{ h.ipui }}.DirectAccessDir" value="30"/>
     <param name="hs.{{ h.ipui }}.IntKeyDir" value="40"/>
     <param name="hs.{{ h.ipui }}.AutoLookupDir" value="30"/>

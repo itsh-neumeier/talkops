@@ -2,7 +2,7 @@
 	import PageHeader from '#lib/components/PageHeader.svelte';
 	import Skeleton from '#lib/components/Skeleton.svelte';
 	import { net } from '#lib/net.svelte.ts';
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import { page } from '$app/state';
 	import { replaceState } from '$app/navigation';
 	import { api, type PhoneNumber, type Settings, type SmtpSettings } from '#lib/api.ts';
@@ -49,14 +49,18 @@
 	let systemTab = $state<SystemTab>(isSystemTab(tabParam) ? tabParam : 'status');
 
 	// A link to another section (search result, browser history) while the
-	// page is open switches the section in place.
+	// page is open switches the section in place. Only a navigation may trigger
+	// this: `replaceState` in `syncUrl` does not update `page.url`, so a menu
+	// click would otherwise jump back to the section of the last link.
 	$effect(() => {
-		const wanted = page.url.searchParams.get('section');
-		const allowed = sections.filter((s) => sectionVisible(s));
-		const next = allowed.find((s) => s.id === wanted)?.id;
-		if (next && next !== section) section = next;
-		const tab = page.url.searchParams.get('tab');
-		if (isSystemTab(tab) && tab !== systemTab) systemTab = tab;
+		const query = page.url.searchParams;
+		untrack(() => {
+			const wanted = query.get('section');
+			const next = sections.find((s) => s.id === wanted && sectionVisible(s))?.id;
+			if (next) section = next;
+			const tab = query.get('tab');
+			if (isSystemTab(tab)) systemTab = tab;
+		});
 	});
 
 	function syncUrl() {

@@ -92,6 +92,9 @@ pub async fn update_box(
     if let Some(secs) = input.ring_timeout_secs {
         extensions::set_ring_timeout(&state.db, auth.tenant, id, secs).await?;
     }
+    let was_enabled = voicemail::get_box(&state.db, auth.tenant, id)
+        .await?
+        .enabled;
     let vbox = voicemail::update_box(&state.db, auth.tenant, id, &input, &lang).await?;
     audit::record(
         &state.db,
@@ -111,7 +114,9 @@ pub async fn update_box(
     )
     .await?;
     // Switching the box off or on changes the indicator of the phones.
-    update_mwi(&VmContext::from(&state), id).await;
+    if vbox.enabled != was_enabled {
+        update_mwi(&VmContext::from(&state), id).await;
+    }
     let (new_messages, saved_messages) = voicemail::counts(&state.db, id).await?;
     Ok(Json(VoicemailBoxView {
         has_pin: vbox.has_pin(),

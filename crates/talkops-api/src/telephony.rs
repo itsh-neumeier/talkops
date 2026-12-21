@@ -98,14 +98,17 @@ pub async fn mwi_state(db: &PgPool, sip_user: &str) -> CoreResult<Option<(String
     Ok(Some((device.sip_username, new, saved)))
 }
 
-/// SIP username of a `MESSAGE_QUERY` event (`Message-Account: sip:user@host`).
-fn mwi_query_user(ev: &talkops_esl::Event) -> Option<&str> {
+/// SIP username (`Message-Account: sip:user@host`) and subscription of a
+/// `MESSAGE_QUERY` event. FreeSWITCH also fires it for a registration without
+/// a subscription; an answer to that would go to devices that did not ask.
+fn mwi_query(ev: &talkops_esl::Event) -> Option<(&str, &str)> {
     if ev.name() != Some("MESSAGE_QUERY") {
         return None;
     }
     let account = ev.headers.get("Message-Account")?;
     let account = account.strip_prefix("sip:").unwrap_or(account);
-    account.split('@').next().filter(|user| !user.is_empty())
+    let user = account.split('@').next().filter(|user| !user.is_empty())?;
+    Some((user, ev.headers.get("VM-sub-call-id")?))
 }
 
 impl Telephony {
@@ -145,10 +148,19 @@ impl Telephony {
 
     async fn initial_mwi(&self, db: &PgPool, user: &str) {
         let result = async {
-            if let Some((user, new, saved)) = mwi_state(db, user).await? {
-                self.send_mwi(&user, new, saved).await;
+            let Some(device) = extensions::device_auth(db, user).await? else {
+                return CoreResult::Ok(());
+            };
+            // Nobody asked for this message: a device without a mailbox must
+            // not get it.
+            if voicemail::get_box(db, device.tenant_id, device.extension_id)
+                .await?
+                .enabled
+            {
+                let (new, saved) = voicemail::counts(db, device.extension_id).await?;
+                self.send_mwi(&device.sip_username, new, saved).await;
             }
-            CoreResult::Ok(())
+            Ok(())
         }
         .await;
         if let Err(err) = result {
@@ -194,13 +206,12 @@ impl Telephony {
     }
 
     async fn answer_mwi_query(&self, db: &PgPool, ev: &talkops_esl::Event) {
-        let Some(user) = mwi_query_user(ev) else {
+        let Some((user, subscription)) = mwi_query(ev) else {
             return;
         };
         match mwi_state(db, user).await {
             Ok(Some((user, new, saved))) => {
-                let subscription = ev.headers.get("VM-sub-call-id");
-                self.notify_mwi(&user, new, saved, subscription).await;
+                self.notify_mwi(&user, new, saved, Some(subscription)).await;
             }
             Ok(None) => {}
             Err(err) => tracing::debug!(user, error = %err, "MWI query failed"),
@@ -712,21 +723,29 @@ mod tests {
     use super::*;
 
     #[test]
-    fn reads_the_user_of_mwi_queries() {
-        let event = |name: &str, account: &str| {
+    fn answers_mwi_queries_of_subscriptions_only() {
+        let event = |name: &str, account: &str, subscription: Option<&str>| {
             let mut headers = talkops_esl::Headers::default();
             headers.push("Event-Name".into(), name.into());
             headers.push("Message-Account".into(), account.into());
+            if let Some(id) = subscription {
+                headers.push("VM-sub-call-id".into(), id.into());
+            }
             talkops_esl::Event {
                 headers,
                 body: None,
             }
         };
-        let user = |ev: &talkops_esl::Event| mwi_query_user(ev).map(str::to_owned);
-        let ev = event("MESSAGE_QUERY", "sip:20-1@talkops.local");
-        assert_eq!(user(&ev).as_deref(), Some("20-1"));
-        assert_eq!(user(&event("MESSAGE_QUERY", "sip:@x")), None);
-        assert_eq!(user(&event("DTMF", "sip:20-1@talkops.local")), None);
+        let account = "sip:20-1@talkops.local";
+        let ev = event("MESSAGE_QUERY", account, Some("a1"));
+        assert_eq!(mwi_query(&ev), Some(("20-1", "a1")));
+        for ev in [
+            event("MESSAGE_QUERY", account, None),
+            event("MESSAGE_QUERY", "sip:@x", Some("a1")),
+            event("DTMF", account, Some("a1")),
+        ] {
+            assert_eq!(mwi_query(&ev), None);
+        }
     }
 
     #[test]

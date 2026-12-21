@@ -581,6 +581,51 @@ use this phone book.
 A device test is open. Check the list, a search, and the name display for
 incoming, outgoing and missed calls.
 
+### A separate phone book for each handset
+
+The central phone book is the same on all handsets. To show different contacts
+on each handset, use the LDAP phone book of TalkOps. No additional server is
+necessary.
+
+1. Open the base in **Phones** and go to the DECT system.
+2. Set **Phone books of the handsets** to **A separate phone book for each
+   handset (LDAP)**.
+3. In **Phone book of this handset**, clear **Use the sections of the base** and
+   select the sections. Optionally, enter a name, for example "Familie Zweig"
+   (maximum 20 characters). Click **Save phone book**.
+4. If the base does not take over the settings, start **Resync**.
+
+Result on the handset:
+
+- **Directory key:** opens the list of the phone books. It contains the
+  contacts of this handset (global contacts and its sections) and **Internal**.
+- **INT key:** opens **Internal** directly.
+- **Caller lookup:** uses the contacts of this handset.
+
+Obey these points:
+
+- The base connects to TCP port 10389 of TalkOps. Permit this connection in the
+  firewall, only from the network of the base. The connection has no
+  encryption. Do not open the port to the internet.
+- Changed contacts and sections apply immediately. A changed name needs a
+  provisioning of the base.
+- The phone book works only while TalkOps is available. The central phone book
+  also works without a connection.
+- The base gets a maximum of 50 entries for one search. If there are more
+  contacts, enter the first letters of a name. The search compares the start of
+  the first name or the last name.
+- A base has ten LDAP directories. TalkOps uses them for this function and
+  replaces other LDAP settings of the base.
+- A base shows a maximum of nine different names plus the default name. More
+  handsets are possible: handsets with the same name share a directory, but
+  each handset sees only its own contacts.
+- `TALKOPS_LDAP_LISTEN` changes the port. An empty value switches the LDAP
+  phone book off.
+
+A device test of this function is open. Gigaset documents the parameters of the
+first LDAP directory only. If a handset with its own name shows no phone book,
+delete the name. The contacts of the handset stay the same.
+
 ### Remove a handset
 
 1. Set the registration of the handset to **Deregister** and save.
@@ -593,7 +638,7 @@ incoming, outgoing and missed calls.
   list is G.722, G.711 A-law and G.711 µ-law when an account uses a codec
   profile.
 - Base policies can set web credentials and external service options. TalkOps
-  does not change the device role or provide LDAP, XSI, CSTA or AML servers.
+  does not change the device role or provide XSI, CSTA or AML servers.
   SIP transport and media options require matching PBX support. This change
   does not add a SIP TLS listener to TalkOps.
 - The firmware section needs a version in the uploaded file name, for

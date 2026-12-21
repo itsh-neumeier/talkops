@@ -1011,6 +1011,7 @@ pub fn validate_for_model(
                     ipui: format!("02{index:08x}"),
                     access_code: "0000".into(),
                     register: true,
+                    phonebook: Default::default(),
                 })
                 .collect(),
             ..Default::default()

@@ -68,6 +68,9 @@ zu. Die Oberfläche unterstützt bei Yealink bis zu drei zusätzliche Bereiche.
 Formate und Unterstützung hängen vom Modell ab; siehe
 [Yealink-Telefonbücher](yealink.md#5-telefonbuch) und
 [Herstellereinstellungen](hersteller-provisionierung.md).
+Mobilteile einer Gigaset-Basis können
+[eigene Telefonbücher](hersteller-provisionierung.md#eigenes-telefonbuch-pro-mobilteil)
+haben.
 
 Anrufansichten können Nummern zu Kontakten auflösen und den passenden Eintrag
 verlinken. Das [Softphone](softphone.md) bietet Kontakte und Favoriten zur Wahl.

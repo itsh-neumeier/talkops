@@ -867,11 +867,20 @@ pub async fn update_section<'e>(
     .await?)
 }
 
-/// Deletes a section with its contacts and removes it from all phones.
+/// Deletes a section with its contacts and removes it from all phones and
+/// handsets.
 pub async fn delete_section(pool: &PgPool, tenant: TenantId, id: Uuid) -> CoreResult<()> {
     let mut tx = pool.begin().await?;
     sqlx::query(
         "UPDATE phones SET phonebook_sections = array_remove(phonebook_sections, $2)
+         WHERE tenant_id = $1 AND $2 = ANY(phonebook_sections)",
+    )
+    .bind(tenant)
+    .bind(id)
+    .execute(&mut *tx)
+    .await?;
+    sqlx::query(
+        "UPDATE dect_handsets SET phonebook_sections = array_remove(phonebook_sections, $2)
          WHERE tenant_id = $1 AND $2 = ANY(phonebook_sections)",
     )
     .bind(tenant)

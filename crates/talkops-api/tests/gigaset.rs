@@ -902,3 +902,246 @@ async fn maintenance_is_explicit_and_policy_boundaries_are_checked(db: PgPool) {
     let log:String=sqlx::query_scalar("SELECT COALESCE(string_agg(details::text, ' '),'') FROM audit_log WHERE entity_type='gigaset_policy'").fetch_one(&db).await.unwrap();
     assert!(!log.contains("192.0.2.10"));
 }
+
+/// ADR 0062: two handsets of one base see different contacts.
+#[sqlx::test(migrator = "talkops_core::db::MIGRATOR")]
+async fn each_handset_has_its_own_ldap_phone_book(db: PgPool) {
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let port = listener.local_addr().unwrap().port();
+    let state = state(db.clone()).with_ldap_port(Some(port));
+    talkops_api::phonebook_ldap::spawn(listener, state.clone());
+    let router = talkops_api::app(state, None);
+    let admin = setup_admin(&router).await;
+
+    let mut sections = Vec::new();
+    for name in ["Familie Zweig", "Werkstatt"] {
+        let (status, s) = admin
+            .post("/api/v1/phonebook-sections", json!({"name": name}))
+            .await;
+        assert!(status.is_success(), "{s}");
+        sections.push(s["id"].clone());
+    }
+    for contact in [
+        json!({"first_name":"Oma","last_name":"Zweig","phone_mobile":"+491711234567",
+            "section_id":sections[0]}),
+        json!({"name":"Hebebühne Service","phone_work":"+4989555123","section_id":sections[1]}),
+        json!({"name":"Arzt","phone_work":"+4989555999"}),
+    ] {
+        let (status, c) = admin.post("/api/v1/contacts", contact).await;
+        assert!(status.is_success(), "{c}");
+    }
+    let (_, phone) = admin
+        .post(
+            "/api/v1/phones",
+            json!({"mac":"7c2f80000001","name":"DECT","model":"gigaset-n670",
+                "phonebook_sections":[sections[1]]}),
+        )
+        .await;
+    let id = phone["id"].as_str().unwrap();
+    let mut handsets = Vec::new();
+    for (number, ipui) in [("201", "029e74a599"), ("202", "02b6ec8aa5")] {
+        let (_, ext) = admin
+            .post(
+                "/api/v1/extensions",
+                json!({"number":number,"display_name":number}),
+            )
+            .await;
+        let (_, device) = admin
+            .post(
+                &format!("/api/v1/extensions/{}/devices", ext["id"].as_str().unwrap()),
+                json!({"name":"DECT","kind":"dect","phone_id":id}),
+            )
+            .await;
+        let path = format!(
+            "/api/v1/phones/{id}/dect/handsets/{}",
+            device["device_id"].as_str().unwrap()
+        );
+        let (status, h) = admin.put(&path, json!({"ipui":ipui})).await;
+        assert_eq!(status, StatusCode::OK, "{h}");
+        handsets.push(path);
+    }
+    let changed = "SELECT updated_at::text FROM dect_handsets WHERE ipui = '029e74a599'";
+    let before: String = sqlx::query_scalar(changed).fetch_one(&db).await.unwrap();
+    let book = format!("{}/phonebook", handsets[0]);
+    let (status, saved) = admin
+        .put(
+            &book,
+            json!({"sections":[sections[0]],"name":" Familie Zweig "}),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{saved}");
+    assert_eq!(saved["name"], "Familie Zweig");
+    // The registration window of the base must not open.
+    let after: String = sqlx::query_scalar(changed).fetch_one(&db).await.unwrap();
+    assert_eq!(before, after);
+    for invalid in [
+        json!({"sections":[uuid::Uuid::new_v4()]}),
+        json!({"name":"x".repeat(21)}),
+    ] {
+        let (status, _) = admin.put(&book, invalid).await;
+        assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+    }
+
+    let (_, info) = admin.get("/api/v1/provisioning").await;
+    let creds = (
+        info["username"].as_str().unwrap(),
+        info["password"].as_str().unwrap(),
+    );
+    let file = async || {
+        let (status, xml) = prov_get(&router, "/provisioning/7c2f80000001.xml", creds).await;
+        assert_eq!(status, StatusCode::OK, "{xml}");
+        xml
+    };
+    let value = |xml: &str, name: &str| {
+        roxmltree::Document::parse(xml)
+            .unwrap()
+            .descendants()
+            .find(|n| n.attribute("name") == Some(name))
+            .map(|n| n.attribute("value").unwrap().to_owned())
+    };
+    assert!(!file().await.contains("LDAP"));
+    let url = format!("ldap://127.0.0.1:{port}");
+    let secret = |ipui: &str| talkops_api::phonebook_ldap::password(creds.1, ipui);
+    let bind = async |user: &str, password: &str| {
+        let (conn, mut ldap) = ldap3::LdapConnAsync::new(&url).await.unwrap();
+        ldap3::drive!(conn);
+        let code = ldap.simple_bind(user, password).await.unwrap().rc;
+        (ldap, code)
+    };
+    // Off: a valid password gives no access.
+    let (_, code) = bind("hs-029e74a599", &secret("029e74a599")).await;
+    assert_eq!(code, 49);
+
+    let (status, system) = admin
+        .put(
+            &format!("/api/v1/phones/{id}/dect/phonebooks"),
+            json!({"per_handset":true}),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{system}");
+    assert_eq!(system["handset_phonebooks"], true);
+    let xml = file().await;
+    assert_eq!(value(&xml, "LDAPDir.1.DirName").unwrap(), "Familie Zweig");
+    assert_eq!(
+        value(&xml, "LDAPDir.0.ServerPort").unwrap(),
+        port.to_string()
+    );
+    assert_eq!(value(&xml, "Netdir.21.Activated").unwrap(), "0");
+
+    let names = async |ldap: &mut ldap3::Ldap, filter: &str| {
+        let result = ldap
+            .search(
+                "dc=talkops",
+                ldap3::Scope::Subtree,
+                filter,
+                vec!["displayName", "mobile"],
+            )
+            .await
+            .unwrap();
+        result
+            .0
+            .into_iter()
+            .map(|e| ldap3::SearchEntry::construct(e).attrs["displayName"][0].clone())
+            .collect::<Vec<_>>()
+    };
+    // The credentials of the file work; the contacts depend on the handset.
+    let login = |ipui: &str| {
+        (
+            value(&xml, &format!("hs.{ipui}.LDAPUsername")).unwrap(),
+            value(&xml, &format!("hs.{ipui}.LDAPPassword")).unwrap(),
+        )
+    };
+    let (user, password) = login("029e74a599");
+    let (mut family, code) = bind(&user, &password).await;
+    assert_eq!(code, 0);
+    assert_eq!(
+        names(&mut family, "(objectClass=*)").await,
+        ["Arzt", "Zweig, Oma"]
+    );
+    let lookup = "(|(telephoneNumber=01711234567)(mobile=01711234567)(homePhone=01711234567))";
+    assert_eq!(names(&mut family, lookup).await, ["Zweig, Oma"]);
+    assert!(names(&mut family, "(cn=hebe*)").await.is_empty());
+    // Without its own sections the handset uses those of the base.
+    let (user, password) = login("02b6ec8aa5");
+    let (mut workshop, code) = bind(&user, &password).await;
+    assert_eq!(code, 0);
+    assert_eq!(
+        names(&mut workshop, "(|(cn=*)(sn=*))").await,
+        ["Arzt", "Service, Hebebühne"]
+    );
+    assert!(names(&mut workshop, lookup).await.is_empty());
+
+    // Size limit and paged results.
+    let (found, res) = {
+        let ldap3::SearchResult(found, res) = family
+            .with_search_options(ldap3::SearchOptions::new().sizelimit(1))
+            .search("dc=talkops", ldap3::Scope::Subtree, "(cn=*)", vec!["cn"])
+            .await
+            .unwrap();
+        (found.len(), res.rc)
+    };
+    assert_eq!((found, res), (1, 4));
+    let mut pages = family
+        .streaming_search_with(
+            ldap3::adapters::PagedResults::new(1),
+            "dc=talkops",
+            ldap3::Scope::Subtree,
+            "(cn=*)",
+            vec!["cn"],
+        )
+        .await
+        .unwrap();
+    let mut count = 0;
+    while pages.next().await.unwrap().is_some() {
+        count += 1;
+    }
+    assert_eq!(count, 2);
+
+    // Changed sections apply without a new login; nobody can write.
+    let (status, _) = admin.put(&book, json!({"sections":[]})).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(names(&mut family, "(cn=*)").await, ["Arzt"]);
+    assert_eq!(family.delete("dc=talkops").await.unwrap().rc, 53);
+
+    // Password of another handset, unknown handset, anonymous access.
+    for user in ["hs-029e74a599", "hs-0200000000", "admin"] {
+        let (_, code) = bind(user, &secret("02b6ec8aa5")).await;
+        assert_eq!(code, 49, "{user}");
+    }
+    let (mut anonymous, code) = bind("", "").await;
+    assert_eq!(code, 0);
+    let ldap3::SearchResult(found, res) = anonymous
+        .search("dc=talkops", ldap3::Scope::Subtree, "(cn=*)", vec!["cn"])
+        .await
+        .unwrap();
+    assert_eq!((found.len(), res.rc), (0, 50));
+
+    // A deleted section disappears from the handset data.
+    admin.put(&book, json!({"sections":[sections[0]]})).await;
+    let (status, _) = admin
+        .call(
+            "DELETE",
+            &format!(
+                "/api/v1/phonebook-sections/{}",
+                sections[0].as_str().unwrap()
+            ),
+            None,
+        )
+        .await;
+    assert!(status.is_success());
+    let (_, system) = admin.get(&format!("/api/v1/phones/{id}/dect")).await;
+    assert_eq!(system["handsets"][0]["phonebook"]["sections"], json!([]));
+
+    // Off again: open connections lose the access, the base gets a reset.
+    let (status, _) = admin
+        .put(
+            &format!("/api/v1/phones/{id}/dect/phonebooks"),
+            json!({"per_handset":false}),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(names(&mut family, "(cn=*)").await.is_empty());
+    let xml = file().await;
+    assert_eq!(value(&xml, "Netdir.0.Activated").unwrap(), "0");
+    assert_eq!(value(&xml, "Netdir.21.Activated").unwrap(), "1");
+}

@@ -345,6 +345,11 @@ pub struct HandsetRow {
     pub registration: Registration,
     /// Last change by the administrator; starts the registration window.
     pub updated_at: DateTime<Utc>,
+    /// Phone book sections besides the global contacts; `None`: the sections
+    /// of the base.
+    pub phonebook_sections: Option<Vec<Uuid>>,
+    /// Name of the phone book on the handset; empty: the default name.
+    pub phonebook_name: String,
 }
 
 /// Handset data the administrator enters for a device.
@@ -405,7 +410,7 @@ pub async fn handsets<'e>(
 ) -> CoreResult<Vec<HandsetRow>> {
     Ok(sqlx::query_as(
         "SELECT h.device_id, d.account_index, h.ipui, h.access_code_enc, h.registration,
-                h.updated_at
+                h.updated_at, h.phonebook_sections, h.phonebook_name
          FROM dect_handsets h JOIN devices d ON d.id = h.device_id AND d.tenant_id = h.tenant_id
          WHERE h.tenant_id = $1 AND d.phone_id = $2
          ORDER BY d.account_index NULLS LAST, h.ipui",
@@ -469,7 +474,7 @@ pub async fn set_handset(
     .await?;
     let row: HandsetRow = sqlx::query_as(
         "SELECT h.device_id, d.account_index, h.ipui, h.access_code_enc, h.registration,
-                h.updated_at
+                h.updated_at, h.phonebook_sections, h.phonebook_name
          FROM dect_handsets h JOIN devices d ON d.id = h.device_id
          WHERE h.tenant_id = $1 AND h.device_id = $2",
     )
@@ -482,6 +487,131 @@ pub async fn set_handset(
     }
     tx.commit().await?;
     Ok(row)
+}
+
+/// Maximum length of a directory name on Gigaset handsets.
+pub const PHONEBOOK_NAME_CHARS: usize = 20;
+
+/// Phone book of one handset (ADR 0062).
+#[derive(Debug, Clone, Deserialize, Serialize, utoipa::ToSchema)]
+pub struct HandsetPhonebook {
+    /// Sections besides the global contacts; `null`: the sections of the base.
+    #[serde(default)]
+    pub sections: Option<Vec<Uuid>>,
+    /// Name on the handset, up to 20 characters; empty: the default name.
+    #[serde(default)]
+    pub name: String,
+}
+
+/// Whether the handsets have separate phone books. `None`: never switched on.
+pub async fn handset_phonebooks<'e>(
+    db: impl PgExecutor<'e>,
+    tenant: TenantId,
+    phone: Uuid,
+) -> CoreResult<Option<bool>> {
+    sqlx::query_scalar(
+        "SELECT dect_handset_phonebooks FROM phones WHERE tenant_id = $1 AND id = $2",
+    )
+    .bind(tenant)
+    .bind(phone)
+    .fetch_optional(db)
+    .await?
+    .ok_or(CoreError::NotFound)
+}
+
+/// Switches separate phone books for the handsets of a base on or off.
+pub async fn set_handset_phonebooks<'e>(
+    db: impl PgExecutor<'e>,
+    tenant: TenantId,
+    phone: Uuid,
+    enabled: bool,
+) -> CoreResult<()> {
+    let updated = sqlx::query(
+        "UPDATE phones SET dect_handset_phonebooks = $3, updated_at = now()
+         WHERE tenant_id = $1 AND id = $2
+           AND ($3 OR dect_handset_phonebooks IS NOT NULL)",
+    )
+    .bind(tenant)
+    .bind(phone)
+    .bind(enabled)
+    .execute(db)
+    .await?;
+    // Switching off what was never on changes nothing.
+    if updated.rows_affected() == 0 && enabled {
+        return Err(CoreError::NotFound);
+    }
+    Ok(())
+}
+
+/// Sets the phone book of a handset. `updated_at` stays: it would open the
+/// registration window of the base.
+pub async fn set_handset_phonebook(
+    pool: &PgPool,
+    tenant: TenantId,
+    phone: Uuid,
+    device: Uuid,
+    input: &HandsetPhonebook,
+) -> CoreResult<HandsetPhonebook> {
+    let name = input.name.trim().to_owned();
+    if name.chars().count() > PHONEBOOK_NAME_CHARS || name.chars().any(char::is_control) {
+        return Err(CoreError::Validation(format!(
+            "the phone book name must have at most {PHONEBOOK_NAME_CHARS} characters"
+        )));
+    }
+    let sections = input.sections.clone().map(|mut ids| {
+        ids.sort_unstable();
+        ids.dedup();
+        ids
+    });
+    if let Some(ids) = &sections {
+        let known: i64 = sqlx::query_scalar(
+            "SELECT count(*) FROM phonebook_sections WHERE tenant_id = $1 AND id = ANY($2)",
+        )
+        .bind(tenant)
+        .bind(ids)
+        .fetch_one(pool)
+        .await?;
+        if usize::try_from(known) != Ok(ids.len()) {
+            return Err(CoreError::Validation("unknown phone book section".into()));
+        }
+    }
+    let updated = sqlx::query(
+        "UPDATE dect_handsets h SET phonebook_sections = $4, phonebook_name = $5
+         FROM devices d
+         WHERE d.id = h.device_id AND h.tenant_id = $1 AND d.phone_id = $2 AND h.device_id = $3",
+    )
+    .bind(tenant)
+    .bind(phone)
+    .bind(device)
+    .bind(&sections)
+    .bind(&name)
+    .execute(pool)
+    .await?;
+    if updated.rows_affected() == 0 {
+        return Err(CoreError::NotFound);
+    }
+    Ok(HandsetPhonebook { sections, name })
+}
+
+/// Phone book sections of a handset that is registered on a base with
+/// separate phone books; `None` for each other IPUI.
+pub async fn phonebook_of_ipui<'e>(
+    db: impl PgExecutor<'e>,
+    tenant: TenantId,
+    ipui: &str,
+) -> CoreResult<Option<Vec<Uuid>>> {
+    Ok(sqlx::query_scalar(
+        "SELECT COALESCE(h.phonebook_sections, p.phonebook_sections)
+         FROM dect_handsets h
+         JOIN devices d ON d.id = h.device_id AND d.tenant_id = h.tenant_id
+         JOIN phones p ON p.id = d.phone_id AND p.tenant_id = h.tenant_id
+         WHERE h.tenant_id = $1 AND h.ipui = $2 AND h.registration = 'register'
+           AND d.enabled AND p.dect_handset_phonebooks",
+    )
+    .bind(tenant)
+    .bind(ipui)
+    .fetch_optional(db)
+    .await?)
 }
 
 /// Removes the handset data of a device on the phone. The base keeps a

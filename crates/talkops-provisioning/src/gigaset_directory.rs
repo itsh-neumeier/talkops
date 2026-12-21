@@ -82,7 +82,7 @@ fn decode(s: &str) -> String {
 }
 
 /// Lowercase without the usual accents, for search and sort order.
-fn fold(s: &str) -> String {
+pub fn fold(s: &str) -> String {
     let mut out = String::with_capacity(s.len());
     for c in s.chars().flat_map(char::to_lowercase) {
         match c {

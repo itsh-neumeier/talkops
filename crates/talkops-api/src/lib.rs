@@ -23,6 +23,7 @@ pub mod ldap;
 pub mod mailer;
 pub mod notifier;
 pub mod phoneblock;
+pub mod phonebook_ldap;
 pub mod portainer;
 pub mod rclone;
 pub mod recovery;
@@ -91,6 +92,9 @@ pub struct AppState {
     pub geo: Arc<talkops_core::geo::GeoIndex>,
     /// Optional Cisco Enterprise TFTP export (`TALKOPS_CISCO_TFTP_DIR`).
     pub cisco_tftp: Option<cisco_tftp::Exporter>,
+    /// Port of the LDAP phone book for DECT handsets (`TALKOPS_LDAP_LISTEN`);
+    /// `None`: the listener does not run.
+    pub ldap_port: Option<u16>,
 }
 
 /// TURN servers handed to browser softphones.
@@ -130,6 +134,7 @@ impl AppState {
             metrics_token: None,
             backup: None,
             setup_token: None,
+            ldap_port: None,
             fs_peers: Arc::new(Vec::new()),
             turn: None,
             diagnostics: Arc::default(),
@@ -181,6 +186,11 @@ impl AppState {
 
     pub fn with_cisco_tftp(mut self, root: std::path::PathBuf) -> Self {
         self.cisco_tftp = Some(cisco_tftp::Exporter::new(root));
+        self
+    }
+
+    pub fn with_ldap_port(mut self, port: Option<u16>) -> Self {
+        self.ldap_port = port;
         self
     }
 

@@ -2,7 +2,7 @@
 use std::{collections::BTreeMap, path::Path};
 use talkops_provisioning::{
     PhoneCatalog, PhoneModel,
-    gigaset::{Cell, DectSystem, Handset, SyncAccount},
+    gigaset::{Cell, DectSystem, Handset, HandsetPhonebook, HandsetPhonebooks, SyncAccount},
     model::{Account, AccountCodecs, PhoneSetup, Provisioning},
     parameters, vendors,
 };
@@ -58,6 +58,11 @@ fn handset(index: u16, ipui: &str, register: bool) -> Handset {
         ipui: ipui.into(),
         access_code: "4711".into(),
         register,
+        phonebook: HandsetPhonebook {
+            name: String::new(),
+            username: format!("hs-{ipui}"),
+            password: format!("ldap-{index}"),
+        },
     }
 }
 fn render(setup: &PhoneSetup<'_>, dect: Option<&DectSystem>) -> Result<String, String> {
@@ -120,6 +125,7 @@ fn single_cell_file_has_provider_and_registered_handsets() {
         }),
         registration_start: Some(1_797_600_000),
         internal_telephony: false,
+        ..Default::default()
     };
     let body = render(&s, Some(&dect)).unwrap();
     let doc = roxmltree::Document::parse(&body).unwrap();
@@ -222,6 +228,83 @@ fn single_cell_file_has_provider_and_registered_handsets() {
     assert!(!body.contains("<firmware>"));
     // The web admin password is not set.
     assert!(!body.contains("admin-secret"));
+}
+
+#[test]
+fn separate_phone_books_use_ldap_with_a_login_for_each_handset() {
+    let catalog = catalog();
+    let mut s = setup(catalog.get("gigaset-n670").unwrap());
+    s.accounts = (1..=12).map(account).collect();
+    let mut dect = DectSystem {
+        handsets: (1..=12)
+            .map(|i| handset(i, &format!("02000000{i:02}"), true))
+            .collect(),
+        ..Default::default()
+    };
+    // Never used: LDAP settings that somebody made on the base stay.
+    let body = render(&s, Some(&dect)).unwrap();
+    assert!(!body.contains("LDAP"));
+    assert!(!body.contains("Netdir.0."));
+
+    dect.phonebooks = HandsetPhonebooks::Ldap { port: 10389 };
+    dect.handsets[1].phonebook.name = "Familie Zweig".into();
+    dect.handsets[2].phonebook.name = "Familie Zweig".into();
+    dect.handsets[3].phonebook.name = "Büro & Lager".into();
+    let p = params(&render(&s, Some(&dect)).unwrap());
+    for (name, value) in [
+        ("Netdir.21.Activated", "0"),
+        ("Netdir.4.Activated", "1"),
+        // Directory 1 has index 0, directories 2 to 10 have 7 to 15.
+        ("Netdir.0.Activated", "1"),
+        ("Netdir.7.Activated", "1"),
+        ("Netdir.8.Activated", "1"),
+        ("Netdir.9.Activated", "0"),
+        ("Netdir.15.Activated", "0"),
+        ("LDAPDir.0.DirName", "Telefonbuch"),
+        ("LDAPDir.0.ServerURL", "pbx.invalid"),
+        ("LDAPDir.0.ServerPort", "10389"),
+        ("LDAPDir.0.BaseDN", "dc=talkops"),
+        ("LDAPDir.1.DirName", "Familie Zweig"),
+        ("LDAPDir.2.DirName", "Büro & Lager"),
+        ("hs.0200000001.LDAPId", "0"),
+        ("hs.0200000001.DirectAccessDir", "3"),
+        ("hs.0200000001.IntKeyDir", "40"),
+        ("hs.0200000001.AutoLookupDir", "10"),
+        ("hs.0200000001.LDAPShowProviders", "0"),
+        ("hs.0200000001.LDAPAuthType", "1"),
+        ("hs.0200000001.LDAPUsername", "hs-0200000001"),
+        ("hs.0200000001.LDAPPassword", "ldap-1"),
+        ("hs.0200000002.LDAPId", "1"),
+        ("hs.0200000002.AutoLookupDir", "11"),
+        // The same name shares a directory, not the login.
+        ("hs.0200000003.LDAPId", "1"),
+        ("hs.0200000003.LDAPUsername", "hs-0200000003"),
+        ("hs.0200000004.LDAPId", "2"),
+    ] {
+        assert_eq!(p[name], value, "{name}");
+    }
+    assert!(!p.contains_key("LDAPDir.3.DirName"));
+    assert!(!p.contains_key("CentralBook.0.ServerURL"));
+
+    // More names than directories: the last handsets get the default name.
+    for (i, h) in dect.handsets.iter_mut().enumerate() {
+        h.phonebook.name = format!("Book {i}");
+    }
+    let p = params(&render(&s, Some(&dect)).unwrap());
+    assert_eq!(p["hs.0200000009.LDAPId"], "9");
+    assert_eq!(p["hs.0200000010.LDAPId"], "0");
+    assert_eq!(p["LDAPDir.0.DirName"], "Telefonbuch");
+
+    // Switched off again: the central phone book returns.
+    dect.phonebooks = HandsetPhonebooks::Off;
+    let body = render(&s, Some(&dect)).unwrap();
+    let p = params(&body);
+    assert_eq!(p["Netdir.0.Activated"], "0");
+    assert_eq!(p["Netdir.7.Activated"], "0");
+    assert_eq!(p["Netdir.21.Activated"], "1");
+    assert_eq!(p["hs.0200000001.LDAPId"], "255");
+    assert_eq!(p["hs.0200000001.DirectAccessDir"], "30");
+    assert!(!body.contains("LDAPPassword"));
 }
 
 #[test]

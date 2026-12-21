@@ -29,6 +29,63 @@ pub struct Handset {
     pub access_code: String,
     /// `false` asks the base to remove the handset.
     pub register: bool,
+    /// Phone book name and LDAP login of the handset (ADR 0062).
+    pub phonebook: HandsetPhonebook,
+}
+
+/// Phone book of a handset that the base reads from TalkOps with LDAP.
+#[derive(Clone, Default, Serialize)]
+pub struct HandsetPhonebook {
+    /// Up to 20 characters; empty: the default name.
+    pub name: String,
+    pub username: String,
+    pub password: String,
+}
+
+impl std::fmt::Debug for HandsetPhonebook {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("HandsetPhonebook")
+            .field("name", &self.name)
+            .field("username", &self.username)
+            .finish_non_exhaustive()
+    }
+}
+
+/// Separate phone books for the handsets.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize)]
+pub enum HandsetPhonebooks {
+    /// Never used: the file does not touch the LDAP settings of the base.
+    #[default]
+    Unused,
+    /// Switched off again: the file resets the LDAP settings.
+    Off,
+    /// The base reads them from the TalkOps LDAP listener on this port.
+    Ldap { port: u16 },
+}
+
+/// LDAP directories of a base.
+const LDAP_SLOTS: usize = 10;
+/// Number of the first LDAP directory in `hs.<ipui>.AutoLookupDir`.
+const LDAP_DIRECTORY: usize = 10;
+/// Search base of the TalkOps LDAP listener.
+pub const LDAP_BASE_DN: &str = "dc=talkops";
+
+/// `x` of `Netdir.<x>.Activated` for an LDAP directory.
+fn ldap_netdir(slot: usize) -> usize {
+    if slot == 0 { 0 } else { slot + 6 }
+}
+
+/// Names of the LDAP directories. Directory 0 has the default name. Each other
+/// name needs its own directory, because the base has no name for each handset.
+fn ldap_names<'a>(default: &'a str, handsets: &'a [Handset]) -> Vec<&'a str> {
+    let mut names = vec![default];
+    for h in handsets.iter().filter(|h| h.register) {
+        let name = h.phonebook.name.as_str();
+        if !name.is_empty() && !names.contains(&name) && names.len() < LDAP_SLOTS {
+            names.push(name);
+        }
+    }
+    names
 }
 
 /// Cells and handsets of a Gigaset system.
@@ -45,6 +102,7 @@ pub struct DectSystem {
     /// Role "All in one + internal telephony" (ADR 0060): the base has
     /// separate SIP accounts and assigns handsets to them.
     pub internal_telephony: bool,
+    pub phonebooks: HandsetPhonebooks,
 }
 
 /// SIP accounts of a base with internal telephony.
@@ -203,6 +261,16 @@ pub fn context(
     let empty = DectSystem::default();
     let dect = dect.unwrap_or(&empty);
     let internal = dect.internal_telephony;
+    let book_name = if language == "de" {
+        "Telefonbuch"
+    } else {
+        "Phone book"
+    };
+    let ldap_port = match dect.phonebooks {
+        HandsetPhonebooks::Ldap { port } => Some(port),
+        _ => None,
+    };
+    let names = ldap_names(book_name, &dect.handsets);
     // Only handsets with a SIP account (an enabled device) or a removal request.
     let handsets: Vec<Value> = dect
         .handsets
@@ -213,6 +281,12 @@ pub fn context(
                 return Some(json!({"ipui": h.ipui, "register": false, "trunk": trunk}));
             }
             let a = setup.accounts.iter().find(|a| a.index == h.account_index)?;
+            // Without a free directory the handset uses the one with the default
+            // name; its contacts depend on the login only.
+            let slot = names
+                .iter()
+                .position(|n| *n == h.phonebook.name)
+                .unwrap_or_default();
             Some(json!({
                 "ipui": h.ipui, "register": true, "access_code": h.access_code,
                 "username": a.username, "password": a.password, "display_name": a.display_name,
@@ -222,6 +296,12 @@ pub fn context(
                     name => name,
                 },
                 "internal_number": 10 + h.account_index,
+                "ldap": ldap_port.map(|_| json!({
+                    "id": slot,
+                    "directory": LDAP_DIRECTORY + slot,
+                    "username": h.phonebook.username,
+                    "password": h.phonebook.password,
+                })),
             }))
         })
         .collect();
@@ -250,7 +330,20 @@ pub fn context(
         .registration_start
         .filter(|_| handsets.iter().any(|h| h["register"] == true))
         .map(|start| json!({"start": start, "duration": REGISTRATION_WINDOW_SECS}));
+    let ldap_directories: Vec<Value> = (0..LDAP_SLOTS)
+        .map(|slot| {
+            json!({
+                "id": slot,
+                "netdir": ldap_netdir(slot),
+                "name": names.get(slot).filter(|_| ldap_port.is_some()),
+            })
+        })
+        .collect();
     json!({
+        "ldap_port": ldap_port,
+        "ldap_base_dn": LDAP_BASE_DN,
+        "ldap_directories": (dect.phonebooks != HandsetPhonebooks::Unused)
+            .then_some(ldap_directories),
         "sync_account": dect.sync_account,
         "registration": registration,
         "period": PERIOD_SECS,
@@ -269,7 +362,7 @@ pub fn context(
         "internal_url": format!("{}/i", directory_url.trim_end_matches('/')),
         "internal_name": if language == "de" { "Intern" } else { "Internal" },
         "central_book_url": format!("{}/phonebook.xml", directory_url.trim_end_matches('/')),
-        "central_book_name": if language == "de" { "Telefonbuch" } else { "Phone book" },
+        "central_book_name": book_name,
         "http_username": provisioning.username,
         "http_password": provisioning.password,
         "firmware": setup.firmware_url.as_deref().and_then(firmware),

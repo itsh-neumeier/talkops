@@ -395,6 +395,20 @@ export default {
 		'Each handset gets its own SIP account (trunk_0000 to trunk_0007), which also has the voicemail settings. Up to {n} handsets and only one base station are possible. If a handset was registered before, check its account on the base under "SIP accounts > Assignments". Automatic assignment needs a new registration and firmware 2.70 or later.',
 	'dect.directoryHint':
 		'Directory key: central phone book with the global contacts and the assigned phone book sections (up to 2000 entries). The base downloads it every day and uses it for caller names. For contact changes before the next download, click "Refresh now" in the base. INT key: list "Internal" with extensions and voicemail. It comes directly from TalkOps and is always up to date.',
+	'dect.books': 'Phone books of the handsets',
+	'dect.booksCentral': 'One phone book for all handsets',
+	'dect.booksHandset': 'A separate phone book for each handset (LDAP)',
+	'dect.booksHandsetHint':
+		'Each handset sees the global contacts and its own sections. The directory key shows the list of the phone books: the contacts and "Internal". The INT key opens "Internal". The base gets the data directly from TalkOps on TCP port {port}. The phone book does not work while TalkOps is not available.',
+	'dect.booksUnavailable':
+		'Separate phone books are not available: the LDAP phone book of TalkOps does not run. Check TALKOPS_LDAP_LISTEN and the server log.',
+	'dect.book': 'Phone book of this handset',
+	'dect.bookName': 'Name on the handset',
+	'dect.bookNameDefault': 'Phone book',
+	'dect.bookInherit': 'Use the sections of the base',
+	'dect.bookNoSections':
+		'There are no phone book sections. The handset shows the global contacts only.',
+	'dect.bookSave': 'Save phone book',
 	'dect.applyHint':
 		'TalkOps notifies the base after you save. "Resync" loads the configuration again. Without a connection, the base fetches it once a day or after a start in its web interface.',
 	'vendor.gigaset':

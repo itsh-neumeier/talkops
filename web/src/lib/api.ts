@@ -743,12 +743,24 @@ export interface DectHandset {
 	ipui: string;
 	access_code: string;
 	registration: 'register' | 'deregister';
+	phonebook: DectHandsetPhonebook;
+}
+/** Phone book of a handset if the system has separate phone books. */
+export interface DectHandsetPhonebook {
+	/** Sections besides the global contacts; null: the sections of the base. */
+	sections: string[] | null;
+	/** Name on the handset; empty: the default name. */
+	name: string;
 }
 export interface DectSystem {
 	max_cells: number;
 	max_handsets: number;
 	/** Role "All in one + internal telephony": separate SIP accounts. */
 	internal_telephony: boolean;
+	/** Each handset has its own phone book (LDAP) instead of the central one. */
+	handset_phonebooks: boolean;
+	/** Port of the LDAP phone book; null: not available. */
+	ldap_port: number | null;
 	cells: DectCell[];
 	handsets: DectHandset[];
 }

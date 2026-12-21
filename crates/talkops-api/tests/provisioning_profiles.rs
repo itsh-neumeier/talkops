@@ -263,12 +263,66 @@ async fn template_drafts_activation_restore_and_source_access(db: PgPool) {
     );
     let (_, cfg) = fetch(&router, "/provisioning/805ec0aabbcc.cfg", &info).await;
     assert!(!cfg.contains("phone_setting.test_marker"));
+    // A draft renders for a phone of the model without a new revision.
+    let phone_id = phone["id"].as_str().unwrap();
+    let mut draft = files.clone();
+    draft["mac.cfg"] = json!(format!(
+        "{}\nphone_setting.draft = 1\n",
+        files["mac.cfg"].as_str().unwrap()
+    ));
+    let request = |files: &serde_json::Value| json!({"files":files,"phone_id":phone_id});
+    let (status, body) = admin
+        .post(&format!("{path}/preview"), request(&draft))
+        .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let (status, body) = admin.post(&format!("{path}/preview"), request(&bad)).await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+    assert!(body.to_string().contains("mac.cfg:"), "{body}");
+    let (_, list) = admin.get(&format!("{path}/revisions")).await;
+    assert_eq!(list.as_array().unwrap().len(), 3);
+    // Copy a chosen revision; delete only templates that no phone uses.
+    let copy = json!({"name":"Copy","model":"t41p","copy_from":id,"copy_revision":3});
+    let (status, copy) = admin.post("/api/v1/provisioning/templates", copy).await;
+    assert_eq!(status, StatusCode::OK, "{copy}");
+    let copied = format!(
+        "/api/v1/provisioning/templates/{}",
+        copy["id"].as_str().unwrap()
+    );
+    let (_, list) = admin.get(&format!("{copied}/revisions")).await;
+    assert_eq!(list[0]["files"], files);
+    let wrong = json!({"name":"Copy","model":"t46u","copy_from":id});
+    let (status, _) = admin.post("/api/v1/provisioning/templates", wrong).await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+    let (_, list) = admin.get("/api/v1/provisioning/templates").await;
+    assert!(
+        list.as_array()
+            .unwrap()
+            .iter()
+            .any(|t| t["id"] == id && t["phones"] == 1)
+    );
+    assert_eq!(
+        admin.call("DELETE", &path, None).await.0,
+        StatusCode::CONFLICT
+    );
+    assert_eq!(
+        admin.call("DELETE", &copied, None).await.0,
+        StatusCode::NO_CONTENT
+    );
+    assert_eq!(
+        admin.call("DELETE", &copied, None).await.0,
+        StatusCode::NOT_FOUND
+    );
     let other = TenantId(Uuid::new_v4());
     sqlx::query("INSERT INTO tenants(id,name) VALUES ($1,'Other')")
         .bind(other)
         .execute(&db)
         .await
         .unwrap();
+    assert!(
+        store::delete_template(&db, other, Uuid::parse_str(id).unwrap())
+            .await
+            .is_err()
+    );
     assert!(
         store::template(&db, other, Uuid::parse_str(id).unwrap())
             .await

@@ -22,7 +22,7 @@
 
 <button
 	type="button"
-	class="group inline-flex items-center gap-1 rounded-md font-medium transition-colors duration-150 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-teal-500 motion-reduce:transition-none dark:hover:text-slate-100 {active
+	class="group inline-flex min-h-6 items-center gap-1 rounded-md font-medium transition-colors duration-150 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-teal-500 motion-reduce:transition-none dark:hover:text-slate-100 {active
 		? 'text-slate-900 dark:text-slate-100'
 		: ''}"
 	title={t('filter.sortBy', { column: label })}

@@ -292,3 +292,68 @@ async fn voicemail_control_settings(db: PgPool) {
     .unwrap();
     assert_eq!(queued, 1);
 }
+
+/// State that answers the MWI query of a phone.
+#[sqlx::test(migrator = "talkops_core::db::MIGRATOR")]
+async fn mwi_state_of_a_device(db: PgPool) {
+    let router = talkops_api::app(state(db.clone()), None);
+    let admin = setup_admin(&router).await;
+    let (_, ext) = admin
+        .post(
+            "/api/v1/extensions",
+            json!({"number": "300", "display_name": "Anna"}),
+        )
+        .await;
+    let ext_id = ext["id"].as_str().unwrap();
+    let (status, device) = admin
+        .post(
+            &format!("/api/v1/extensions/{ext_id}/devices"),
+            json!({"name": "Handset", "kind": "desk"}),
+        )
+        .await;
+    assert!(status.is_success(), "{device}");
+    let user = device["sip_username"].as_str().unwrap().to_owned();
+    let counts = async || {
+        talkops_api::telephony::mwi_state(&db, &user)
+            .await
+            .unwrap()
+            .map(|(_, new, saved)| (new, saved))
+    };
+    let set_enabled = async |enabled: bool| {
+        let path = format!("/api/v1/extensions/{ext_id}/voicemail");
+        let (_, mut current) = admin.get(&path).await;
+        current["enabled"] = enabled.into();
+        let (status, v) = admin.put(&path, current).await;
+        assert_eq!(status, StatusCode::OK, "{v}");
+    };
+    set_enabled(true).await;
+    let msg = voicemail::create_message(
+        &db,
+        TenantId::DEFAULT,
+        &NewMessage {
+            id: Uuid::new_v4(),
+            extension_id: ext_id.parse().unwrap(),
+            caller_number: "+4930123456".into(),
+            caller_name: String::new(),
+            duration_secs: 5,
+            call_uuid: None,
+        },
+    )
+    .await
+    .unwrap();
+    assert_eq!(counts().await, Some((1, 0)));
+    voicemail::set_message_status(&db, TenantId::DEFAULT, msg.id, true)
+        .await
+        .unwrap();
+    assert_eq!(counts().await, Some((0, 1)));
+
+    // A box that is switched off must clear the indicator.
+    set_enabled(false).await;
+    assert_eq!(counts().await, Some((0, 0)));
+    assert!(
+        talkops_api::telephony::mwi_state(&db, "nobody")
+            .await
+            .unwrap()
+            .is_none()
+    );
+}

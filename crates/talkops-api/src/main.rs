@@ -302,6 +302,7 @@ async fn serve(config: Config) -> anyhow::Result<()> {
     state
         .telephony
         .spawn_poller(Duration::from_secs(10), db.clone());
+    state.telephony.spawn_mwi_queries(db.clone());
     let outbound = tokio::net::TcpListener::bind(&config.esl_outbound_listen)
         .await
         .with_context(|| format!("cannot bind {}", config.esl_outbound_listen))?;

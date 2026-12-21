@@ -26,7 +26,7 @@ use uuid::Uuid;
 
 use crate::attendant::Outcome;
 use crate::fsxml::sanitize_value;
-use crate::telephony::Telephony;
+use crate::telephony::{Telephony, mwi_state};
 use crate::{AppState, MediaPaths};
 use ivr::{Call, Ivr, Seq};
 
@@ -589,9 +589,10 @@ pub async fn delete_message(ctx: &VmContext, tenant: TenantId, id: Uuid) -> Core
 /// Sends the current message counts to all devices of the extension.
 pub async fn update_mwi(ctx: &VmContext, ext: Uuid) {
     let result = async {
-        let (new, saved) = voicemail::counts(&ctx.db, ext).await?;
         for user in voicemail::mwi_targets(&ctx.db, ext).await? {
-            ctx.telephony.send_mwi(&user, new, saved).await;
+            if let Some((user, new, saved)) = mwi_state(&ctx.db, &user).await? {
+                ctx.telephony.send_mwi(&user, new, saved).await;
+            }
         }
         CoreResult::Ok(())
     }

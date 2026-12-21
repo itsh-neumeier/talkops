@@ -110,6 +110,8 @@ pub async fn update_box(
         }),
     )
     .await?;
+    // Switching the box off or on changes the indicator of the phones.
+    update_mwi(&VmContext::from(&state), id).await;
     let (new_messages, saved_messages) = voicemail::counts(&state.db, id).await?;
     Ok(Json(VoicemailBoxView {
         has_pin: vbox.has_pin(),

@@ -11,6 +11,7 @@ use sqlx::PgPool;
 use talkops_core::error::CoreResult;
 use talkops_core::{extensions, voicemail};
 use tokio::sync::RwLock;
+use tokio::sync::broadcast::error::RecvError;
 
 use crate::esl::EslHandle;
 
@@ -79,6 +80,34 @@ pub struct Telephony {
     park_reservations: Arc<std::sync::Mutex<HashMap<String, std::time::Instant>>>,
 }
 
+/// SIP username and (new, saved) message counts for the voicemail indicator
+/// of a device. A box that is switched off counts as empty, so that an
+/// indicator from before goes out.
+pub async fn mwi_state(db: &PgPool, sip_user: &str) -> CoreResult<Option<(String, u32, u32)>> {
+    let Some(device) = extensions::device_auth(db, sip_user).await? else {
+        return Ok(None);
+    };
+    let enabled = voicemail::get_box(db, device.tenant_id, device.extension_id)
+        .await?
+        .enabled;
+    let (new, saved) = if enabled {
+        voicemail::counts(db, device.extension_id).await?
+    } else {
+        (0, 0)
+    };
+    Ok(Some((device.sip_username, new, saved)))
+}
+
+/// SIP username of a `MESSAGE_QUERY` event (`Message-Account: sip:user@host`).
+fn mwi_query_user(ev: &talkops_esl::Event) -> Option<&str> {
+    if ev.name() != Some("MESSAGE_QUERY") {
+        return None;
+    }
+    let account = ev.headers.get("Message-Account")?;
+    let account = account.strip_prefix("sip:").unwrap_or(account);
+    account.split('@').next().filter(|user| !user.is_empty())
+}
+
 impl Telephony {
     pub async fn snapshot(&self) -> LiveStatus {
         self.status.read().await.clone()
@@ -116,21 +145,65 @@ impl Telephony {
 
     async fn initial_mwi(&self, db: &PgPool, user: &str) {
         let result = async {
-            let Some(device) = extensions::device_auth(db, user).await? else {
-                return CoreResult::Ok(());
-            };
-            if voicemail::get_box(db, device.tenant_id, device.extension_id)
-                .await?
-                .enabled
-            {
-                let (new, saved) = voicemail::counts(db, device.extension_id).await?;
-                self.send_mwi(&device.sip_username, new, saved).await;
+            if let Some((user, new, saved)) = mwi_state(db, user).await? {
+                self.send_mwi(&user, new, saved).await;
             }
-            Ok(())
+            CoreResult::Ok(())
         }
         .await;
         if let Err(err) = result {
             tracing::debug!(user, error = %err, "initial MWI failed");
+        }
+    }
+
+    /// Answers `MESSAGE_QUERY`. FreeSWITCH fires it for each SUBSCRIBE to
+    /// `message-summary`, also for a refresh, and leaves the answer to the
+    /// voicemail application. Without an answer, a device that missed one
+    /// NOTIFY shows old message counts until it registers again.
+    pub fn spawn_mwi_queries(&self, db: PgPool) {
+        let this = self.clone();
+        tokio::spawn(async move {
+            loop {
+                if let Some(client) = this.esl.get().await {
+                    let mut events = client.events();
+                    match client.subscribe(&["MESSAGE_QUERY"]).await {
+                        Ok(()) => loop {
+                            // Check the connection regularly and resubscribe on a new one.
+                            let Ok(next) =
+                                tokio::time::timeout(Duration::from_secs(5), events.recv()).await
+                            else {
+                                if client.is_connected() {
+                                    continue;
+                                }
+                                break;
+                            };
+                            match next {
+                                Ok(ev) => this.answer_mwi_query(&db, &ev).await,
+                                Err(RecvError::Lagged(n)) => {
+                                    tracing::debug!(skipped = n, "missed MWI queries");
+                                }
+                                Err(RecvError::Closed) => break,
+                            }
+                        },
+                        Err(err) => tracing::warn!(error = %err, "cannot subscribe to MWI queries"),
+                    }
+                }
+                tokio::time::sleep(Duration::from_secs(2)).await;
+            }
+        });
+    }
+
+    async fn answer_mwi_query(&self, db: &PgPool, ev: &talkops_esl::Event) {
+        let Some(user) = mwi_query_user(ev) else {
+            return;
+        };
+        match mwi_state(db, user).await {
+            Ok(Some((user, new, saved))) => {
+                let subscription = ev.headers.get("VM-sub-call-id");
+                self.notify_mwi(&user, new, saved, subscription).await;
+            }
+            Ok(None) => {}
+            Err(err) => tracing::debug!(user, error = %err, "MWI query failed"),
         }
     }
 
@@ -284,17 +357,31 @@ impl Telephony {
 
     /// Updates the message-waiting indicator (MWI LED) of a device.
     pub async fn send_mwi(&self, sip_user: &str, new: u32, saved: u32) -> bool {
+        self.notify_mwi(sip_user, new, saved, None).await
+    }
+
+    /// `subscription`: Call-ID of the only subscription that gets the update.
+    async fn notify_mwi(
+        &self,
+        sip_user: &str,
+        new: u32,
+        saved: u32,
+        subscription: Option<&str>,
+    ) -> bool {
         let Some(client) = self.esl.get().await else {
             return false;
         };
         let account = format!("{sip_user}@{}", crate::fsxml::SIP_DOMAIN);
         let waiting = if new > 0 { "yes" } else { "no" };
         let counts = format!("{new}/{saved} (0/0)");
-        let headers = [
+        let mut headers = vec![
             ("MWI-Messages-Waiting", waiting),
             ("MWI-Message-Account", account.as_str()),
             ("MWI-Voice-Message", counts.as_str()),
         ];
+        if let Some(call_id) = subscription {
+            headers.push(("sub-call-id", call_id));
+        }
         match client.sendevent("MESSAGE_WAITING", &headers).await {
             Ok(()) => true,
             Err(err) => {
@@ -623,6 +710,24 @@ fn parse_gateways(xml: &str) -> HashMap<String, GatewayState> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn reads_the_user_of_mwi_queries() {
+        let event = |name: &str, account: &str| {
+            let mut headers = talkops_esl::Headers::default();
+            headers.push("Event-Name".into(), name.into());
+            headers.push("Message-Account".into(), account.into());
+            talkops_esl::Event {
+                headers,
+                body: None,
+            }
+        };
+        let user = |ev: &talkops_esl::Event| mwi_query_user(ev).map(str::to_owned);
+        let ev = event("MESSAGE_QUERY", "sip:20-1@talkops.local");
+        assert_eq!(user(&ev).as_deref(), Some("20-1"));
+        assert_eq!(user(&event("MESSAGE_QUERY", "sip:@x")), None);
+        assert_eq!(user(&event("DTMF", "sip:20-1@talkops.local")), None);
+    }
 
     #[test]
     fn parses_show_calls() {

@@ -45,6 +45,11 @@
 }
 
 @layer base {
+	/* Jumps (scrollIntoView, #links) stop below the top bar, above the footer. */
+	html {
+		scroll-padding-top: calc(var(--header-h) + 1rem);
+		scroll-padding-bottom: calc(var(--footer-h) + 1rem);
+	}
 	/* Thin, theme-colored scrollbars everywhere. */
 	* {
 		scrollbar-width: thin;
@@ -336,7 +341,6 @@
 }
 .search-hit {
 	animation: search-hit 2s var(--ease-out);
-	scroll-margin-top: calc(var(--header-h, 4rem) + 1rem);
 }
 
 /*

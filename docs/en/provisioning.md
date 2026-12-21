@@ -88,17 +88,35 @@ To adapt a native template:
 
 1. Select **TalkOps templates**.
 2. Enter a name and select a model. Select **Clone**.
-3. Edit `common.cfg` or `mac.cfg`. Keep the header as the first line.
+3. Select a file and edit it. The list shows all files of the model, for example
+   `common.cfg` and `mac.cfg` for Yealink or `{$mac}.xml` for Gigaset. Keep the
+   header of a Yealink file as the first line.
 4. Use the variables and loops from the original native files. Keep secret
    values as variables; do not insert real passwords into template source.
-5. Select **Save new revision**. The active revision does not change.
-6. Select **Validate and activate**. Failed validation keeps the old revision.
-7. Select the active template on the matching phone, save and resync it.
+5. Select a phone and then **Configuration preview**. TalkOps renders the draft
+   for this phone. It does not save the draft and it does not send it to the
+   phone. Passwords show as `REDACTED`.
+6. Select **Save new revision**. The active revision does not change.
+7. Select **Validate and activate**. Failed validation keeps the old revision.
+8. Select the active template on the matching phone, save and resync it.
 
 Each source file is limited to 64 KiB. Rendering has evaluation, recursion and
 output limits. Templates have no filesystem or network access. A template is
 scoped to its tenant and model. To restore an old version, select its revision
 and activate it again. Changing a template does not send a resync automatically.
+
+The editor has these functions:
+
+- Line numbers, search and replace. If an error message names a line, select
+  **Go to line** to move to it.
+- **Compare** shows the changed lines between the draft and a saved revision.
+- **Duplicate** makes a new template from the selected revision.
+- **Export** saves the files as a JSON file. **Import** loads such a file for the
+  same model as an unsaved draft.
+- **Discard** removes unsaved changes. TalkOps asks before it discards changes
+  when you select another template or revision, or when you leave the page.
+- **Delete** removes a template and all its revisions. You cannot delete a
+  template that a phone uses.
 
 ## Phone side panel
 

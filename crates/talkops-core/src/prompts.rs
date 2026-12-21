@@ -12,8 +12,14 @@ use sha2::{Digest, Sha256};
 /// Languages with prompts and a bundled Piper voice.
 pub const LANGUAGES: &[&str] = &["de", "en"];
 
-/// Highest number with its own prompt (`n0` … `n99`).
+/// Highest number with its own prompt (`n0` … `n99`). The full hundreds
+/// (`n100` … `n900`) have prompts as well, so numbers to 999 use two files.
 pub const MAX_NUMBER: u32 = 99;
+
+/// True for numbers with a prompt of their own.
+fn has_number_prompt(n: u32) -> bool {
+    n <= MAX_NUMBER || (n <= 900 && n % 100 == 0)
+}
 
 /// Piper voice used for a language (model file `<voice>.onnx`).
 pub fn voice(lang: &str) -> &'static str {
@@ -90,26 +96,6 @@ const PROMPTS: &[Prompt] = &[
         key: "vm_of",
         de: "von",
         en: "of",
-    },
-    Prompt {
-        key: "vm_messages_are",
-        de: "Sprachnachrichten sind",
-        en: "voice messages are",
-    },
-    Prompt {
-        key: "vm_one_of",
-        de: "Eine von",
-        en: "One of",
-    },
-    Prompt {
-        key: "vm_messages_is",
-        de: "Sprachnachrichten ist",
-        en: "voice messages is",
-    },
-    Prompt {
-        key: "vm_new",
-        de: "neu.",
-        en: "new.",
     },
     Prompt {
         key: "vm_one_saved_message",
@@ -227,7 +213,7 @@ const INFO_TEMPLATES: &[Prompt] = &[
 /// date); `n<number>` for numbers; `None` for unknown keys.
 pub fn template(key: &str, lang: &str) -> Option<Cow<'static, str>> {
     if let Some(n) = key.strip_prefix('n').and_then(|n| n.parse::<u32>().ok()) {
-        return (n <= MAX_NUMBER).then(|| Cow::Owned(n.to_string()));
+        return has_number_prompt(n).then(|| Cow::Owned(n.to_string()));
     }
     PROMPTS
         .iter()
@@ -255,10 +241,11 @@ pub fn text(key: &str, lang: &str) -> Option<Cow<'static, str>> {
 
 /// Every prompt key, including the numbers.
 pub fn keys() -> impl Iterator<Item = Cow<'static, str>> {
-    PROMPTS
-        .iter()
-        .map(|p| Cow::Borrowed(p.key))
-        .chain((0..=MAX_NUMBER).map(|n| Cow::Owned(format!("n{n}"))))
+    PROMPTS.iter().map(|p| Cow::Borrowed(p.key)).chain(
+        (0..=900)
+            .filter(|n| has_number_prompt(*n))
+            .map(|n| Cow::Owned(format!("n{n}"))),
+    )
 }
 
 /// File the prompt is rendered to: `<sounds>/system/<lang>/<key>-<hash>.wav`.
@@ -288,9 +275,11 @@ mod tests {
         assert_eq!(text("vm_goodbye", "en").unwrap(), "Goodbye.");
         assert_eq!(text("vm_goodbye", "fr").unwrap(), "Auf Wiederhören.");
         assert_eq!(text("n42", "de").unwrap(), "42");
-        assert!(text("n100", "de").is_none());
+        assert_eq!(text("n900", "de").unwrap(), "900");
+        assert!(text("n101", "de").is_none());
+        assert!(text("n1000", "de").is_none());
         assert!(text("nope", "de").is_none());
-        assert_eq!(keys().count(), PROMPTS.len() + 100);
+        assert_eq!(keys().count(), PROMPTS.len() + 109);
 
         let p = path(Path::new("/s"), "vm_goodbye", "de").unwrap();
         assert!(p.starts_with("/s/system/de"));

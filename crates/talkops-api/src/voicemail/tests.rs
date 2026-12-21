@@ -101,6 +101,25 @@ fn call(app: &str, ext: Option<Uuid>) -> FakeCall {
     }
 }
 
+/// Prompt keys that a box with these counts plays.
+async fn spoken_counts(dir: &Path, new: u32, saved: u32) -> Vec<String> {
+    let mut c = FakeCall::default();
+    let mut ivr = Ivr::new(&mut c, dir, "de");
+    let mut seq = Seq::default();
+    counts_prompt(&ivr, &mut seq, new, saved);
+    ivr.play(&seq).await.unwrap();
+    c.executed[0]
+        .1
+        .strip_prefix("file_string://")
+        .unwrap_or(&c.executed[0].1)
+        .split('!')
+        .map(|p| {
+            let name = Path::new(p).file_name().unwrap().to_str().unwrap();
+            name.split('-').next().unwrap().to_owned()
+        })
+        .collect()
+}
+
 #[tokio::test]
 async fn counts_use_words_and_handle_empty_singular_and_mixed_boxes() {
     let dir = std::env::temp_dir().join(format!("talkops-counts-{}", Uuid::new_v4()));
@@ -109,37 +128,61 @@ async fn counts_use_words_and_handle_empty_singular_and_mixed_boxes() {
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
         write_wav(&path, 1);
     }
+    // Without rendered sentences the single prompts play.
     for (new, saved, expected) in [
-        (0, 0, vec!["vm_no_new_messages"]),
-        (1, 0, vec!["vm_you_have", "vm_one_new_message"]),
-        (2, 0, vec!["vm_you_have", "n2", "vm_new_messages"]),
-        (0, 1, vec!["vm_you_have", "vm_one_saved_message"]),
-        (0, 4, vec!["vm_you_have", "n4", "vm_saved_messages"]),
-        (1, 3, vec!["vm_one_of", "n4", "vm_messages_is", "vm_new"]),
-        (2, 2, vec!["n2", "vm_of", "n4", "vm_messages_are", "vm_new"]),
+        (0, 0, "vm_no_new_messages"),
+        (1, 0, "vm_you_have vm_one_new_message"),
+        (2, 0, "vm_you_have n2 vm_new_messages"),
+        (0, 1, "vm_you_have vm_one_saved_message"),
+        (0, 4, "vm_you_have n4 vm_saved_messages"),
+        (
+            1,
+            3,
+            "vm_you_have vm_one_new_message vm_and n3 vm_saved_messages",
+        ),
     ] {
-        let mut c = FakeCall::default();
-        let mut ivr = Ivr::new(&mut c, &dir, "de");
-        let mut seq = Seq::default();
-        counts_prompt(&ivr, &mut seq, new, saved);
-        ivr.play(&seq).await.unwrap();
-        let spoken: Vec<&str> = c.executed[0]
-            .1
-            .strip_prefix("file_string://")
-            .unwrap_or(&c.executed[0].1)
-            .split('!')
-            .map(|p| {
-                Path::new(p)
-                    .file_name()
-                    .unwrap()
-                    .to_str()
-                    .unwrap()
-                    .split('-')
-                    .next()
-                    .unwrap()
-            })
-            .collect();
+        let spoken = spoken_counts(&dir, new, saved).await.join(" ");
         assert_eq!(spoken, expected, "new={new}, saved={saved}");
+    }
+    let config = VoicemailConfig::default();
+    for phrase in vmc::CountPhrase::ALL {
+        for n in vmc::COUNT_PHRASES {
+            write_wav(&config.count_path(&dir, phrase, n, "de", 1.0).unwrap(), 1);
+        }
+    }
+    for (new, saved, expected) in [
+        (0, 2, "vm_count_saved_2"),
+        (0, 12, "vm_count_saved_12"),
+        (99, 0, "vm_count_new_99"),
+        (1, 3, "vm_you_have vm_one_new_message vm_count_and_saved_3"),
+        (3, 7, "vm_count_new_3 vm_count_and_saved_7"),
+        (3, 1, "vm_count_new_3 vm_and vm_one_saved_message"),
+        (0, 100, "vm_you_have n100 vm_saved_messages"),
+        (0, 101, "vm_you_have n100 n1 vm_saved_messages"),
+        (999, 0, "vm_you_have n900 n99 vm_new_messages"),
+        (1000, 0, "vm_you_have n1 n0 n0 n0 vm_new_messages"),
+    ] {
+        let spoken = spoken_counts(&dir, new, saved).await.join(" ");
+        assert_eq!(spoken, expected, "new={new}, saved={saved}");
+    }
+    // The spoken number is right for every count and category.
+    for n in 2..=999u32 {
+        for (new, saved, word) in [(n, 0, "new"), (0, n, "saved")] {
+            let keys = spoken_counts(&dir, new, saved).await;
+            let value: u32 = match keys.as_slice() {
+                [one] => {
+                    let rest = one.strip_prefix(&format!("vm_count_{word}_")).unwrap();
+                    rest.parse().unwrap()
+                }
+                [first, numbers @ .., last] => {
+                    assert_eq!(first, "vm_you_have");
+                    assert_eq!(last, &format!("vm_{word}_messages"));
+                    numbers.iter().map(|k| k[1..].parse::<u32>().unwrap()).sum()
+                }
+                [] => panic!("nothing spoken for {n}"),
+            };
+            assert_eq!(value, n);
+        }
     }
     std::fs::remove_dir_all(dir).unwrap();
 }
@@ -200,14 +243,18 @@ async fn playback_uses_box_and_prompt_speeds_and_announces_position_of_total(poo
         .iter()
         .find(|(app, _)| app == "play_and_get_digits")
         .unwrap();
-    assert!(overview.1.contains(&format!(
-        "{}!{}!{}!{}!{}",
-        prompt_path("n2").display(),
-        prompt_path("vm_of").display(),
-        prompt_path("n4").display(),
-        prompt_path("vm_messages_are").display(),
-        prompt_path("vm_new").display()
-    )));
+    let part = |key: &str| prompt_path(key).display().to_string();
+    let expected = [
+        "vm_you_have",
+        "n2",
+        "vm_new_messages",
+        "vm_and",
+        "n2",
+        "vm_saved_messages",
+    ]
+    .map(part)
+    .join("!");
+    assert!(overview.1.contains(&expected), "{}", overview.1);
     let second = format!(
         "file_string://{}!{}!{}!{}!silence_stream://250!",
         prompt_path("vm_message").display(),
@@ -463,6 +510,29 @@ async fn login_with_pin_and_record_greeting(pool: PgPool) {
             .count(),
         5
     );
+
+    // Too many wrong PINs over several calls lock the PIN login for a while.
+    for _ in 0..4 {
+        let mut c = call("vm_login", None);
+        c.digits
+            .extend(["200", "1111", "200", "2222", "200", "3333"]);
+        run(&mut c, &ctx, "vm_login").await.unwrap();
+    }
+    let mut c = call("vm_login", None);
+    c.digits.extend(["200", "1234", "", ""]);
+    run(&mut c, &ctx, "vm_login").await.unwrap();
+    let asked = |c: &FakeCall| {
+        c.executed
+            .iter()
+            .filter(|(a, _)| a == "play_and_get_digits")
+            .count()
+    };
+    assert_eq!(asked(&c), 4, "the right PIN does not open the menu");
+    // The own phone still opens the box.
+    let mut c = call("vm_check", Some(ext));
+    c.digits.extend(["*"]);
+    run(&mut c, &ctx, "vm_check").await.unwrap();
+    assert_eq!(asked(&c), 1);
     std::fs::remove_dir_all(dir).unwrap();
 }
 

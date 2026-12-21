@@ -34,10 +34,15 @@ await context.route('**/api/**',async route=>{
  else if(path==='/api/v1/provisioning/library')value={profiles:source.models.map(m=>({model:m.id,vendor:'yealink',adapted:m.id==='t41p',files:m.files.map(p=>p.split('/'+m.id+'/')[1])}))};
  else if(path.startsWith('/api/v1/provisioning/library/source/'))return route.fulfill({status:200,contentType:'text/plain',body:'#!version:1.0.0.1\nprogramablekey.1.type = {$device_key_type}\n'});
  else if(path==='/api/v1/provisioning/templates'){
-   if(method==='POST'){templates=[{id:'template',name:req.postDataJSON().name,model:'t41p',vendor:'yealink',active_revision:null}];revisions=[{revision:1,files:native,created_at:'2026-10-16T20:00:00Z'}];value=templates[0];}else value=templates;
+   if(method==='POST'){templates=[{id:'template',name:req.postDataJSON().name,model:'t41p',vendor:'yealink',active_revision:null,phones:1}];revisions=[{revision:1,files:native,created_at:'2026-10-16T20:00:00Z'}];value=templates[0];}else value=templates;
  }else if(path==='/api/v1/provisioning/templates/template/revisions'){
    if(method==='POST'){const revision=revisions.length+1;revisions=[{revision,files:req.postDataJSON().files,created_at:'2026-10-16T20:00:00Z'},...revisions];value={revision};}else value=revisions;
- }else if(path==='/api/v1/provisioning/templates/template/activate'){
+ }else if(path==='/api/v1/provisioning/templates/template/preview'){
+   const draft=req.postDataJSON();writes.push('preview');
+   if(draft.files['mac.cfg']?.includes('missing_value'))return route.fulfill({status:422,json:{message:'template rendering failed: undefined value (in mac.cfg:3)'}});
+   return route.fulfill({status:200,contentType:'text/plain',body:'password = REDACTED\n'});
+ }else if(path==='/api/v1/provisioning/templates/vendor/revisions')value=[{revision:1,files:{'{$mac}.xml':'<provisioning/>\n'},created_at:'2026-10-16T20:00:00Z'}];
+ else if(path==='/api/v1/provisioning/templates/template/activate'){
    if(failActivation)return route.fulfill({status:422,json:{message:'Undefined template variable'}});
    templates[0].active_revision=req.postDataJSON().revision;return route.fulfill({status:204});
  }
@@ -93,6 +98,32 @@ try{
  failActivation=true;await page.getByLabel('Version',{exact:true}).selectOption('1');
  await page.getByRole('button',{name:'Prüfen und aktivieren',exact:true}).click();
  await page.getByText('Undefined template variable',{exact:false}).waitFor();assert.equal(templates[0].active_revision,2);
+ // Preview, error line, unsaved-change guard, comparison and vendor file names.
+ const code=page.getByLabel('Quelltext',{exact:true}),button=name=>page.getByRole('button',{name,exact:true});
+ let accept=true,asked=0;page.on('dialog',d=>{asked++;return accept?d.accept():d.dismiss();});
+ await page.getByLabel('Version',{exact:true}).selectOption('2');
+ const saved=await code.inputValue();
+ await code.fill(native['mac.cfg']+'{{ missing_value }}\n');
+ await button('Konfigurationsvorschau').click();
+ await button('Zu Zeile 3').click();
+ assert.equal(await code.evaluate(e=>e.value.slice(e.selectionStart,e.selectionEnd)),'{{ missing_value }}');
+ accept=false;await page.getByLabel('Version',{exact:true}).selectOption('1');
+ assert.equal(asked,1);assert((await code.inputValue()).includes('missing_value'),'draft stays');
+ accept=true;await button('Verwerfen').click();assert.equal(await code.inputValue(),saved);
+ await button('Konfigurationsvorschau').click();
+ await page.getByRole('dialog').getByText('password = REDACTED').waitFor();
+ const inside=()=>page.evaluate(()=>document.querySelector('[role=dialog]').contains(document.activeElement));
+ assert(await inside(),'focus moves into the dialog');
+ for(const key of ['Tab','Tab','Shift+Tab','Shift+Tab']){await page.keyboard.press(key);assert(await inside(),'focus stays in the dialog');}
+ await page.keyboard.press('Escape');
+ await page.getByRole('dialog').waitFor({state:'detached'});
+ assert.equal(await page.evaluate(()=>document.activeElement.textContent.trim()),'Konfigurationsvorschau','focus returns to the opener');
+ await button('Vergleichen').click();
+ await page.getByRole('dialog').getByText('+ phone_setting.test = 1',{exact:false}).waitFor();await page.keyboard.press('Escape');
+ templates.push({id:'vendor',name:'Vendor',model:'gigaset-n670',vendor:'gigaset',active_revision:null,phones:0});
+ await page.reload();await page.getByRole('tab',{name:'TalkOps-Vorlagen',exact:true}).click();
+ await page.getByLabel('Vorlage',{exact:true}).selectOption('vendor');
+ await page.waitForFunction(()=>document.querySelector('#template-code')?.value.startsWith('<provisioning/>'));
  for(const width of [320,768,1280])for(const dark of [false,true]){
    await page.setViewportSize({width,height:1000});await page.evaluate(d=>{localStorage.setItem('talkops.theme',d?'dark':'light');document.documentElement.classList.toggle('dark',d);},dark);
    for(const path of ['/phones/t41p','/phones/templates','/phones']){
@@ -105,7 +136,7 @@ try{
    }
  }
  assert.deepEqual(errors,[]);
- console.log('Provisioning browser checks passed: T41P keys, contact/mobile target, transport override, save/resync ordering, failed saves, redacted diff, call states, reset, 70 source folders, immutable draft activation and failure preservation; 320/768/1280 light/dark layouts.');
+ console.log('Provisioning browser checks passed: T41P keys, contact/mobile target, transport override, save/resync ordering, failed saves, redacted diff, call states, reset, 70 source folders, immutable draft activation and failure preservation, draft preview, error line, unsaved-change guard, comparison and vendor files; 320/768/1280 light/dark layouts.');
 }catch(error){
  console.error('Page:',page.url(),'Errors:',errors,'Body:',(await page.locator('body').innerText()).slice(-7000));
  mkdirSync(new URL('../../target/browser/',import.meta.url),{recursive:true});

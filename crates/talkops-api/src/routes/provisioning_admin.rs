@@ -42,6 +42,8 @@ pub fn router() -> OpenApiRouter<AppState> {
         .routes(routes!(list_templates, create_template))
         .routes(routes!(get_revisions, save_revision))
         .routes(routes!(activate_revision))
+        .routes(routes!(delete_template))
+        .routes(routes!(preview_template))
 }
 #[utoipa::path(get,path="/api/v1/provisioning/options",tag="phones",responses((status=200,body=Options)))]
 async fn get_options(State(state): State<AppState>, auth: AuthUser) -> ApiResult<Json<Options>> {
@@ -160,6 +162,12 @@ async fn list_templates(
 struct NewTemplate {
     name: String,
     model: String,
+    /// Copies this template of the same model instead of the TalkOps default.
+    #[serde(default)]
+    copy_from: Option<Uuid>,
+    /// Revision to copy; the newest one if missing.
+    #[serde(default)]
+    copy_revision: Option<i32>,
 }
 #[utoipa::path(post,path="/api/v1/provisioning/templates",tag="phones",request_body=NewTemplate,responses((status=200,body=store::Template)))]
 async fn create_template(
@@ -177,13 +185,30 @@ async fn create_template(
             "invalid template name or unsupported vendor".into(),
         ));
     }
+    let files = match input.copy_from {
+        Some(id) => {
+            let source = store::template(&state.db, auth.tenant, id).await?;
+            if source.model != model.id {
+                return Err(ApiError::BadRequest(
+                    "template belongs to another model".into(),
+                ));
+            }
+            store::revisions(&state.db, auth.tenant, id)
+                .await?
+                .into_iter()
+                .find(|r| input.copy_revision.is_none_or(|n| n == r.revision))
+                .ok_or(ApiError::NotFound)?
+                .files
+        }
+        None => json!(library::builtin_for_model(model).map_err(ApiError::BadRequest)?),
+    };
     let template = store::create_template(
         &state.db,
         auth.tenant,
         input.name.trim(),
         &model.vendor,
         &model.id,
-        &json!(library::builtin_for_model(model).map_err(ApiError::BadRequest)?),
+        &files,
     )
     .await?;
     audit::record(
@@ -192,10 +217,68 @@ async fn create_template(
         "create",
         "provisioning_template",
         Some(template.id.to_string()),
-        json!({"model":model.id}),
+        json!({"model":model.id,"copy_from":input.copy_from}),
     )
     .await?;
     Ok(Json(template))
+}
+/// Deletes a template that no phone uses, with all its revisions.
+#[utoipa::path(delete,path="/api/v1/provisioning/templates/{id}",tag="phones",params(("id"=Uuid,Path)),responses((status=204),(status=409,description="phones use the template")))]
+async fn delete_template(
+    State(state): State<AppState>,
+    auth: AuthUser,
+    Path(id): Path<Uuid>,
+) -> ApiResult<StatusCode> {
+    auth.require_perm(Permission::PhonesManage)?;
+    let template = store::delete_template(&state.db, auth.tenant, id).await?;
+    audit::record(
+        &state.db,
+        &auth.actor(),
+        "delete",
+        "provisioning_template",
+        Some(id.to_string()),
+        json!({"name":template.name,"model":template.model}),
+    )
+    .await?;
+    Ok(StatusCode::NO_CONTENT)
+}
+#[derive(Deserialize, ToSchema)]
+struct PreviewInput {
+    /// Files of the draft, saved or not.
+    files: BTreeMap<String, String>,
+    phone_id: Uuid,
+}
+/// The configuration a phone gets from a draft. Secrets are redacted.
+#[utoipa::path(post,path="/api/v1/provisioning/templates/{id}/preview",tag="phones",params(("id"=Uuid,Path)),request_body=PreviewInput,responses((status=200,content_type="text/plain",body=String)))]
+async fn preview_template(
+    State(state): State<AppState>,
+    auth: AuthUser,
+    Path(id): Path<Uuid>,
+    Json(input): Json<PreviewInput>,
+) -> ApiResult<Response> {
+    auth.require_perm(Permission::PhonesManage)?;
+    let template = store::template(&state.db, auth.tenant, id).await?;
+    let phone = talkops_core::phones::get(&state.db, auth.tenant, input.phone_id).await?;
+    if phone.model != template.model {
+        return Err(ApiError::BadRequest(
+            "template belongs to another model".into(),
+        ));
+    }
+    let model = state
+        .phone_catalog
+        .get(&template.model)
+        .ok_or(ApiError::NotFound)?;
+    library::validate_manifest(&input.files, model).map_err(ApiError::BadRequest)?;
+    let body =
+        super::provisioning::preview_with_files(&state, auth.tenant, &phone, &input.files).await?;
+    Ok((
+        [
+            (header::CONTENT_TYPE, "text/plain; charset=utf-8"),
+            (header::CACHE_CONTROL, "no-store"),
+        ],
+        body,
+    )
+        .into_response())
 }
 #[utoipa::path(get,path="/api/v1/provisioning/templates/{id}/revisions",tag="phones",params(("id"=Uuid,Path)),responses((status=200,body=[store::Revision])))]
 async fn get_revisions(

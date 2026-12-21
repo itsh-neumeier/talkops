@@ -94,17 +94,36 @@ Ein Vorlagenblock kann von einem anderen Modell stammen. Rohe Smarty-Dateien
 dienen als Referenz und werden nicht ausgeführt.
 
 1. **TalkOps-Vorlagen** öffnen, Name und Modell wählen und **Kopieren** anklicken.
-2. `common.cfg` oder `mac.cfg` bearbeiten. Den Header in der ersten Zeile lassen.
+2. Datei wählen und bearbeiten. Die Liste zeigt alle Dateien des Modells, zum
+   Beispiel `common.cfg` und `mac.cfg` bei Yealink oder `{$mac}.xml` bei Gigaset.
+   Bei Yealink den Header in der ersten Zeile lassen.
 3. Variablen und Schleifen aus der nativen Vorlage verwenden. Keine echten
    Passwörter in den Quelltext schreiben; Geheimnisse als Variablen belassen.
-4. **Neue Version speichern** wählen. Die aktive Version bleibt unverändert.
-5. **Prüfen und aktivieren** wählen. Bei einem Fehler bleibt die alte Version aktiv.
-6. Die aktive Vorlage am passenden Telefon auswählen, speichern und synchronisieren.
+4. Telefon wählen und **Konfigurationsvorschau** anklicken. TalkOps rendert den
+   Entwurf für dieses Telefon, ohne ihn zu speichern oder an das Telefon zu
+   senden. Passwörter erscheinen als `REDACTED`.
+5. **Neue Version speichern** wählen. Die aktive Version bleibt unverändert.
+6. **Prüfen und aktivieren** wählen. Bei einem Fehler bleibt die alte Version aktiv.
+7. Die aktive Vorlage am passenden Telefon auswählen, speichern und synchronisieren.
 
 Pro Quelldatei sind 64 KiB erlaubt. Rendern, Rekursion und Ausgabe sind begrenzt.
 Vorlagen haben keinen Datei- oder Netzwerkzugriff und sind an Mandant und
 Modell gebunden. Für eine Wiederherstellung eine ältere Version wählen und
 erneut aktivieren. Eine Aktivierung sendet nicht automatisch Resync.
+
+Der Editor bietet:
+
+- Zeilennummern, Suchen und Ersetzen. Nennt eine Fehlermeldung eine Zeile,
+  springt **Zu Zeile** dorthin.
+- **Vergleichen** zeigt die geänderten Zeilen zwischen Entwurf und einer
+  gespeicherten Version.
+- **Duplizieren** erstellt aus der gewählten Version eine neue Vorlage.
+- **Exportieren** speichert die Dateien als JSON-Datei. **Importieren** lädt eine
+  solche Datei für dasselbe Modell als ungespeicherten Entwurf.
+- **Verwerfen** entfernt ungespeicherte Änderungen. Vor dem Wechsel der Vorlage
+  oder Version und vor dem Verlassen der Seite fragt TalkOps nach.
+- **Löschen** entfernt eine Vorlage mit allen Versionen. Von Telefonen
+  verwendete Vorlagen lassen sich nicht löschen.
 
 ## Seitenpanel eines Telefons
 

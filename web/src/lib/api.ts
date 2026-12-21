@@ -1380,10 +1380,31 @@ export async function upload<T>(path: string, form: FormData): Promise<T> {
 
 /** Fetches a plain-text API resource (phone configuration preview). */
 export async function getText(path: string): Promise<string> {
-	const res = await fetch(`/api/v1${path}`, {
-		headers: { 'X-Requested-With': 'TalkOps' },
-		credentials: 'same-origin'
-	});
+	return readText(
+		await fetch(`/api/v1${path}`, {
+			headers: { 'X-Requested-With': 'TalkOps' },
+			credentials: 'same-origin'
+		})
+	);
+}
+
+/** Posts JSON to an API resource that answers with plain text. */
+export async function postText(path: string, body: unknown): Promise<string> {
+	return readText(
+		await fetch(`/api/v1${path}`, {
+			method: 'POST',
+			headers: {
+				'X-Requested-With': 'TalkOps',
+				'X-CSRF-Token': csrfToken,
+				'Content-Type': 'application/json'
+			},
+			body: JSON.stringify(body),
+			credentials: 'same-origin'
+		})
+	);
+}
+
+async function readText(res: Response): Promise<string> {
 	if (!res.ok) {
 		const data = await res.json().catch(() => ({}));
 		throw new ApiError(res.status, data.error ?? 'error', data.message ?? res.statusText);
@@ -1583,6 +1604,8 @@ export interface ProvisioningTemplate {
 	vendor: string;
 	model: string;
 	active_revision: number | null;
+	/** Phones that use this template. */
+	phones: number;
 }
 export interface ProvisioningRevision {
 	revision: number;

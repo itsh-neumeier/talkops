@@ -8,7 +8,7 @@
 - Status: In progress
 - Branch: codex/release-1.10.0
 - Base commit: 379ea37
-- Related commits or PR: integration PR pending
+- Related commits or PR: PR141
 
 ## Goal
 
@@ -19,7 +19,7 @@ The user asked to publish PR138, PR139 and PR140.
 | PR | Contributor | Source branch | Head |
 | --- | --- | --- | --- |
 | 138 | Claude Code | claude/settings-anchors | d09d11b |
-| 139 | Claude Code | claude/gigaset-mwi | 1b0040a |
+| 139 | Claude Code | claude/gigaset-mwi | cb47b48 |
 | 140 | Claude Code | claude/gigaset-ldap | e4355cb |
 
 Integrated without conflicts. Publication is pending.
@@ -41,6 +41,8 @@ Integrated without conflicts. Publication is pending.
 
 - Passed locally on the combined source branches: clippy, the talkops-api tests
   and the web checks.
+- Failed, then corrected: E2E on the first candidate (54ca71e). PR139 sent an
+  unsolicited NOTIFY to each new registration.
 - CI and E2E must pass on the integration PR and on `main` before the tag push.
 - Not run: tests on a Gigaset base (LDAP phone book, message indicator).
 - STE review: full standard unavailable; review pending.

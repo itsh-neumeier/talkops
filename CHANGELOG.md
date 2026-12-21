@@ -6,6 +6,31 @@ All notable changes to TalkOps. The format follows
 
 ## [Unreleased]
 
+## [1.10.0] – 2026-12-21
+
+### Added
+
+- Gigaset: each handset can have its own phone book with its own name and
+  sections. The base reads it from TalkOps with LDAP. The function is off by
+  default. A device test is open.
+
+### Fixed
+
+- Settings: the menu and the search open the correct section again. Search
+  results are no longer below the header.
+- Message indicator: TalkOps answers the regular queries of the phones. An old
+  indicator such as "01 message" goes out with the next query. A disabled
+  mailbox also clears the indicator.
+
+### Upgrade
+
+- There is a database migration. Make a backup before the update. Update and
+  restart the server and the media worker together.
+- The server opens TCP port 10389 for the phone books of DECT handsets. The
+  connection has no encryption: permit it only from the network of the base.
+  To close the port, set `TALKOPS_LDAP_LISTEN` to an empty value. This needs the
+  compose file of this release.
+
 ## [1.9.3] – 2026-12-21
 
 ### Added
